@@ -1231,8 +1231,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	lumyan: {
 		inherit: true,
-		tier: "OU",
-		natDexTier: "OU",
+		tier: "Uber",
+		natDexTier: "Uber",
 		isNonstandard: null,
 	},
 	rabbilrauze: {
@@ -1243,8 +1243,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	speckalopod: {
 		inherit: true,
-		tier: "OU",
-		natDexTier: "OU",
+		tier: "AG",
+		natDexTier: "AG",
 		isNonstandard: null,
 	},
 };
