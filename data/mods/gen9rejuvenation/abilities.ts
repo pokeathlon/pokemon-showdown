@@ -756,6 +756,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 	flashfire: {
 		inherit: true,
 		onTryHit(target, source, move) {
+			if (source.hasAbility('wildfire') && this.field.isBattlefield('infernalfield')) return;
 			if (this.field.isBattlefield('frozendimensionalfield')) return;
 			if (target !== source && move.type === 'Fire') {
 				move.accuracy = true;
@@ -793,6 +794,14 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			},
 		},
 	},
+	wellbakedbody: {
+		inherit: true,
+		onTryHit(target, source, move) {
+			if (source.hasAbility('wildfire') && this.field.isBattlefield('infernalfield')) return;
+			const onTryHit = BaseAbilities.wellbakedbody.onTryHit;
+			if (typeof onTryHit === 'function') return onTryHit.call(this, target, source, move);
+		},
+	},
 	magmaarmor: {
 		inherit: true,
 		onUpdate(pokemon) {
@@ -807,6 +816,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			if (type === 'frz') return false;
 		},
 		onTryHit(target, source, move) {
+			if (source.hasAbility('wildfire') && this.field.isBattlefield('infernalfield')) return;
 			if (target !== source && target.abilityState.active && move.type === 'Fire') {
 				this.add('-immune', target, '[from] ability: Magma Armor');
 				return null;
@@ -1851,6 +1861,300 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		shortDesc: "Immune to sleep. Causes foe to take increasing residual damage. Dream Eater and Nightmare never fail.",
 		rating: 1.5,
 		num: 12,
+	},
+	chifocus: {
+		onAllyModifyCritRatio(ratio, pokemon) {
+			if (pokemon.alliesAndSelf().find(ally => ally.hasAbility('chifocus')) === this.effectState.target) return ratio + (this.field.isBattlefield('beachfield') ? 3 : 2);
+		},
+		flags: {},
+		name: "Chi Focus",
+		rating: 3,
+		num: 0,
+		shortDesc: "Raises the critical-hit ratio of the user's side by two stages.",
+	},
+	coalfurnace: {
+		onTryHit(target, source, move) {
+			if (target !== source && move.type === 'Rock') {
+				target.addVolatile('coalfurnace');
+				this.add('-immune', target, '[from] ability: Coal Furnace');
+				return null;
+			}
+		},
+		onResidualOrder: 28,
+		onResidual(pokemon) {
+			if (this.field.isBattlefield(['cavefield', 'infernalfield', 'rockyfield', 'volcanicfield', 'volcanictopfield'])) {
+				pokemon.addVolatile('coalfurnace');
+				this.boost({spe: 1}, pokemon);
+			}
+		},
+		condition: {
+			noCopy: true,
+			onBasePower(basePower, pokemon, target, move) {
+				if (pokemon.hasAbility('coalfurnace') && move.type === 'Fire') return this.chainModify(1.5);
+			},
+		},
+		flags: {breakable: 1},
+		name: "Coal Furnace",
+		rating: 3,
+		num: 0,
+		shortDesc: "Absorbs Rock moves, powering up Fire moves by 50% until switched out.",
+	},
+	deadeye: {
+		onModifyCritRatio(critRatio) {
+			return critRatio + 1;
+		},
+		onModifyDamage: BaseAbilities.sniper.onModifyDamage,
+		flags: {},
+		name: "Deadeye",
+		rating: 3,
+		num: 0,
+		shortDesc: "Raises the user's critical-hit ratio by one stage and boosts critical-hit damage by 50%.",
+	},
+	defragment: {
+		onStart(pokemon) {
+			if (this.field.isBattlefield('glitchfield')) {
+				this.boost({def: 1, spd: 1}, pokemon);
+				return;
+			}
+			let atk = 0;
+			let spa = 0;
+			for (const foe of pokemon.foes()) {
+				atk += foe.getStat('atk', false, true);
+				spa += foe.getStat('spa', false, true);
+			}
+			const amount = this.field.isBattlefield(['factoryfield', 'cityfield', 'backalleyfield']) ? 2 : 1;
+			this.boost(spa > atk ? {spd: amount} : {def: amount}, pokemon);
+		},
+		onSourceAccuracy() {
+			return true;
+		},
+		flags: {},
+		name: "Defragment",
+		rating: 3,
+		num: 0,
+		shortDesc: "On entry, raises the defense matching the foes' stronger offense. Its moves cannot miss.",
+	},
+	desserttray: {
+		onResidualOrder: 5,
+		onResidual(pokemon) {
+			for (const ally of pokemon.alliesAndSelf()) this.heal(ally.baseMaxhp / 16, ally, pokemon);
+		},
+		flags: {},
+		name: "Dessert Tray",
+		rating: 3,
+		num: 0,
+		shortDesc: "At the end of each turn, heals the user and its allies by 1/16 of their maximum HP.",
+	},
+	extrafluffymane: {
+		onAnyModifyDamage(damage, source, target) {
+			if (target.alliesAndSelf().find(ally => ally.hasAbility('extrafluffymane')) === this.effectState.target) return this.chainModify(0.75);
+		},
+		onDamagingHit(damage, target, source, move) {
+			if (target.hp && source.hp && this.checkMoveMakesContact(move, source, target)) {
+				if (source.addVolatile('partiallytrapped', target, this.dex.getActiveMove('bind'))) source.volatiles['partiallytrapped'].duration = 5;
+			}
+		},
+		flags: {breakable: 1},
+		name: "Extra-Fluffy Mane",
+		rating: 3,
+		num: 0,
+		shortDesc: "The user's side takes 25% less damage. Contact attackers are bound for five turns.",
+	},
+	foamspray: {
+		onDamagingHit(damage, target) {
+			const def = this.field.isBattlefield(['watersurfacefield', 'swampfield', 'murkwatersurfacefield']) ? -2 : -1;
+			for (const pokemon of target.adjacentFoes().concat(target.adjacentAllies())) this.boost({def}, pokemon, target);
+		},
+		flags: {},
+		name: "Foam Spray",
+		rating: 3,
+		num: 0,
+		shortDesc: "When hit, lowers the Defense of all adjacent Pokémon.",
+	},
+	gravitycontrol: {
+		onStart(pokemon) {
+			if (this.field.addPseudoWeather('gravity', pokemon) && (pokemon.hasItem('amplifiedrock') || this.field.isTerrain('psychicterrain'))) {
+				this.field.pseudoWeather['gravity'].duration = 8;
+			}
+		},
+		flags: {},
+		name: "Gravity Control",
+		rating: 3,
+		num: 0,
+		shortDesc: "Sets Gravity on entry and can levitate even under Gravity.",
+	},
+	hotshot: {
+		onAnyInvulnerabilityPriority: 1,
+		onAnyInvulnerability: BaseAbilities.noguard.onAnyInvulnerability,
+		onAnyAccuracy: BaseAbilities.noguard.onAnyAccuracy,
+		onBasePower(basePower, pokemon, target, move) {
+			if (['electroball', 'highjumpkick', 'jumpkick', 'rollingkick', 'doublekick', 'triplekick', 'lowkick', 'blazekick',
+				'shadowball', 'energyball', 'bulletseed', 'mudshot', 'iceball', 'megakick', 'weatherball', 'barrage', 'gunkshot',
+				'mistball', 'rockblast', 'mirrorshot', 'gyroball', 'anchorshot', 'pollenpuff', 'tropkick', 'snipeshot', 'tarshot',
+				'pyroball', 'scaleshot', 'thunderouskick', 'axekick', 'alphashot', 'stackingshot'].includes(move.id)) return this.chainModify(1.3);
+		},
+		flags: {},
+		name: "Hotshot",
+		rating: 3,
+		num: 0,
+		shortDesc: "Moves used by or against the user cannot miss. Its ball, kick, and shot moves are 30% stronger.",
+	},
+	invigorate: {
+		onAllyTryHeal(this: Battle, amount: number, target: Pokemon) {
+			if (target.alliesAndSelf().find(ally => ally.hasAbility('invigorate')) === this.effectState.target) return Math.floor(amount * 1.2);
+		},
+		flags: {},
+		name: "Invigorate",
+		rating: 3,
+		num: 0,
+		shortDesc: "The user and its allies receive 20% more healing.",
+	},
+	junglebeat: {
+		onModifyMove(move) {
+			if (move.type === 'Grass') move.flags.sound = 1;
+		},
+		onBasePower(basePower, pokemon, target, move) {
+			if (move.flags.sound) return this.chainModify(this.field.isBattlefield(['bigtoparenafield', 'cavefield', 'concertvenuefield', 'forestfield']) ? 1.5 : 1.3);
+		},
+		onSourceModifyDamage(damage, source, target, move) {
+			if (move.flags.sound) return this.chainModify(0.5);
+		},
+		flags: {},
+		name: "Jungle Beat",
+		rating: 3,
+		num: 0,
+		shortDesc: "Grass moves become sound moves. Boosts sound moves by 30% and halves incoming sound damage.",
+	},
+	memoryleak: {
+		onAfterEachBoost(boost, target, source, effect) {
+			if (effect?.id === 'memoryleak' || (source && source !== target && source.isAlly(target))) return;
+			const boosts: SparseBoostsTable = {};
+			for (const stat in boost) {
+				const amount = boost[stat as BoostID]!;
+				if (amount > 0) boosts[stat as BoostID] = amount;
+			}
+			if (Object.keys(boosts).length) {
+				for (const ally of target.adjacentAllies()) this.boost(boosts, ally, target, this.effect);
+			}
+		},
+		flags: {},
+		name: "Memory Leak",
+		rating: 3,
+		num: 0,
+		shortDesc: "Copies the user's stat increases to its ally.",
+	},
+	pollenflight: {
+		onResidualOrder: 10,
+		onResidual(pokemon) {
+			for (const foe of pokemon.foes()) {
+				if (foe.hasType('Grass')) continue;
+				const damage = this.damage(foe.baseMaxhp / (foe.volatiles['leechseed'] ? 32 : 16), foe, pokemon);
+				if (damage) this.heal(damage, pokemon, foe, this.dex.conditions.get('drain'));
+			}
+		},
+		flags: {},
+		name: "Pollenflight",
+		rating: 3,
+		num: 0,
+		shortDesc: "Drains 1/16 of each non-Grass foe's maximum HP per turn, or 1/32 if seeded.",
+	},
+	protectiverime: {
+		onAfterMove(pokemon, target, move) {
+			if (move.flags.sound && pokemon.moveThisTurnResult && pokemon.side.addSideCondition('auroraveil', pokemon, this.effect)) {
+				pokemon.side.sideConditions['auroraveil'].duration = 2;
+			}
+		},
+		onAnyTryHit(target, source, move) {
+			if (move.flags.sound && source === this.effectState.target && source !== target && source.isAlly(target)) return null;
+		},
+		flags: {},
+		name: "Protective Rime",
+		rating: 3,
+		num: 0,
+		shortDesc: "Successful sound moves set Aurora Veil for two turns. Allies are immune to the user's sound moves.",
+	},
+	quakeproof: {
+		onAnyModifyDamage(damage, source, target, move) {
+			if (move.type === 'Ground' && target.alliesAndSelf().find(ally => ally.hasAbility('quakeproof')) === this.effectState.target) return this.chainModify(0.5);
+		},
+		flags: {breakable: 1},
+		name: "Quakeproof",
+		rating: 3,
+		num: 0,
+		shortDesc: "The user's side takes half damage from Ground moves.",
+	},
+	saccharinenectar: {
+		onStart(pokemon) {
+			if (pokemon.m.saccharineNectar) return;
+			pokemon.m.saccharineNectar = true;
+			for (const foe of pokemon.foes()) this.boost({spe: -1}, foe, pokemon);
+		},
+		flags: {},
+		name: "Saccharine Nectar",
+		rating: 3,
+		num: 0,
+		shortDesc: "On its first entry each battle, lowers opposing Pokémon's Speed by one stage.",
+	},
+	souleater: {
+		onTryHit(target, source, move) {
+			if (source !== target && (move.type === 'Ghost' || (move.type === 'Dark' && this.field.isBattlefield(['dimensionalfield', 'infernalfield'])))) {
+				if (!this.heal(target.baseMaxhp / 4, target)) this.add('-immune', target, '[from] ability: Soul Eater');
+				return null;
+			}
+		},
+		onResidualOrder: 5,
+		onResidual(pokemon) {
+			if (this.field.isBattlefield(['deuxfinalisfield', 'dimensionalfield', 'hauntedfield', 'infernalfield'])) this.heal(pokemon.baseMaxhp / 16);
+		},
+		flags: {breakable: 1},
+		name: "Soul Eater",
+		rating: 3,
+		num: 0,
+		shortDesc: "Absorbs Ghost attacks to restore one quarter of the user's maximum HP.",
+	},
+	swornduty: {
+		onSwitchInPriority: -2,
+		onStart(pokemon) {
+			for (const ally of pokemon.adjacentAllies()) this.heal(ally.baseMaxhp / (this.field.isBattlefield('fairytalefield') ? 3 : 4), ally, pokemon);
+		},
+		flags: {},
+		name: "Sworn Duty",
+		rating: 3,
+		num: 0,
+		shortDesc: "On entry, restores one quarter of the ally's maximum HP.",
+	},
+	waterbarrage: {
+		onResidualOrder: 10,
+		onResidual(pokemon) {
+			for (const foe of pokemon.foes()) {
+				if (!foe.hasType('Water')) this.damage(foe.baseMaxhp * ((this.turn % 3) + 1) / 16, foe, pokemon);
+			}
+		},
+		flags: {},
+		name: "Water Barrage",
+		rating: 3,
+		num: 0,
+		shortDesc: "Non-Water foes lose 2/16, 3/16, then 1/16 of their maximum HP in a three-turn cycle.",
+	},
+	wildfire: {
+		onModifyDamage(damage, source, target) {
+			if (target.status === 'brn' || this.field.isBattlefield('infernalfield')) return this.chainModify(1.5);
+		},
+		onResidualOrder: 10,
+		onResidual(pokemon) {
+			for (const foe of pokemon.foes()) {
+				if (foe.hasType('Fire')) continue;
+				let divisor = (foe.status === 'brn' && !(foe.species.id === 'suicune' && foe.hasItem('suicunecrest'))) ||
+					pokemon.volatiles['partiallytrapped']?.sourceEffect?.id === 'firespin' ? 8 : 16;
+				if (this.field.isBattlefield(['forestfield', 'flowergardenfield', 'infernalfield']) || (!this.field.battlefield && this.field.isTerrain('grassyterrain'))) divisor = 6;
+				this.damage(foe.baseMaxhp / divisor, foe, pokemon);
+			}
+		},
+		flags: {},
+		name: "Wildfire",
+		rating: 3,
+		num: 0,
+		shortDesc: "Damages non-Fire foes each turn. The user's moves deal 50% more damage to burned targets.",
 	},
 	silvallycrest: {
 		onModifyAtk(atk, pokemon) {

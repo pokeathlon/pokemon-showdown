@@ -1,5 +1,7 @@
 const {Dex} = require('../../../sim/dex');
 
+const moths = ['Volcarona', 'Mothim', 'Venomoth', 'Dustox', 'Frosmoth', 'Masquerain', 'Iron Moth', 'Slither Wing'];
+
 export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	// Modded
 	cellbattery: {
@@ -932,7 +934,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			}
 		},
 		onTryHit(target, source, move) {
-			if (target.species.id !== 'druddigon') return;
+			if (target.species.id !== 'druddigon' || (source.hasAbility('wildfire') && this.field.isBattlefield('infernalfield'))) return;
 			if (target !== source && move.type === 'Fire' && move.category !== 'Status' && !this.suppressingAbility(target)) {
 				if (!this.heal(target.baseMaxhp / 4)) {
 					this.add('-immune', target, '[from] item: Druddigon Crest');
@@ -2779,6 +2781,247 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		num: 0,
 		desc: "If held by an Urshifu-Rapid-Strike, this item allows it to Mega Evolve in battle.",
 	},
+	clefablite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	victreebelite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	starminite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	dragoninite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	meganiumite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	feraligite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	barbaracite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	skarmorite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	froslassite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	emboarite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	excadrite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	scolipite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	scraftinite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	eelektrossite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	chandelurite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	chesnaughtite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	delphoxite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	greninjite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	floettite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	malamarite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	dragalgite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	hawluchanite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	drampanite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	falinksite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	pyroarite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	raichunitex: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	raichunitey: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	chimechite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	absolitez: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	staraptite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	tatsugirinite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	meowsticite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	magearnite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	lucarionitez: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	heatranite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	golurkite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	crabominite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	baxcalibrite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	glimmoranite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	golisopite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	zeraorite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	scovillainite: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	zygardite: {
+		inherit: true,
+		isNonstandard: null,
+		megaStone: { "Zygarde": "Zygarde-Mega", "Zygarde-10%": "Zygarde-Mega", "Zygarde-Complete": "Zygarde-Mega" },
+		itemUser: ["Zygarde", "Zygarde-10%", "Zygarde-Complete"],
+	},
+	golisopitea: {
+		name: "Golisopite-A",
+		spritenum: -6,
+		megaStone: { "Golisopod-Aevian": "Golisopod-Aevian-Mega" },
+		itemUser: ["Golisopod-Aevian"],
+		onTakeItem(item, source) {
+			return !item.megaStone?.[source.baseSpecies.name] && source.baseSpecies.requiredItem !== item.name;
+		},
+		num: 0,
+		desc: "If held by Golisopod-Aevian, this item allows it to Mega Evolve in battle.",
+	},
+	glimmoranitea: {
+		name: "Glimmoranite-A",
+		spritenum: -6,
+		megaStone: { "Glimmora-Aevian": "Glimmora-Aevian-Mega" },
+		itemUser: ["Glimmora-Aevian"],
+		onTakeItem(item, source) {
+			return !item.megaStone?.[source.baseSpecies.name] && source.baseSpecies.requiredItem !== item.name;
+		},
+		num: 0,
+		desc: "If held by Glimmora-Aevian, this item allows it to Mega Evolve in battle.",
+	},
+	clefabliteq: {
+		name: "Clefablite Q",
+		spritenum: -6,
+		megaStone: { "Clefable": "Clefable-Mega-Q" },
+		itemUser: ["Clefable"],
+		onTakeItem(item, source) {
+			return !item.megaStone?.[source.baseSpecies.name] && source.baseSpecies.requiredItem !== item.name;
+		},
+		num: 0,
+		desc: "If held by Clefable, this item allows it to Mega Evolve in battle.",
+	},
+	blacklantern: {
+		name: "Black Lantern",
+		spritenum: 0,
+		onFoeRedirectTargetPriority: 1,
+		onFoeRedirectTarget(target, source, source2, move) {
+			const holder = this.effectState.target;
+			if (holder.m.blackLantern || holder.isSkyDropped() || !this.validTarget(holder, source, move.target)) return;
+			if (!moths.includes(source.species.baseSpecies.replace('-Aevian', ''))) return;
+			holder.m.blackLantern = true;
+			if (move.smartTarget) move.smartTarget = false;
+			return holder;
+		},
+		onResidualOrder: 28,
+		onResidual(pokemon) {
+			if (moths.includes(pokemon.species.baseSpecies.replace('-Aevian', ''))) {
+				this.damage(pokemon.baseMaxhp / 8);
+			}
+		},
+		num: 0,
+		desc: "Draws a moth Pokémon's attack once per battle. A moth holding it loses 1/8 of its max HP each turn.",
+	},
+	soulstone: {
+		name: "Soul Stone",
+		spritenum: 0,
+		fling: {basePower: 30},
+		onBasePower(basePower, pokemon, target, move) {
+			if (pokemon.species.baseSpecies === 'Yveltal' && ['Dark', 'Flying'].includes(move.type)) return this.chainModify(1.2);
+		},
+		onAfterMove(pokemon, target, move) {
+			if (move.totalDamage) this.heal(move.totalDamage / (this.field.isBattlefield('deuxfinalisfield') ? 3 : 4), pokemon);
+		},
+		num: 0,
+		desc: "Restores 1/4 of damage dealt. Yveltal's Dark- and Flying-type moves gain 20% power.",
+	},
 	interceptiumzparagon: {
 		name: "Interceptium Z (Paragon)",
 		spritenum: 0,
@@ -2796,4 +3039,5 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		desc: "Allows for Renegade-route Interceptium Z moves.",
 	},
 };
+
 export const Items: import('../../../sim/dex-items').ModdedItemDataTable = Dex.deepClone(ModItems);

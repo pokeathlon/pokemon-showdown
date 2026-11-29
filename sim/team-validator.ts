@@ -1651,7 +1651,7 @@ export class TeamValidator {
 			if (species.name === 'Zygarde-Complete' || species.name === 'Zygarde-Mega') {
 				problems.push(`${species.name} must start the battle as Zygarde or Zygarde-10% with Power Construct. Please specify which Zygarde it should start as.`);
 			}
-			if (item.id === 'zygardite' && set.ability !== 'Power Construct') {
+			if (item.id === 'zygardite' && !item.megaStone?.[species.name] && set.ability !== 'Power Construct') {
 				problems.push(`Zygarde holding Zygardite can only Mega Evolve with the Power Construct ability.`);
 			}
 		} else if (species.baseSpecies === 'Terapagos') {

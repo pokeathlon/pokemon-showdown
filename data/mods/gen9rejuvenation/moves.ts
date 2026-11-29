@@ -6,6 +6,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	// Modded
 	camouflage: {
 		inherit: true,
+		isNonstandard: null,
 		onHit(target) {
 			const field = this.field.battlefield || this.field.effectiveTerrain(target);
 			let newType = fieldMoves[field]?.[1] || 'Normal';
@@ -21,6 +22,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	naturepower: {
 		inherit: true,
+		isNonstandard: null,
 		desc: "Calls a move based on the field, or on the terrain if it is the only field effect. Calls Tri Attack by default.",
 		shortDesc: "Calls a move based on the terrain or field.",
 		onTryHit(target, pokemon) {
@@ -33,6 +35,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	secretpower: {
 		inherit: true,
+		isNonstandard: null,
 		onModifyMove(move, pokemon) {
 			const field = this.field.battlefield || this.field.effectiveTerrain(pokemon);
 			if (!field) return;
@@ -342,6 +345,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	plasmafists: {
 		inherit: true,
+		isNonstandard: null,
 		onHit(target, source, move) {
 			if (!source.hasItem('everstone')) this.field.setTerrain('electricterrain', source, move);
 		},
@@ -354,6 +358,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	iondeluge: {
 		inherit: true,
+		isNonstandard: null,
 		onHitField(target, source, move) {
 			if (!source.hasItem('everstone')) this.field.setTerrain('electricterrain', source, move);
 		},
@@ -461,6 +466,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	mudsport: {
 		inherit: true,
+		isNonstandard: null,
 		condition: {
 			duration: 5,
 			onFieldStart(field, source) {
@@ -557,6 +563,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	razorwind: {
 		inherit: true,
+		isNonstandard: null,
 		onTryMove(attacker, defender, move) {
 			if (this.field.isTerrain('grassyterrain')) return;
 			if (attacker.removeVolatile(move.id)) {
@@ -696,6 +703,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	venomdrench: {
 		inherit: true,
+		isNonstandard: null,
 		onHit(target, source, move) {
 			if (target.status === 'psn' || target.status === 'tox' || this.field.isBattlefield(['corrosivemistfield', 'murkwatersurfacefield', 'corrosivefield', 'wastelandfield'])) {
 				return !!this.boost({atk: -1, spa: -1, spe: -1}, target, source, move);
@@ -1007,6 +1015,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	nightmare: {
 		inherit: true,
+		isNonstandard: null,
 		condition: {
 			noCopy: true,
 			onStart(pokemon) {
@@ -1562,6 +1571,363 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 	},
 
+	anchorshot: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	aromatherapy: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	assist: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	autotomize: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	barrier: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	bestow: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	bide: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	boltbeak: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	bubble: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	captivate: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	chatter: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	chipaway: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	clamp: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	constrict: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	craftyshield: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	dizzypunch: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	doubleironbash: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	doubleslap: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	dragonrage: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	dualchop: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	embargo: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	feintattack: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	fishiousrend: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	flameburst: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	flash: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	flowershield: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	foresight: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	frustration: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	gearup: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	grasswhistle: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	hail: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	healblock: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	hiddenpower: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	hyperfang: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	karatechop: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	kingsshield: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	landswrath: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	laserfocus: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	leaftornado: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	lightofruin: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	luckychant: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	magiccoat: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	magnetbomb: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	magnitude: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	matblock: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	meditate: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	mefirst: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	mindreader: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	miracleeye: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	mirrormove: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	mirrorshot: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	naturalgift: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	needlearm: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	oblivionwing: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	octolock: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	odorsleuth: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	ominouswind: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	poweruppunch: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	psywave: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	punishment: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	pursuit: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	rage: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	refresh: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	return: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	revenge: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	rockclimb: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	rollingkick: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	rototiller: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	searingshot: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	signalbeam: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	silverwind: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	skullbash: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	skydrop: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	skyuppercut: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	smellingsalts: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	snatch: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	sonicboom: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	spotlight: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	steamroller: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	stormthrow: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	submission: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	synchronoise: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	telekinesis: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	trumpcard: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	twineedle: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	vitalthrow: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	wakeupslap: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	watersport: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	wringout: {
+		inherit: true,
+		isNonstandard: null,
+	},
+
 	// custom move
 	alphashot: {
 		num: 1,
@@ -1666,27 +2032,20 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	bunrakubeatdown: {
 		num: 5,
 		accuracy: 100,
-		basePower: 75,
-		category: "Physical",
+		basePower: 50,
+		category: "Special",
 		name: "Bunraku Beatdown",
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		critRatio: 2,
-		onBasePower(basePower, attacker, defender, move){
-			if (attacker.ability === 'worldofnightmares') {
-				const fallen = defender.side.totalFainted;
-				return basePower+15*fallen
-			} else {
-			const fallen = Math.min(attacker.side.totalFainted, 6);
-			return basePower+15*fallen
-		}
+		basePowerCallback(attacker, defender, move) {
+			if (attacker.hasAbility('worldofnightmares')) return move.basePower + 15 * defender.side.pokemon.filter(p => p.fainted).length;
+			return move.basePower + 10 * Math.min(6, attacker.side.pokemon.filter(p => p.fainted).length);
 		},
 		secondary: null,
-		desc: "Basepower increases by 15 BP for each fainted ally, capping at 6 faintes allied. Will increase basepower by 15 BP for each fainted foe instead if the user's ability is World of Nightmares.",
-		shortDesc: "+15 BP per fainted ally. +15 BP per fainted for if user's ability is World of Nightmares.",
+		shortDesc: "Gains 10 power per fainted ally, up to 60. World of Nightmares counts fainted foes at 15 power each.",
 		target: "normal",
-		type: "Bug",
+		type: "Psychic",
 		contestType: "Tough",
 	},
 	coldtruth: {
@@ -1883,14 +2242,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	galestrike: {
 		num: 12,
 		accuracy: 100,
-		basePower: 60,
+		basePower: 50,
 		category: "Physical",
 		name: "Gale Strike",
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, contact: 1, metronome: 1},
 		onModifyMove(move, source, target) {
-			if (source.hp < source.maxhp / 2) {
+			if (source.hp <= source.maxhp / 2) {
 				move.willCrit = true;
 			}
 		},
@@ -1904,8 +2263,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			return typeMod + this.dex.getEffectiveness('Grass', type);
 			}
 		},
-		desc: "Move will land a critical hit if user is under 50% of its max HP.",
-		shortDesc: "Move crits if user is under 50% of its max HP.",
+		desc: "Move will land a critical hit if user is at or below 50% of its max HP.",
+		shortDesc: "Move crits if user is at or below 50% of its max HP.",
 		secondary: null,
 		target: "normal",
 		type: "Fighting",
@@ -7522,7 +7881,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (pokemon.boosts['def'] > 0 && status.id === 'flinch') return null;
 			},
 			onTryHit(pokemon, target, move) {
-				if (move.flags['bullet'] && (pokemon.boosts['def'] > 0 || pokemon.volatiles['substitute'])) {
+				if (move.flags['bullet'] && !target.hasAbility('hotshot') && (pokemon.boosts['def'] > 0 || pokemon.volatiles['substitute'])) {
 					this.add('-immune', pokemon, '[from] field: Rocky Field');
 					return null;
 				}
@@ -8798,6 +9157,106 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 
 	// Interceptium Z moves
+	radiantclaw: {
+		num: 0,
+		name: "Radiant Claw",
+		accuracy: 100,
+		basePower: 120,
+		category: "Physical",
+		pp: 15,
+		priority: 0,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+		recoil: [1, 3],
+		target: "normal",
+		type: "Fairy",
+		shortDesc: "Has 1/3 recoil.",
+	},
+	injection: {
+		num: 0,
+		name: "Injection",
+		accuracy: 100,
+		basePower: 75,
+		category: "Special",
+		pp: 10,
+		priority: 0,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, heal: 1},
+		drain: [1, 2],
+		target: "normal",
+		type: "Steel",
+		shortDesc: "The user recovers 50% of the damage dealt.",
+	},
+	cauterize: {
+		num: 0,
+		name: "Cauterize",
+		accuracy: 100,
+		basePower: 90,
+		category: "Special",
+		pp: 15,
+		priority: 0,
+		flags: {protect: 1, mirror: 1, metronome: 1, allyanim: 1},
+		onTryMove: BaseMoves.pollenpuff.onTryMove,
+		onTryHit(target, source, move) {
+			if (source.isAlly(target)) {
+				if (this.field.isBattlefield('blessedfield')) return false;
+				move.basePower = 0;
+				move.infiltrates = true;
+			}
+		},
+		onHit: BaseMoves.pollenpuff.onHit,
+		target: "normal",
+		type: "Fire",
+		shortDesc: "Damages a foe or restores 1/2 of an ally's maximum HP.",
+	},
+	vorpalblade: {
+		num: 0,
+		name: "Vorpal Blade",
+		accuracy: 100,
+		basePower: 80,
+		category: "Physical",
+		pp: 20,
+		priority: 0,
+		flags: {protect: 1, mirror: 1, metronome: 1},
+		onModifyMove(move, pokemon, target) {
+			this.dex.moves.get('secretpower').onModifyMove!.call(this, move, pokemon, target);
+		},
+		onEffectiveness(typeMod, target, type) {
+			if (type === '???' && this.field.isBattlefield('glitchfield')) return 1;
+		},
+		secondary: {chance: 30, status: 'par'},
+		target: "allAdjacentFoes",
+		type: "Fairy",
+		shortDesc: "Hits both foes. Its secondary effect depends on the field.",
+	},
+	beasthunter: {
+		num: 0,
+		name: "Beast Hunter",
+		accuracy: 100,
+		basePower: 95,
+		category: "Special",
+		pp: 10,
+		priority: 0,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+		onModifyMove: BaseMoves.photongeyser.onModifyMove,
+		target: "allAdjacentFoes",
+		type: "Dragon",
+		shortDesc: "Uses the user's higher offensive stat. Deals 1/4 damage through protection.",
+	},
+	ravage: {
+		num: 0,
+		name: "Ravage",
+		accuracy: 100,
+		basePower: 75,
+		category: "Physical",
+		pp: 20,
+		priority: 0,
+		flags: {protect: 1, mirror: 1, metronome: 1},
+		basePowerCallback(pokemon, target, move) {
+			return target.status ? move.basePower * 2 : move.basePower;
+		},
+		target: "normal",
+		type: "Dark",
+		shortDesc: "Power doubles if the target has a status condition.",
+	},
 	unleashedpower: {
 		num: 0,
 		accuracy: true,

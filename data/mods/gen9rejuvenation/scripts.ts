@@ -78,6 +78,10 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		Battle.prototype.add.call(this, ...parts);
 	},
 	checkMoveBypassesProtect(move, attacker, defender, blockStatus = true) {
+		if (move.id === 'beasthunter') {
+			defender.getMoveHitData(move).bypassProtect = true;
+			return true;
+		}
 		if (!blockStatus) {
 			if (this.effect.id === 'kingsshield') blockStatus = this.field.isBattlefield(['chessboardfield', 'fairytalefield']);
 			if (this.effect.id === 'obstruct') blockStatus = this.field.isBattlefield(['chessboardfield', 'dimensionalfield', 'deuxfinalisfield']);
@@ -214,7 +218,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			return Pokemon.prototype.effectiveWeather.call(this, sourceEffect, message);
 		},
 	isGrounded(negateImmunity = false) {
-		if ('gravity' in this.battle.field.pseudoWeather && !(this.hasAbility(['contrary', 'magnetpull', 'oblivious', 'unaware']) && this.battle.field.isBattlefield('deepearthfield'))) return true;
+		if ('gravity' in this.battle.field.pseudoWeather && !(this.hasAbility('gravitycontrol') && !this.battle.suppressingAbility(this)) && !(this.hasAbility(['contrary', 'magnetpull', 'oblivious', 'unaware']) && this.battle.field.isBattlefield('deepearthfield'))) return true;
 		if ('ingrain' in this.volatiles && this.battle.gen >= 4) return true;
 		if ('smackdown' in this.volatiles) return true;
 		if ('groundingstomp' in this.volatiles) return true;
@@ -222,7 +226,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		if (item === 'ironball') return true;
 		// If a Fire/Flying type uses Burn Up and Roost, it becomes ???/Flying-type, but it's still grounded.
 		if (!negateImmunity && this.hasType('Flying') && !(this.hasType('???') && 'roost' in this.volatiles)) return false;
-		if (this.hasAbility(['levitate', 'solaridol', 'lunaridol']) && !this.battle.suppressingAbility(this)) return null;
+		if (this.hasAbility(['levitate', 'solaridol', 'lunaridol', 'gravitycontrol']) && !this.battle.suppressingAbility(this)) return null;
 		if ('magnetrise' in this.volatiles) return false;
 		if ('telekinesis' in this.volatiles) return false;
 		if (item === 'probopasscrest' && this.species.id === 'probopass') return false;
@@ -619,7 +623,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			// Final modifier. Modifiers that modify damage after min damage check, such as Life Orb.
 			baseDamage = this.battle.runEvent('ModifyDamage', pokemon, target, move, baseDamage);
 
-			if (move.isZOrMaxPowered && target.getMoveHitData(move).zBrokeProtect) {
+			if (target.getMoveHitData(move).bypassProtect) {
 				baseDamage = this.battle.modify(baseDamage, 0.25);
 				this.battle.add('-zbroken', target);
 			}
