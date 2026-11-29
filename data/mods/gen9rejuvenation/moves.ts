@@ -317,6 +317,30 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 	},
+	defog: {
+		inherit: true,
+		onHit(target, source, move) {
+			let success = false;
+			if (!target.volatiles['substitute'] || move.infiltrates) success = !!this.boost({ evasion: -1 });
+			const removeAll = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge'];
+			for (const targetCondition of ['reflect', 'lightscreen', 'auroraveil', 'safeguard', 'mist', ...removeAll]) {
+				if (target.side.removeSideCondition(targetCondition)) {
+					if (!removeAll.includes(targetCondition)) continue;
+					this.add('-sideend', target.side, this.dex.conditions.get(targetCondition).name, '[from] move: Defog', `[of] ${source}`);
+					success = true;
+				}
+			}
+			for (const sideCondition of removeAll) {
+				if (source.side.removeSideCondition(sideCondition)) {
+					this.add('-sideend', source.side, this.dex.conditions.get(sideCondition).name, '[from] move: Defog', `[of] ${source}`);
+					success = true;
+				}
+			}
+			this.field.clearTerrain();
+			if (target.side.removeSideCondition('arenitewall')) success = true;
+			return success;
+		},
+	},
 	healingwish: {
 		inherit: true,
 		condition: {
@@ -714,24 +738,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	wish: {
 		inherit: true,
 		condition: {
+			...BaseMoves.wish.condition,
 			onStart(pokemon, source) {
 				this.effectState.hp = ((!this.field.battlefield && this.field.isTerrain('mistyterrain')) || this.field.isBattlefield(['rainbowfield', 'blessedfield', 'fairytalefield', 'starlightarenafield']))? source.maxhp * 3 / 4 : source.maxhp / 2;
 				this.effectState.startingTurn = this.getOverflowedTurnCount();
 				if (this.effectState.startingTurn === 255) {
 					this.hint(`In Gen 8+, Wish will never resolve when used on the ${this.turn}th turn.`);
-				}
-			},
-			onResidualOrder: 4,
-			onResidual(side: any) {
-				if (this.getOverflowedTurnCount() <= this.effectState.startingTurn) return;
-				side.removeSlotCondition(this.getAtSlot(this.effectState.sourceSlot), 'wish');
-			},
-			onEnd(target) {
-				if (target && !target.fainted) {
-					const damage = this.heal(this.effectState.hp, target, target);
-					if (damage) {
-						this.add('-heal', target, target.getHealth, '[from] move: Wish', '[wisher] ' + this.effectState.source.name);
-					}
 				}
 			},
 		},
@@ -1964,13 +1976,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		type: "Water",
 		contestType: "Tough",
 	},
-	arenitewall: { //TODO - must be removable by brick break, defog, psychic fangs, etc.
+	arenitewall: {
 		num: 3,
 		accuracy: true,
 		basePower: 0,
 		category: "Status",
 		name: "Arenite Wall",
-		pp: 15,
+		pp: 20,
 		priority: 0,
 		flags: {snatch: 1, metronome: 1},
 		sideCondition: 'arenitewall',
@@ -1980,14 +1992,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			duration: 5,
 			durationCallback(target, source, effect) {
-				if (source?.hasItem('lightclay') || this.field.isBattlefield(['desertfield', 'beachfield'])) {
+				if (source?.hasItem('lightclay') || this.field.isBattlefield(['desertfield', 'rockyfield', 'beachfield'])) {
 					return 8;
 				}
 				return 5;
 			},
+			onTryPrimaryHit(target, source, move) {
+				if (['brickbreak', 'psychicfangs', 'ragingbull'].includes(move.id)) target.side.removeSideCondition('arenitewall');
+			},
 			onAnyModifyDamage(damage, source, target, move) {
 				if (target !== source && this.effectState.target.hasAlly(target)) {
-					if (target.getMoveHitData(move).typeMod > 0) {
+					const hitData = target.getMoveHitData(move);
+					if (hitData.typeMod > 0 && !hitData.crit && !move.infiltrates) {
 						this.debug('Arenite Wall weaken');
 						return this.chainModify(0.5);
 					}
@@ -2003,10 +2019,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 		secondary: null,
-		desc: "For 5 turns, the user and its party members take 0.5x damage from super effective attacks. It is removed from the user's side if the user or an ally is successfully hit by Brick Break, Psychic Fangs, or Defog. Brick Break and Psychic Fangs remove the effect before damage is calculated. Lasts for 8 turns if the user is holding Light Clay. Fails unless the weather is Sandstorm.",
-		shortDesc: "For 5 turns, damage taken by super effective moves is halved. Sandstorm only.",
+		desc: "Halves super effective damage to the user's side for 5 turns. Critical hits and Infiltrator bypass the wall. Brick Break, Psychic Fangs, Raging Bull, Unleashed Power, Defog, and Screen Cleaner remove it. Requires Sandstorm, Beach Field, Desert Field, Rocky Field, or Deux Finalis. Lasts 8 turns with Light Clay or on Beach Field, Desert Field, or Rocky Field.",
+		shortDesc: "Halves super effective damage for 5 turns. Needs sand or certain fields.",
 		target: "allySide",
 		type: "Ground",
+		zMove: {boost: {def: 1}},
 		contestType: "Tough",
 	},
 	barbedweb: {
@@ -5466,7 +5483,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['luckychant', 'teatime'].includes(move.id)) {
 					this.add('-fail', source,);
 					this.attrLastMove('[still]');
-					this.faint(source, source)
 					return null;
 				}
 			},
@@ -7790,7 +7806,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.add('-fail', source,);
 					this.attrLastMove('[still]');
 					this.hint(`The desert is too dry...`)
-					this.faint(source, source)
 					return null;
 				}
 			},
@@ -8588,7 +8603,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.add('-fail', source,);
 					this.attrLastMove('[still]');
 					this.hint(`The cave's low ceiling makes flying high impossible!`)
-					this.faint(source, source)
 					return null;
 				}
 			},

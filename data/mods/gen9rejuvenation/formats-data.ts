@@ -1,3 +1,6 @@
+import { Dex } from '../../../sim/dex';
+import { RejuvDex } from './pokedex';
+
 export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormatsDataTable = {
 	scytherdelta: {
 		inherit: true,
@@ -633,3 +636,9 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		natDexTier: "OU",
 	},
 };
+
+for (const species of Dex.species.all()) {
+	if (species.isNonstandard && species.id in RejuvDex) {
+		FormatsData[species.id] = {inherit: true, ...FormatsData[species.id], isNonstandard: null};
+	}
+}

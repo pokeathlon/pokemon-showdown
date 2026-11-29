@@ -915,6 +915,20 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			if (target.getVolatile('infernalperish')) target.removeVolatile('infernalperish');
 		},
 	},
+	screencleaner: {
+		inherit: true,
+		onStart(pokemon) {
+			let activated = false;
+			for (const condition of ['reflect', 'lightscreen', 'auroraveil', 'arenitewall']) {
+				for (const side of [pokemon.side, ...pokemon.side.foeSidesWithConditions()]) {
+					if (!side.getSideCondition(condition)) continue;
+					if (!activated) this.add('-activate', pokemon, 'ability: Screen Cleaner');
+					activated = true;
+					side.removeSideCondition(condition);
+				}
+			}
+		},
+	},
 	shadowshield: {
 		inherit: true,
 		onSourceModifyDamage(damage, source, target, move) {

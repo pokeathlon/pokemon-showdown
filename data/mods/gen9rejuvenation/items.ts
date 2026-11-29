@@ -1,4 +1,5 @@
-const {Dex} = require('../../../sim/dex');
+import { Dex } from '../../../sim/dex';
+import { RejuvDex } from './pokedex';
 
 const moths = ['Volcarona', 'Mothim', 'Venomoth', 'Dustox', 'Frosmoth', 'Masquerain', 'Iron Moth', 'Slither Wing'];
 
@@ -87,6 +88,10 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 				this.heal(move.totalDamage * modifier / 8, pokemon);
 			}
 		},
+	},
+	groundiumz: {
+		inherit: true,
+		isNonstandard: null,
 	},
 	ironball: {
 		inherit: true,
@@ -3041,3 +3046,9 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 };
 
 export const Items: import('../../../sim/dex-items').ModdedItemDataTable = Dex.deepClone(ModItems);
+
+for (const species of Dex.species.all()) {
+	if (!species.isMega || !species.requiredItem || !(species.id in RejuvDex)) continue;
+	const item = Dex.items.get(species.requiredItem);
+	if (item.isNonstandard === "Past") Items[item.id] = {inherit: true, ...Items[item.id], isNonstandard: null};
+}

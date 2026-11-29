@@ -1795,7 +1795,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 };
 
 // Regional Dex Data
-const RejuvDex: {[k: string]: number} = {
+export const RejuvDex: {[k: string]: number} = {
 	"bulbasaur": 1,
 	"ivysaur": 2,
 	"venusaur": 3,
@@ -1840,10 +1840,10 @@ const RejuvDex: {[k: string]: number} = {
 	"sandshrewalola": 27,
 	"sandslash": 28,
 	"sandslashalola": 28,
-	"nidoranfe": 29,
+	"nidoranf": 29,
 	"nidorina": 30,
 	"nidoqueen": 31,
-	"nidoranma": 32,
+	"nidoranm": 32,
 	"nidorino": 33,
 	"nidoking": 34,
 	"clefairy": 35,
@@ -1988,7 +1988,6 @@ const RejuvDex: {[k: string]: number} = {
 	"laprasmega": 131,
 	"ditto": 132,
 	"eevee": 133,
-	"eeveemega": 133,
 	"vaporeon": 134,
 	"jolteon": 135,
 	"flareon": 136,
