@@ -1067,6 +1067,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		natDexTier: "OU",
 		isNonstandard: null,
 	},
+	sciorudo: {
+		inherit: true,
+		tier: "LC",
+		natDexTier: "LC",
+		isNonstandard: null,
+	},
 	sciorocco: {
 		inherit: true,
 		tier: "OU",
@@ -1232,7 +1238,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	lumyan: {
 		inherit: true,
 		tier: "Uber",
-		natDexTier: "Uber",
+		natDexTier: "OU",
 		isNonstandard: null,
 	},
 	rabbilrauze: {
@@ -1245,6 +1251,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		inherit: true,
 		tier: "AG",
 		natDexTier: "AG",
+		isNonstandard: null,
+	},
+	tiamink: {
+		inherit: true,
+		tier: "OU",
+		natDexTier: "OU",
 		isNonstandard: null,
 	},
 };
