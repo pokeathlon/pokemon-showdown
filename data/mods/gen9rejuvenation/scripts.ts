@@ -326,6 +326,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 
 			if (move.beforeMoveCallback) {
 				if (move.beforeMoveCallback.call(this.battle, pokemon, target, move)) {
+					this.battle.singleEvent('MoveAborted', pokemon.getStatus(), pokemon.statusState, pokemon, target, move);
 					this.battle.clearActiveMove(true);
 					pokemon.moveThisTurnResult = false;
 					return;
@@ -340,6 +341,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 					if (!pokemon.deductPP(baseMove, null, target) && move.id !== 'struggle' &&
 						!(zMove && baseMove.id === move.id && interceptiumMoves[pokemon.item]?.includes(move.name))) {
 						this.battle.add('cant', pokemon, 'nopp', move);
+						this.battle.singleEvent('MoveAborted', pokemon.getStatus(), pokemon.statusState, pokemon, target, move);
 						this.battle.clearActiveMove(true);
 						pokemon.moveThisTurnResult = false;
 						return;

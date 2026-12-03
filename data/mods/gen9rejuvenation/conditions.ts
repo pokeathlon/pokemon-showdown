@@ -229,14 +229,15 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 				this.add('-status', target, 'ptr');
 			}
 		},
-		onResidualOrder: 10,
-		onResidual(pokemon) {
-			const target = pokemon.side.foe.active[pokemon.side.foe.active.length - 1 - pokemon.position];
-			if (!target || target.fainted || target.hp <= 0) return;
-			let damage = this.damage(pokemon.baseMaxhp / 8);
-			if (damage && target) {
-				this.heal(damage, target, pokemon, "drain")
-			}
+		onAfterMove(pokemon, target, move) {
+			if (move.isExternal) return;
+			const foe = pokemon.side.foe.active[pokemon.side.foe.active.length - 1 - pokemon.position];
+			if (!foe?.hp) return;
+			const damage = this.damage(pokemon.baseMaxhp / 8, pokemon, foe);
+			if (damage) this.heal(damage, foe, pokemon, 'drain');
+		},
+		onMoveAborted(pokemon, target, move) {
+			this.singleEvent('AfterMove', this.effect, this.effectState, pokemon, target, move);
 		},
 	},
 };
