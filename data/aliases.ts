@@ -819,6 +819,7 @@ export const Aliases: import('../sim/dex').AliasesTable = {
 
 	// items --- 1st ordered alphabetically by item name, 2nd by alias
 	balloon: "Air Balloon",
+	amplifiedrock: "Amplifield Rock",
 	assvest: "Assault Vest",
 	av: "Assault Vest",
 	steelberry: "Babiri Berry",

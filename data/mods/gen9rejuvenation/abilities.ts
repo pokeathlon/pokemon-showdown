@@ -1987,9 +1987,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 	},
 	gravitycontrol: {
 		onStart(pokemon) {
-			if (this.field.addPseudoWeather('gravity', pokemon) && (pokemon.hasItem('amplifiedrock') || this.field.isTerrain('psychicterrain'))) {
-				this.field.pseudoWeather['gravity'].duration = 8;
-			}
+			this.field.addPseudoWeather('gravity', pokemon);
 		},
 		flags: {},
 		name: "Gravity Control",

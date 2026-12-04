@@ -111,7 +111,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			const changed = Field.prototype.setBattlefield.call(this, status, source, sourceEffect);
 			if (!changed) return false;
 			if (sourceEffect?.effectType === 'Move' && (sourceEffect.flags.pledgecombo || ['conversion', 'conversion2', 'domainshift'].includes(sourceEffect.id))) {
-				if (sourceEffect.flags.pledgecombo) this.battlefieldState.duration = this.battlefieldState.source.hasItem('amplifiedrock') ? 7 : 4;
+				if (sourceEffect.flags.pledgecombo) this.battlefieldState.duration = this.battlefieldState.source.hasItem('amplifieldrock') ? 7 : 4;
 				if (previous) {
 					delete state.pledge;
 					delete state.conversion;

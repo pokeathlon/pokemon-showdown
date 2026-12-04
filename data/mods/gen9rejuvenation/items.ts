@@ -397,13 +397,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		num: 0,
 		desc: "Provides boost in elemental fields.",
 	},
-	amplifiedrock: { //TODO - Effects on relevant weathers, rooms, terrains
-		name: "Amplified Rock",
-		spritenum: -6,
+	amplifieldrock: {
+		name: "Amplifield Rock",
+		spritenum: -7,
 		fling: {
 			basePower: 60,
 		},
 		num: 0,
+		desc: "Extends the duration of the holder's field effects, terrains, rooms, and Gravity.",
 	},
 	interceptz: { //TODO
 		name: "Intercept Z",

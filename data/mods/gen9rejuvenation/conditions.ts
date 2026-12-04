@@ -187,7 +187,7 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 		effectType: 'Weather',
 		duration: 5,
 		durationCallback(source, effect) {
-			if (source?.hasItem('amplifiedrock')) {
+			if (source?.hasItem('amplifieldrock')) {
 				return 8;
 			}
 			return 5;

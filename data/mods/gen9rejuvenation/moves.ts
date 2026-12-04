@@ -754,7 +754,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if ((!source.moveThisTurnResult && !move.sourceEffect) || this.field.isBattlefield(['frozendimensionalfield', 'underwaterfield', 'newworldfield'])) return;
 			const state = this.field.battlefieldState;
 			if (this.field.isBattlefield(['swampfield', 'volcanicfield'])) {
-				state.duration = source.hasItem('amplifiedrock') ? 7 : 4;
+				state.duration = source.hasItem('amplifieldrock') ? 7 : 4;
 				return;
 			}
 			const other = ['grasspledge', 'firepledge', 'waterpledge'].includes(move.sourceEffect) ? move.sourceEffect : state.pledge;
@@ -769,7 +769,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if ((!source.moveThisTurnResult && !move.sourceEffect) || this.field.isBattlefield(['frozendimensionalfield', 'underwaterfield', 'newworldfield'])) return;
 			const state = this.field.battlefieldState;
 			if (this.field.isBattlefield(['volcanicfield', 'rainbowfield'])) {
-				state.duration = source.hasItem('amplifiedrock') ? 7 : 4;
+				state.duration = source.hasItem('amplifieldrock') ? 7 : 4;
 				return;
 			}
 			const other = ['grasspledge', 'firepledge', 'waterpledge'].includes(move.sourceEffect) ? move.sourceEffect : state.pledge;
@@ -784,7 +784,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if ((!source.moveThisTurnResult && !move.sourceEffect) || this.field.isBattlefield(['frozendimensionalfield', 'underwaterfield', 'newworldfield'])) return;
 			const state = this.field.battlefieldState;
 			if (this.field.isBattlefield(['swampfield', 'rainbowfield'])) {
-				state.duration = source.hasItem('amplifiedrock') ? 7 : 4;
+				state.duration = source.hasItem('amplifieldrock') ? 7 : 4;
 				return;
 			}
 			const other = ['grasspledge', 'firepledge', 'waterpledge'].includes(move.sourceEffect) ? move.sourceEffect : state.pledge;
@@ -1151,13 +1151,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			durationCallback(source, effect) {
 				let modifiedDuration = 5;
 				if (source?.hasAbility('persistent')) {
-					this.add('-activate', source, 'ability: Persistent', '[move] Trick Room');
+					this.add('-activate', source, 'ability: Persistent', '[move] Magic Room');
 					modifiedDuration += 2;
 				}
-				if (this.field.isBattlefield(['starlightarenafield', 'newworldfield']) || (!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
+				if ((source?.item === 'amplifieldrock' && !source.hasAbility('klutz') && !source.volatiles['embargo']) ||
+					this.field.isBattlefield(['starlightarenafield', 'newworldfield']) || (!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
 					modifiedDuration += 3;
 				}
-				if (this.field.isBattlefield('dimensionalfield')) return this.random(5, 8);
+				if (this.field.isBattlefield('dimensionalfield')) return this.random(3, 9);
 				return modifiedDuration;
 			},
 			onFieldStart(target, source) {
@@ -1196,10 +1197,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.add('-activate', source, 'ability: Persistent', '[move] Trick Room');
 					modifiedDuration += 2;
 				}
-				if (this.field.isBattlefield(['starlightarenafield', 'newworldfield', 'chessboardfield']) || (!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
+				if (source?.hasItem('amplifieldrock') || this.field.isBattlefield(['starlightarenafield', 'newworldfield', 'chessboardfield']) ||
+					(!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
 					modifiedDuration += 3;
 				}
-				if (this.field.isBattlefield('dimensionalfield')) return this.random(5, 8);
+				if (this.field.isBattlefield('dimensionalfield')) return this.random(3, 9);
 				return modifiedDuration;
 			},
 			onFieldStart(target, source) {
@@ -1227,13 +1229,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			durationCallback(source, effect) {
 				let modifiedDuration = 5;
 				if (source?.hasAbility('persistent')) {
-					this.add('-activate', source, 'ability: Persistent', '[move] Trick Room');
+					this.add('-activate', source, 'ability: Persistent', '[move] Wonder Room');
 					modifiedDuration += 2;
 				}
-				if (this.field.isBattlefield(['starlightarenafield', 'newworldfield']) || (!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
+				if (source?.hasItem('amplifieldrock') || this.field.isBattlefield(['starlightarenafield', 'newworldfield']) ||
+					(!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
 					modifiedDuration += 3;
 				}
-				if (this.field.isBattlefield('dimensionalfield')) return this.random(5, 8);
+				if (this.field.isBattlefield('dimensionalfield')) return this.random(3, 9);
 				return modifiedDuration;
 			},
 			onModifyMove(move, source, target) {
@@ -1269,13 +1272,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			durationCallback(source, effect) {
 				let modifiedDuration = 5;
 				if (source?.hasAbility('persistent')) {
-					this.add('-activate', source, 'ability: Persistent', '[move] Trick Room');
+					this.add('-activate', source, 'ability: Persistent', '[move] Gravity');
 					modifiedDuration += 2;
 				}
-				if ((!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
+				if (source?.hasItem('amplifieldrock') || (!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
 					modifiedDuration += 3;
 				}
-				if (this.field.isBattlefield('dimensionalfield')) return this.random(5, 8);
+				if (this.field.isBattlefield('dimensionalfield')) return this.random(3, 9);
 				return modifiedDuration;
 			},
 			onFieldStart(target, source) {
@@ -3005,9 +3008,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			duration: 3,
 			durationCallback(source, target, effect) {
 				if (source && ['iondeluge', 'stokedsparksurfer', 'plasmafists'].includes(effect?.id || '') && !source.hasItem('everstone')) {
-					return effect?.id === 'stokedsparksurfer' ? 3 : source.hasItem('amplifiedrock') ? 6 : 3;
+					return effect?.id === 'stokedsparksurfer' ? 3 : source.hasItem('amplifieldrock') ? 6 : 3;
 				}
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3088,7 +3091,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (effect?.id === 'bloomdoom' && !source?.hasItem('everstone')) {
 					return 3;
 				}
-				if (source?.hasItem(['amplifiedrock', 'terrainextender']) || this.field.isBattlefield(['forestfield', 'bewitchedwoodsfield'])) {
+				if (source?.hasItem(['amplifieldrock', 'terrainextender']) || this.field.isBattlefield(['forestfield', 'bewitchedwoodsfield'])) {
 					return 8;
 				}
 				return 5;
@@ -3183,9 +3186,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			duration: 3,
 			durationCallback(source, target, effect) {
 				if (source && effect?.id === 'mist' && !source.hasItem('everstone')) {
-					return source.hasItem('amplifiedrock') ? 6 : 3;
+					return source.hasItem('amplifieldrock') ? 6 : 3;
 				}
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3301,7 +3304,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3405,7 +3408,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3530,7 +3533,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3626,7 +3629,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3763,7 +3766,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3895,7 +3898,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -3996,7 +3999,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4154,7 +4157,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4297,7 +4300,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4410,7 +4413,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4532,7 +4535,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4612,7 +4615,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4728,7 +4731,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4844,7 +4847,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -4942,7 +4945,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -5061,7 +5064,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -5161,7 +5164,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -5285,7 +5288,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -5320,7 +5323,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: 'Terrain',
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem(['terrainextender', 'amplifiedrock'])) {
+				if (source?.hasItem(['terrainextender', 'amplifieldrock'])) {
 					return 8;
 				}
 				return 5;
@@ -5410,7 +5413,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -5577,7 +5580,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -5701,7 +5704,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -5798,7 +5801,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source) {
-				return source?.hasItem('amplifiedrock') ? 8 : 5;
+				return source?.hasItem('amplifieldrock') ? 8 : 5;
 			},
 			onBasePower(basePower, source, target, move) {
 				if (['Dark', 'Dragon'].includes(move.type) || (move.type === 'Normal' && target.species.id !== 'yveltalsalt') ||
@@ -5917,7 +5920,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6091,7 +6094,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6191,7 +6194,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6282,7 +6285,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6380,7 +6383,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6512,7 +6515,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6608,7 +6611,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6800,7 +6803,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -6903,7 +6906,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7030,7 +7033,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7275,7 +7278,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7424,7 +7427,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7552,7 +7555,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7679,7 +7682,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7765,7 +7768,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7869,7 +7872,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -7939,7 +7942,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -8059,7 +8062,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -8243,7 +8246,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -8430,7 +8433,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -8554,7 +8557,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -8710,7 +8713,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -8809,7 +8812,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -8940,7 +8943,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
-				if (source?.hasItem('amplifiedrock')) {
+				if (source?.hasItem('amplifieldrock')) {
 					return 8;
 				}
 				return 5;
@@ -9250,10 +9253,16 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
-		onModifyMove: BaseMoves.photongeyser.onModifyMove,
+		onPrepareHit(target, source, move) {
+			this.dex.moves.get('unleashedpower').onModifyMove!.call(this, move, source, target);
+			this.attrLastMove('[anim] Beast Hunter ' + move.category);
+		},
+		onAfterMoveSecondarySelf(source, target, move) {
+			this.hint(move.category + " Beast Hunter");
+		},
 		target: "allAdjacentFoes",
 		type: "Dragon",
-		shortDesc: "Uses the user's higher offensive stat. Deals 1/4 damage through protection.",
+		shortDesc: "Uses the category that would deal more damage. Deals 1/4 damage through protection.",
 	},
 	ravage: {
 		num: 0,
