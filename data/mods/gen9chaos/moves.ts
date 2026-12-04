@@ -2021,14 +2021,11 @@ export const Moves: ModdedMoveDataTable = {
 			return move.basePower;
 		},
 		onTryHit(target, source, move) {
-			if (source.status && source.status !== 'slp') move.status = source.status;
-		},
-		self: {
-			onHit(pokemon) {
-				if (pokemon.status !== 'slp') {
-					pokemon.cureStatus();
+			if (source.status && source.status !== 'slp') {
+				if (target.trySetStatus(source.status)) {
+					source.cureStatus();
 				}
-			},
+			}
 		},
 		category: "Special",
 		name: "Vengeful Pulse",
