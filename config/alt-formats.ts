@@ -406,12 +406,20 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		banlist: ['move:hiddenpower', 'move:swagger'],
 	},
 	{
-		name: "[Gen 9] Ins HBF LC Draft",
+		name: "[Gen 9] Ins HBF Offseason Draft",
 		searchShow: false,
 
 		mod: 'gen9insurgence',
-		ruleset: ['Standard NatDex', 'Tera Type Preview', 'Default Level = 5', 'Overflow Stat Mod', 'Species Reveal Clause', '!Species Clause', 'Little Cup', 'Item Clause = 2'],
-		banlist: [],
+		ruleset: [
+			'Standard NatDex', 'Tera Type Preview', 'Max Level = 120', 'Default Level = 120', 'Overflow Stat Mod', 'Species Reveal Clause', '!Species Clause', 'Multiple Mega = 2', '+ Future',
+			'+item:absolitez', '+item:barbaracite', '+item:baxcalibrite', '+item:chandelurite', '+item:chesnaughtite', '+item:chimechite', '+item:clefablite', '+item:crabominite',
+			'+item:darkranite', '+item:delphoxite', '+item:dragalgite', '+item:dragoninite', '+item:drampanite', '+item:eelektrossite', '+item:emboarite', '+item:excadrite',
+			'+item:falinksite', '+item:feraligite', '+item:floettite', '+item:froslassite', '+item:garchompitez', '+item:glimmoranite', '+item:golisopite', '+item:golurkite',
+			'+item:greninjite', '+item:hawluchanite', '+item:heatranite', '+item:lucarionitez', '+item:magearnite', '+item:malamarite', '+item:meganiumite', '+item:meowsticite',
+			'+item:pyroarite', '+item:raichunitex', '+item:raichunitey', '+item:scolipite', '+item:scovillainite', '+item:scraftinite', '+item:skarmorite', '+item:staraptite',
+			'+item:starminite', '+item:tatsugirinite', '+item:victreebelite', '+item:zeraorite', '+item:zygardite',
+			'+pokemon:floetteeternal',
+		],
 	},
 	{
 		name: "[Gen 6] Ins HBF Draft",
