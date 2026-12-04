@@ -1430,7 +1430,7 @@ export const Abilities: ModdedAbilityDataTable = {
 		onDamagePriority: -101,
 		onDamage(damage, target, source, effect) {
 			if (!damage || (target === source && effect?.effectType === 'Move' && effect.category === 'Status')) return;
-			this.effectState.damage += damage;
+			this.effectState.damage = (this.effectState.damage ?? 0) + damage;
 		},
 		onDamagingHitOrder: 1,
 		onDamagingHit(damage, target) {
