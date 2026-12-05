@@ -1645,11 +1645,13 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		num: 5,
 	},
 	resuscitation: {
-		onBeforeFaint(pokemon, effect) {
-			if (!['Paras-Aevian','Parasect-Aevian'].includes(pokemon.species.id)) return;
+		onBeforeFaint(pokemon) {
+			if (!['parasaevian', 'parasectaevian'].includes(pokemon.baseSpecies.id)) return;
 			this.add('-ability', pokemon, 'Resuscitation');
-			if (pokemon.species.id === 'Paras-Aevian') pokemon.formeChange('Paras-Aevian-Zombie', this.effect, false, '0', '[msg]');
-			if (pokemon.species.id === 'Parasect-Aevian') pokemon.formeChange('Parasect-Aevian-Zombie', this.effect, false, '0', '[msg]');
+			pokemon.formeChange(pokemon.baseSpecies.name + '-Zombie', this.effect, true);
+			pokemon.faintQueued = false;
+			pokemon.hp = pokemon.maxhp;
+			this.add('-heal', pokemon, pokemon.getHealth, '[from] ability: Resuscitation');
 			if (this.field.isBattlefield('hauntedfield')) {
 				let activate = false;
 				const boosts: SparseBoostsTable = {};
@@ -1665,7 +1667,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 					this.add('-clearnegativeboost', pokemon, '[silent]');
 				}
 			}
-			return pokemon.hp = pokemon.maxhp;
+			return false;
 		},
 		flags: {failroleplay: 1, noreceiver: 1, noentrain: 1, notrace: 1, failskillswap: 1, cantsuppress: 1},
 		shortDesc: "Paras-Aevian or Parasect-Aevian only: allows the Pokémon to revive at full health.",
