@@ -235,6 +235,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	multiattack: {
 		inherit: true,
+		isNonstandard: null,
 		onModifyMove(move, pokemon, target) {
 			if (!target || pokemon.species.baseSpecies !== 'Silvally' || !pokemon.hasAbility('silvallycrest')) return;
 			if (pokemon.getStat('spa') * target.getStat('def') > pokemon.getStat('atk') * target.getStat('spd')) {
@@ -442,6 +443,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	electrify: {
 		inherit: true,
+		isNonstandard: null,
 		onHit(target) {
 			if (!(!this.field.battlefield && this.field.isTerrain('electricterrain'))) return;
 			if (target.getTypes().join() === 'Electric' || !target.setType('Electric')) {
@@ -690,6 +692,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	naturesmadness: {
 		inherit: true,
+		isNonstandard: null,
 		damageCallback(pokemon, target) {
 			if ((!this.field.battlefield && this.field.isTerrain('grassyterrain')) || this.field.isBattlefield(['newworldfield', 'forestfield'])) return this.clampIntRange(Math.floor(target.getUndynamaxedHP()*3 / 4), 1);
 			if (this.field.isBattlefield('blessedfield')) return this.clampIntRange(Math.floor(target.getUndynamaxedHP()*2 / 3), 1);
@@ -1943,6 +1946,134 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		isNonstandard: null,
 	},
 
+	barrage: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	boneclub: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	bonemerang: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	cometpunch: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	eggbomb: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	geargrind: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	geomancy: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	grudge: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	headcharge: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	healorder: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	heartstamp: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	iceball: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	jumpkick: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	kinesis: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	lovelykiss: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	meteorassault: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	mindblown: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	mudbomb: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	obstruct: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	octazooka: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	powder: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	psychoshift: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	purify: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	shadowbone: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	sharpen: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	shelltrap: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	snaptrap: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	spectralthief: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	spiderweb: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	spikecannon: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	technoblast: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	trickortreat: {
+		inherit: true,
+		isNonstandard: null,
+	},
 	// custom move
 	alphashot: {
 		num: 1,

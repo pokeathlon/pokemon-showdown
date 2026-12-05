@@ -2,6 +2,110 @@ import { Dex } from '../../../sim/dex';
 import { RejuvDex } from './pokedex';
 
 export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormatsDataTable = {
+	kyogreprimal: {
+		inherit: true,
+		tier: "Uber",
+	},
+	groudonprimal: {
+		inherit: true,
+		tier: "Uber",
+	},
+	genesect: {
+		inherit: true,
+		tier: "Uber",
+	},
+	genesectdouse: {
+		inherit: true,
+		tier: "Uber",
+	},
+	genesectshock: {
+		inherit: true,
+		tier: "Uber",
+	},
+	genesectburn: {
+		inherit: true,
+		tier: "Uber",
+	},
+	genesectchill: {
+		inherit: true,
+		tier: "Uber",
+	},
+	silvally: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallybug: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallydark: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallydragon: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyelectric: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyfairy: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyfighting: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyfire: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyflying: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyghost: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallygrass: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyground: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyice: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallypoison: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallypsychic: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallyrock: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallysteel: {
+		inherit: true,
+		tier: "RU",
+	},
+	silvallywater: {
+		inherit: true,
+		tier: "RU",
+	},
+	necrozmaultra: {
+		inherit: true,
+		tier: "Uber",
+	},
 	scytherdelta: {
 		inherit: true,
 		natDexTier: "LC",
