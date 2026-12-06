@@ -17,11 +17,11 @@ export const fieldMoves: {[id: string]: [string, string]} = {
 	corrosivefield: ['Acid Spray', 'Poison'],
 	corrosivemistfield: ['Corrosive Gas', 'Poison'],
 	corruptedcavefield: ['Gunk Shot', 'Poison'],
-	crystalcavernfield: ['Power Gem', '???'],
+	crystalcavernfield: ['Power Gem', 'Dragon'],
 	darkcrystalcavernfield: ['Dark Pulse', 'Dark'],
 	deepearthfield: ['Gravity', 'Ground'],
 	desertfield: ['Sand Tomb', 'Ground'],
-	deuxfinalisfield: ['Smelling Salts', 'Rock'],
+	deuxfinalisfield: ['Smelling Salts', 'Normal'],
 	dimensionalfield: ['Dark Pulse', 'Dark'],
 	dragonsdenfield: ['Dragon Pulse', 'Dragon'],
 	electricterrain: ['Thunderbolt', 'Electric'],
@@ -40,7 +40,7 @@ export const fieldMoves: {[id: string]: [string, string]} = {
 	mistyterrain: ['Mist Ball', 'Fairy'],
 	mountainfield: ['Rock Slide', 'Rock'],
 	murkwatersurfacefield: ['Sludge Wave', 'Poison'],
-	newworldfield: ['Spacial Rend', '???'],
+	newworldfield: ['Spacial Rend', 'Dark'],
 	psychicterrain: ['Psychic', 'Psychic'],
 	rainbowfield: ['Aurora Beam', 'Dragon'],
 	rainbowterrain: ['Aurora Beam', 'Dragon'],
@@ -204,6 +204,10 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		setType(this: Pokemon, type, enforce = false) {
 			if (this.ability === 'silvallycrest' && this.battle.effect?.id === 'ability:protean' && !this.terastallized) enforce = true;
 			return Pokemon.prototype.setType.call(this, type, enforce);
+		},
+		getTypes(excludeAdded, preterastallized) {
+			const types = Pokemon.prototype.getTypes.call(this, excludeAdded, preterastallized);
+			return this.addedType && !excludeAdded ? [...new Set(types)] : types;
 		},
 		getStatus(this: Pokemon) {
 			if (this.species?.id === 'suicune' && this.hasItem('suicunecrest')) return this.battle.dex.conditions.get('');

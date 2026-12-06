@@ -108,23 +108,35 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			this.singleEvent('TerrainChange', this.effect, this.effectState, pokemon);
 		},
 		onTerrainChange(pokemon) {
-			const field = this.field.battlefield || this.field.effectiveTerrain(pokemon);
+			const field = this.field.terrain || this.field.battlefield;
 			let type = fieldMoves[field]?.[1];
 			if (field === 'crystalcavernfield') {
 				const state = this.field.battlefieldState;
 				type = state.crystalTypes[state.crystalIndex];
 			} else if (field === 'newworldfield') {
-				type = this.sample(this.dex.types.all()).name;
+				type = this.sample(this.dex.types.names().filter(type => !['Shadow', 'Stellar'].includes(type)));
 			}
 			const types = type ? [type] : pokemon.baseSpecies.types;
-			const oldTypes = pokemon.getTypes();
-			if (oldTypes.join() === types.join() || !pokemon.setType(types)) return;
+			const addedType = pokemon.addedType;
+			if (pokemon.getTypes(true).join() === types.join() || !pokemon.setType(types)) return;
+			if (field === 'crystalcavernfield') {
+				const state = this.field.battlefieldState;
+				state.crystalIndex = (state.crystalIndex + 1) % state.crystalTypes.length;
+			}
 			if (type || pokemon.transformed) {
 				this.add('-start', pokemon, 'typechange', types.join('/'), '[from] ability: Mimicry');
 				if (!type) this.hint("Transform Mimicry changes you to your original un-transformed types.");
 			} else {
 				this.add('-activate', pokemon, 'ability: Mimicry');
 				this.add('-end', pokemon, 'typechange', '[silent]');
+			}
+			if (addedType) {
+				pokemon.addType(addedType);
+				if (types.includes(addedType)) {
+					this.add('-end', pokemon, 'typeadd', '[silent]');
+				} else {
+					this.add('-start', pokemon, 'typeadd', addedType, '[silent]');
+				}
 			}
 		},
 	},
@@ -455,6 +467,9 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 	},
 	pixilate: {
 		inherit: true,
+		onModifyType(move, pokemon, target) {
+			if (!this.field.isBattlefield('glitchfield')) BaseAbilities.pixilate.onModifyType!.call(this, move, pokemon, target);
+		},
 		onBasePower(basePower, pokemon, target, move) {
 			if (move.typeChangerBoosted === this.effect) return this.field.isTerrain('mistyterrain')? this.chainModify(1.5) : this.chainModify([4915, 4096]);
 		},

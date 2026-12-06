@@ -435,15 +435,22 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		isNonstandard: null,
 		onHit(target) {
-			const field = this.field.battlefield || this.field.effectiveTerrain(target);
-			let newType = fieldMoves[field]?.[1] || 'Normal';
+			const field = this.field.terrain || this.field.battlefield;
+			let newType = fieldMoves[field]?.[1];
+			if (!newType) return false;
 			if (field === 'crystalcavernfield') {
 				const state = this.field.battlefieldState;
 				newType = state.crystalTypes[state.crystalIndex];
-			} else if (field === 'newworldfield') {
-				newType = this.sample(this.dex.types.all()).name;
 			}
-			if (target.getTypes().join() === newType || !target.setType(newType)) return false;
+			if (target.getTypes().join() === (field === 'newworldfield' ? '???' : newType)) return false;
+			if (field === 'newworldfield') {
+				newType = this.sample(this.dex.types.names().filter(type => !['Shadow', 'Stellar'].includes(type)));
+			}
+			if (!target.setType(newType)) return false;
+			if (field === 'crystalcavernfield') {
+				const state = this.field.battlefieldState;
+				state.crystalIndex = (state.crystalIndex + 1) % state.crystalTypes.length;
+			}
 			this.add('-start', target, 'typechange', newType);
 		},
 	},
@@ -454,7 +461,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		desc: "Calls a move based on the field, or on the terrain if it is the only field effect. Calls Tri Attack by default.",
 		shortDesc: "Calls a move based on the terrain or field.",
 		onTryHit(target, pokemon) {
-			const field = this.field.battlefield || this.field.effectiveTerrain(pokemon);
+			const field = this.field.battlefield || this.field.terrain;
 			const move = field === 'flowergardenfield' && this.field.battlefieldState.growth === 5 ?
 				'Petal Blizzard' : fieldMoves[field]?.[0] || 'Tri Attack';
 			this.actions.useMove(move, pokemon, {target});
@@ -464,8 +471,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	secretpower: {
 		inherit: true,
 		isNonstandard: null,
-		onModifyMove(move, pokemon) {
-			const field = this.field.battlefield || this.field.effectiveTerrain(pokemon);
+		onModifyMove(move) {
+			const field = this.field.terrain || this.field.battlefield;
 			if (!field) return;
 			move.secondaries = [];
 			if (field === 'electricterrain' || field === 'shortcircuitfield') {
@@ -496,7 +503,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			} else if (field === 'rainbowfield' || field === 'rainbowterrain') {
 				move.secondaries.push({
 					chance: 30,
-					status: this.sample(['frz', 'brn', 'psn', 'tox', 'par', 'slp', 'ptr']),
+					status: this.sample(['frz', 'brn', 'psn', 'par', 'slp']),
 				});
 			} else if (field === 'bewitchedwoodsfield') {
 				move.secondaries.push({
@@ -630,22 +637,21 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	terrainpulse: {
 		inherit: true,
-		desc: "If the user is grounded, this move takes its type from Electric, Grassy, Misty, or Psychic Terrain, then from the field. Its power doubles while the user is grounded and a terrain is active.",
-		shortDesc: "If grounded, type varies and terrain doubles power.",
-		onModifyType(move, pokemon) {
-			if (!pokemon.isGrounded()) return;
-			const terrain = this.field.effectiveTerrain(pokemon);
-			const field = terrain && terrain !== 'rainbowterrain' ? terrain : this.field.battlefield || terrain;
+		desc: "Doubles in power and takes the type of the active terrain or, if there is none, the battlefield.",
+		shortDesc: "Terrain or field sets its type and doubles power.",
+		onModifyType(move) {
+			const field = this.field.terrain || this.field.battlefield;
 			move.type = fieldMoves[field]?.[1] || 'Normal';
 			if (field === 'crystalcavernfield') {
 				const state = this.field.battlefieldState;
 				move.type = state.crystalTypes[state.crystalIndex];
+				state.crystalIndex = (state.crystalIndex + 1) % state.crystalTypes.length;
 			} else if (field === 'newworldfield') {
-				move.type = this.sample(this.dex.types.all()).name;
+				move.type = this.sample(this.dex.types.names().filter(type => !['Shadow', 'Stellar'].includes(type)));
 			}
 		},
-		onModifyMove(move, pokemon) {
-			if (pokemon.isGrounded() && this.field.effectiveTerrain(pokemon)) move.basePower *= 2;
+		onModifyMove(move) {
+			if (fieldMoves[this.field.terrain || this.field.battlefield]) move.basePower *= 2;
 		},
 	},
 	shelter: {
@@ -654,10 +660,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		volatileStatus: 'shelter',
 		condition: {
 			onSourceModifyDamage(damage, source, target, move) {
-				const field = this.field.battlefield || this.field.effectiveTerrain(target);
-				let type = fieldMoves[field]?.[1];
-				if (field === 'crystalcavernfield') type = 'Dragon';
-				if (field === 'newworldfield') type = 'Dark';
+				const field = this.field.terrain || this.field.battlefield;
+				const type = fieldMoves[field]?.[1] || 'Normal';
 				if (move.type === type) return this.chainModify(0.5);
 			},
 		},
@@ -5391,18 +5395,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				const state = this.field.battlefieldState;
 				const effectiveness = this.dex.getEffectiveness(state.crystalTypes[state.crystalIndex], target);
 				state.crystalIndex = (state.crystalIndex + 1) % state.crystalTypes.length;
-				for (const pokemon of this.getAllActive()) {
-					if (pokemon.hasAbility('mimicry')) this.singleEvent('TerrainChange', pokemon.getAbility(), pokemon.abilityState, pokemon);
-				}
 				return target.maxhp * (2 ** effectiveness) / 8;
 			},
 			onDamagingHit(damage, target, source, move) {
-				if (move.type !== 'Rock' && !['judgment', 'multiattack', 'prismaticlaser', 'rockclimb', 'strength', 'terrainpulse'].includes(move.id)) return;
+				if (move.type !== 'Rock' && !['judgment', 'multiattack', 'prismaticlaser', 'rockclimb', 'strength'].includes(move.id)) return;
 				const state = this.field.battlefieldState;
 				state.crystalIndex = (state.crystalIndex + 1) % state.crystalTypes.length;
-				for (const pokemon of this.getAllActive()) {
-					if (pokemon.hasAbility('mimicry')) this.singleEvent('TerrainChange', pokemon.getAbility(), pokemon.abilityState, pokemon);
-				}
 			},
 			onFieldResidualOrder: 27,
 			onFieldResidualSubOrder: 7,
@@ -6986,12 +6984,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						target.statusState.startTime = 3;
 					};
 				}
-				if (move.type === 'Fairy') move.type = 'Normal';
-				if (['Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark'].includes(move.type) && move.category === 'Physical') {
-					move.category = 'Special'
-				}
-				if (['Normal', 'Fighting', 'Flying', 'Poison', 'Ground', 'Rock', 'Bug', 'Ghost', 'Steel'].includes(move.type) && move.category === 'Special') {
-					move.category = 'Physical'
+				if (pokemon.hasAbility('prankster')) move.pranksterBoosted = false;
+				if (move.type === 'Fairy') move.type = '???';
+				if (move.category !== 'Status') {
+					move.category = ['Fire', 'Water', 'Grass', 'Electric', 'Psychic', 'Ice', 'Dragon', 'Dark'].includes(move.type) ? 'Special' : 'Physical';
 				}
 				if (move.id === 'blizzard') move.accuracy = 90;
 				if (move.id === 'metronome') move.onHit = function (pokemon) {
