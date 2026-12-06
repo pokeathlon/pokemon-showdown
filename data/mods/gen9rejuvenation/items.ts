@@ -114,7 +114,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	// Additions
 	magicalseed: {
 		name: "Magical Seed",
-		spritenum: -6,
+		spritenum: -7,
 		fling: {
 			basePower: 10,
 		},
@@ -186,7 +186,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	syntheticseed: {
 		name: "Synthetic Seed",
-		spritenum: -6,
+		spritenum: -7,
 		fling: {
 			basePower: 10,
 		},
@@ -251,7 +251,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	telluricseed: {
 		name: "Telluric Seed",
-		spritenum: -6,
+		spritenum: -7,
 		fling: {
 			basePower: 10,
 		},
@@ -322,7 +322,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	elementalseed: {
 		name: "Elemental Seed",
-		spritenum: -6,
+		spritenum: -7,
 		fling: {
 			basePower: 10,
 		},
@@ -411,14 +411,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	interceptz: { //TODO
 		name: "Intercept Z",
-		spritenum: -6,
+		spritenum: -7,
 		onTakeItem: false,
 		zMove: true,
 		num: 0,
 	},
 	unknownmemory: {
 		name: "Unknown Memory",
-		spritenum: -6,
+		spritenum: -7,
 		onMemory: '???',
 		onTakeItem(item, pokemon, source) {
 			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
@@ -444,7 +444,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	amuletcoin: { 
 		name: "Amulet Coin",
-		spritenum: -6,
+		spritenum: -7,
 		num: 0,
 		onSetStatus(status, target, source, effect) {
 			if (this.field.isBattlefield('dragonsdenfield')) {
@@ -460,7 +460,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	// Crests
 	aevianampharoscrest: {
 		name: "Aevian Ampharos Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onBasePower(basePower, source, target, move) {
 			if (source.species.id !== 'ampharosaevian') return;
 			if (move.id === source.moveSlots[0].id){
@@ -487,7 +487,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	ariadoscrest: {
 		name: "Ariados Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -518,7 +518,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	bastiodoncrest: {
 		name: "Bastiodon Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -539,7 +539,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	beheeyemcrest: {
 		name: "Beheeyem Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -567,7 +567,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	boltundcrest: {
 		name: "Boltund Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -588,7 +588,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	castformcrest: {
 		name: "Castform Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -642,7 +642,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	cherrimcrest: { //implemented in modded Flower Gift ability
 		name: "Cherrim Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -656,7 +656,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	cinccinocrest: {
 		name: "Cinccino Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -687,7 +687,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	claydolcrest: {
 		name: "Claydol Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -725,7 +725,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	cofagriguscrest: {
 		name: "Cofagrigus Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -749,7 +749,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	crabominablecrest: {
 		name: "Crabominable Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -785,7 +785,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	cryogonalcrest: {
 		name: "Cryogonal Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -824,7 +824,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	darmanitancrest: {
 		name: "Darmanitan Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -843,7 +843,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	dedennecrest: {
 		name: "Dedenne Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -866,7 +866,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	delcattycrest: {
 		name: "Delcatty Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -930,7 +930,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	druddigoncrest: {
 		name: "Druddigon Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -966,7 +966,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	dusknoircrest: {
 		name: "Dusknoir Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -995,7 +995,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	electrodecrest: {
 		name: "Electrode Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1021,7 +1021,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	empoleoncrest: {
 		name: "Empoleon Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1048,7 +1048,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	fearowcrest: {
 		name: "Fearow Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1084,7 +1084,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	furretcrest: {
 		name: "Furret Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1102,7 +1102,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	feraligatrcrest: {
 		name: "Feraligatr Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1127,7 +1127,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	glaceoncrest: {
 		name: "Glaceon Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1146,7 +1146,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	gothitellecrest: {
 		name: "Gothitelle Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1179,7 +1179,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	hypnocrest: {
 		name: "Hypno Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1205,7 +1205,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	infernapecrest: {
 		name: "Infernape Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1232,7 +1232,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	leafeoncrest: {
 		name: "Leafeon Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1251,7 +1251,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	lediancrest: {
 		name: "Ledian Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1274,7 +1274,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	luvdisccrest: {
 		name: "Luvdisc Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1296,7 +1296,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	luxraycrest: {
 		name: "Luxray Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1347,7 +1347,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	magcargocrest: {
 		name: "Magcargo Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1372,7 +1372,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	meganiumcrest: {
 		name: "Meganium Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1401,7 +1401,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	noctowlcrest: {
 		name: "Noctowl Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1424,7 +1424,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	oricoriocrest: {
 		name: "Oricorio Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1447,7 +1447,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	phionecrest: {
 		name: "Phione Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1475,7 +1475,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	probopasscrest: { // Levitate effect implemented in scripts
 		name: "Probopass Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1496,7 +1496,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	rampardoscrest: {
 		name: "Rampardos Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1523,7 +1523,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	relicanthcrest: {
 		name: "Relicanth Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1547,7 +1547,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	reunicluscrest: {
 		name: "Reuniclus Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1590,7 +1590,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	samurottcrest: {
 		name: "Samurott Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1620,7 +1620,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	sawsbuckcrest: {
 		name: "Sawsbuck Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1664,7 +1664,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	sevipercrest: {
 		name: "Seviper Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1687,7 +1687,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	shiinoticcrest: {
 		name: "Shiinotic Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1720,7 +1720,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	simipourcrest: {
 		name: "Simipour Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1768,7 +1768,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	simisagecrest: {
 		name: "Simisage Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1816,7 +1816,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	simisearcrest: {
 		name: "Simisear Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1864,7 +1864,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	skuntankcrest: {
 		name: "Skuntank Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1898,7 +1898,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	spiritombcrest: {
 		name: "Spiritomb Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1924,7 +1924,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	stantlercrest: {
 		name: "Stantler Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1950,7 +1950,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	swalotcrest: { //Belch interaction coded into Belch move
 		name: "Swalot Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -1970,7 +1970,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	thievulcrest: {
 		name: "Thievul Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2000,7 +2000,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	torterracrest: {
 		name: "Torterra Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2031,7 +2031,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	typhlosioncrest: {
 		name: "Typhlosion Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2058,7 +2058,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	vespiquencrest: {
 		name: "Vespiquen Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2103,7 +2103,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	whiscashcrest: {
 		name: "Whiscash Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2137,7 +2137,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	zangoosecrest: {
 		name: "Zangoose Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(target) {
 			if (target.species.id !== 'zangoose') return;
 			target.trySetStatus('psn', target);
@@ -2168,7 +2168,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	zoroarkcrest: {
 		name: "Zoroark Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2200,7 +2200,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 
 	celebicrest: {
 		name: "Celebi Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2214,7 +2214,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	enteicrest: {
 		name: "Entei Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2240,7 +2240,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	flygoncrest: {
 		name: "Flygon Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2263,7 +2263,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	minuncrest: {
 		name: "Minun Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2281,7 +2281,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	pluslecrest: {
 		name: "Plusle Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2299,7 +2299,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	raikoucrest: {
 		name: "Raikou Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2342,7 +2342,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	suicunecrest: {
 		name: "Suicune Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2361,7 +2361,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	sunfloracrest: {
 		name: "Sunflora Crest",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2379,7 +2379,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	goldenapple: {
 		name: "Golden Apple",
-		spritenum: -6,
+		spritenum: -7,
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
@@ -2430,7 +2430,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	// Mega Stones
 	alcremite: {
 		name: "Alcremite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Alcremie": "Alcremie-Mega" },
 		itemUser: ["Alcremie"],
 		onTakeItem(item, source) {
@@ -2441,7 +2441,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	appletunite: {
 		name: "Appletunite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Appletun": "Appletun-Mega" },
 		itemUser: ["Appletun"],
 		onTakeItem(item, source) {
@@ -2452,7 +2452,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	blastoisiniteg: {
 		name: "Blastoisinite G",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Blastoise": "Blastoise-Mega-G" },
 		itemUser: ["Blastoise"],
 		onTakeItem(item, source) {
@@ -2463,7 +2463,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	butterfreenite: {
 		name: "Butterfreenite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Butterfree": "Butterfree-Mega" },
 		itemUser: ["Butterfree"],
 		onTakeItem(item, source) {
@@ -2474,7 +2474,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	centiskorchite: {
 		name: "Centiskorchite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Centiskorch": "Centiskorch-Mega" },
 		itemUser: ["Centiskorch"],
 		onTakeItem(item, source) {
@@ -2485,7 +2485,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	charizarditeg: {
 		name: "Charizardite G",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Charizard": "Charizard-Mega-G" },
 		itemUser: ["Charizard"],
 		onTakeItem(item, source) {
@@ -2496,7 +2496,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	cinderacite: {
 		name: "Cinderacite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Cinderace": "Cinderace-Mega" },
 		itemUser: ["Cinderace"],
 		onTakeItem(item, source) {
@@ -2507,7 +2507,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	coalossalite: {
 		name: "Coalossalite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Coalossal": "Coalossal-Mega" },
 		itemUser: ["Coalossal"],
 		onTakeItem(item, source) {
@@ -2518,7 +2518,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	copperajite: {
 		name: "Copperajite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Copperajah": "Copperajah-Mega" },
 		itemUser: ["Copperajah"],
 		onTakeItem(item, source) {
@@ -2529,7 +2529,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	corviknite: {
 		name: "Corviknite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Corviknight": "Corviknight-Mega" },
 		itemUser: ["Corviknight"],
 		onTakeItem(item, source) {
@@ -2540,7 +2540,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	drednawtite: {
 		name: "Drednawtite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Drednaw": "Drednaw-Mega" },
 		itemUser: ["Drednaw"],
 		onTakeItem(item, source) {
@@ -2550,7 +2550,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	duraludonite: {
 		name: "Duraludonite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Duraludon": "Duraludon-Mega" },
 		itemUser: ["Duraludon"],
 		onTakeItem(item, source) {
@@ -2561,7 +2561,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	eeveetite: {
 		name: "Eeveetite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Eevee": "Eevee-Mega-G" },
 		itemUser: ["Eevee"],
 		onTakeItem(item, source) {
@@ -2572,7 +2572,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	flappletite: {
 		name: "Flappletite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Flapple": "Flapple-Mega" },
 		itemUser: ["Flapple"],
 		onTakeItem(item, source) {
@@ -2583,7 +2583,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	garbodornite: {
 		name: "Garbodornite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Garbodor": "Garbodor-Mega" },
 		itemUser: ["Garbodor"],
 		onTakeItem(item, source) {
@@ -2594,7 +2594,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	gengariteg: {
 		name: "Gengarite G",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Gengar": "Gengar-Mega-G" },
 		itemUser: ["Gengar"],
 		onTakeItem(item, source) {
@@ -2605,7 +2605,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	grimmsnarlite: {
 		name: "Grimmsnarlite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Grimmsnarl": "Grimmsnarl-Mega" },
 		itemUser: ["Grimmsnarl"],
 		onTakeItem(item, source) {
@@ -2616,7 +2616,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	hatterenite: {
 		name: "Hatterenite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Hatterene": "Hatterene-Mega" },
 		itemUser: ["Hatterene"],
 		onTakeItem(item, source) {
@@ -2627,7 +2627,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	inteleonite: {
 		name: "Inteleonite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Inteleon": "Inteleon-Mega" },
 		itemUser: ["Inteleon"],
 		onTakeItem(item, source) {
@@ -2638,7 +2638,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	kinglerite: {
 		name: "Kinglerite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Kingler": "Kingler-Mega" },
 		itemUser: ["Kingler"],
 		onTakeItem(item, source) {
@@ -2649,7 +2649,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	laprasite: {
 		name: "Laprasite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Lapras": "Lapras-Mega" },
 		itemUser: ["Lapras"],
 		onTakeItem(item, source) {
@@ -2660,7 +2660,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	machampite: {
 		name: "Machampite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Machamp": "Machamp-Mega" },
 		itemUser: ["Machamp"],
 		onTakeItem(item, source) {
@@ -2671,7 +2671,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	melmetalite: {
 		name: "Melmetalite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Melmetal": "Melmetal-Mega" },
 		itemUser: ["Melmetal"],
 		onTakeItem(item, source) {
@@ -2682,7 +2682,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	meowthite: {
 		name: "Meowthite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Meowth": "Meowth-Mega" },
 		itemUser: ["Meowth"],
 		onTakeItem(item, source) {
@@ -2693,7 +2693,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	orbeetlenite: {
 		name: "Orbeetlenite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Orbeetle": "Orbeetle-Mega" },
 		itemUser: ["Orbeetle"],
 		onTakeItem(item, source) {
@@ -2704,7 +2704,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	pikachutite: {
 		name: "Pikachutite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Pikachu": "Pikachu-Mega" },
 		itemUser: ["Pikachu"],
 		onTakeItem(item, source) {
@@ -2715,7 +2715,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	rillaboomite: {
 		name: "Rillaboomite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Rillaboom": "Rillaboom-Mega" },
 		itemUser: ["Rillaboom"],
 		onTakeItem(item, source) {
@@ -2726,7 +2726,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	sandacondite: {
 		name: "Sandacondite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Sandaconda": "Sandaconda-Mega" },
 		itemUser: ["Sandaconda"],
 		onTakeItem(item, source) {
@@ -2737,7 +2737,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	snorlaxite: {
 		name: "Snorlaxite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Snorlax": "Snorlax-Mega" },
 		itemUser: ["Snorlax"],
 		onTakeItem(item, source) {
@@ -2748,7 +2748,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	toxtricitite: {
 		name: "Toxtricitite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Toxtricity": "Toxtricity-Mega" },
 		itemUser: ["Toxtricity"],
 		onTakeItem(item, source) {
@@ -2759,7 +2759,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	venusauriteg: {
 		name: "Venusaurite G",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Venusaur": "Venusaur-Mega-G" },
 		itemUser: ["Venusaur"],
 		onTakeItem(item, source) {
@@ -2770,7 +2770,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	urshifite: {
 		name: "Urshifite",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Urshifu": "Urshifu-Mega" },
 		itemUser: ["Urshifu"],
 		onTakeItem(item, source) {
@@ -2781,7 +2781,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	urshifiterapidstrike: {
 		name: "Urshifite (Rapid Strike)",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Urshifu-Rapid-Strike": "Urshifu-Rapid-Strike-Mega" },
 		itemUser: ["Urshifu-Rapid-Strike"],
 		onTakeItem(item, source) {
@@ -3618,7 +3618,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	golisopitea: {
 		name: "Golisopite-A",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Golisopod-Aevian": "Golisopod-Aevian-Mega" },
 		itemUser: ["Golisopod-Aevian"],
 		onTakeItem(item, source) {
@@ -3629,7 +3629,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	glimmoranitea: {
 		name: "Glimmoranite-A",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Glimmora-Aevian": "Glimmora-Aevian-Mega" },
 		itemUser: ["Glimmora-Aevian"],
 		onTakeItem(item, source) {
@@ -3640,7 +3640,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	clefabliteq: {
 		name: "Clefablite Q",
-		spritenum: -6,
+		spritenum: -7,
 		megaStone: { "Clefable": "Clefable-Mega-Q" },
 		itemUser: ["Clefable"],
 		onTakeItem(item, source) {
