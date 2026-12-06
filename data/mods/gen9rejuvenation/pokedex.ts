@@ -1,26 +1,98 @@
 const {Dex} = require('../../../sim/dex');
 export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable = {
 	// Modded
+	metapod: {
+		inherit: true,
+		abilities: {0: "Shed Skin", H: "Overcoat"},
+	},
+	kakuna: {
+		inherit: true,
+		abilities: {0: "Shed Skin", H: "Overcoat"},
+	},
+	silcoon: {
+		inherit: true,
+		abilities: {0: "Shed Skin", H: "Overcoat"},
+	},
+	cascoon: {
+		inherit: true,
+		abilities: {0: "Shed Skin", H: "Overcoat"},
+	},
 	castformsunny: {
 		inherit: true,
-		baseStats: {hp: 100, atk: 70, def: 80, spa: 70, spd: 80, spe: 70},
-		abilities: {0: "Rain Dish"},
 		requiredAbility: undefined,
 		battleOnly: "Castform",
 	},
 	castformrainy: {
 		inherit: true,
-		baseStats: {hp: 70, atk: 70, def: 70, spa: 90, spd: 70, spe: 100},
-		abilities: {0: "Solar Power"},
 		requiredAbility: undefined,
 		battleOnly: "Castform",
 	},
 	castformsnowy: {
 		inherit: true,
-		baseStats: {hp: 70, atk: 70, def: 70, spa: 100, spd: 70, spe: 90},
-		abilities: {0: "Slush Rush"},
 		requiredAbility: undefined,
 		battleOnly: "Castform",
+	},
+	cresselia: {
+		inherit: true,
+		baseStats: {hp: 120, atk: 70, def: 120, spa: 75, spd: 130, spe: 85},
+	},
+	zoruahisui: {
+		inherit: true,
+		baseStats: {hp: 40, atk: 65, def: 40, spa: 80, spd: 40, spe: 65},
+	},
+	greninja: {
+		inherit: true,
+		abilities: {0: "Torrent", H: "Protean"},
+	},
+	spewpa: {
+		inherit: true,
+		abilities: {0: "Shed Skin", 1: "Overcoat", H: "Friend Guard"},
+	},
+	aegislash: {
+		inherit: true,
+		baseStats: {hp: 60, atk: 50, def: 150, spa: 50, spd: 150, spe: 60},
+	},
+	aegislashblade: {
+		inherit: true,
+		baseStats: {hp: 60, atk: 150, def: 50, spa: 150, spd: 50, spe: 60},
+	},
+	pumpkaboo: {
+		inherit: true,
+		baseForme: "Jumbo",
+		baseStats: {hp: 59, atk: 66, def: 70, spa: 44, spd: 55, spe: 41},
+		heightm: 0.8,
+		weightkg: 15,
+		otherFormes: ["Pumpkaboo-Small"],
+		formeOrder: ["Pumpkaboo", "Pumpkaboo-Small"],
+	},
+	gourgeist: {
+		inherit: true,
+		baseForme: "Jumbo",
+		baseStats: {hp: 85, atk: 100, def: 122, spa: 58, spd: 75, spe: 54},
+		heightm: 1.7,
+		weightkg: 39,
+		otherFormes: ["Gourgeist-Small"],
+		formeOrder: ["Gourgeist", "Gourgeist-Small"],
+	},
+	zacian: {
+		inherit: true,
+		baseStats: {hp: 92, atk: 130, def: 115, spa: 80, spd: 115, spe: 138},
+	},
+	zaciancrowned: {
+		inherit: true,
+		baseStats: {hp: 92, atk: 170, def: 115, spa: 80, spd: 115, spe: 148},
+	},
+	zamazenta: {
+		inherit: true,
+		baseStats: {hp: 92, atk: 130, def: 115, spa: 80, spd: 115, spe: 138},
+	},
+	zamazentacrowned: {
+		inherit: true,
+		baseStats: {hp: 92, atk: 130, def: 145, spa: 80, spd: 145, spe: 128},
+	},
+	dipplin: {
+		inherit: true,
+		baseStats: {hp: 80, atk: 80, def: 110, spa: 95, spd: 90, spe: 40},
 	},
 	toxel: {
 		inherit: true,
@@ -696,7 +768,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		name: "Paras-Aevian-Zombie",
 		baseForme: "Paras-Aevian",
 		types: ["Ghost", "Poison"],
-		baseStats: {hp: 35, atk: 100, def: 25, spa: 45, spd: 25, spe: 75},
+		baseStats: {hp: 15, atk: 100, def: 25, spa: 45, spd: 25, spe: 75},
 		abilities: {0: "Resuscitation"},
 		heightm: 0.3,
 		weightkg: 5.4,
@@ -709,7 +781,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		num: 47,
 		name: "Parasect-Aevian",
 		types: ["Bug", "Poison"],
-		baseStats: {hp: 60, atk: 90, def: 80, spa: 60, spd: 80, spe: 30},
+		baseStats: {hp: 60, atk: 95, def: 80, spa: 60, spd: 80, spe: 30},
 		abilities: {0: "Resuscitation"},
 		heightm: 1.0,
 		weightkg: 29.5,
@@ -960,7 +1032,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		name: "Palossand-Aevian-Rock",
 		types: ["Ghost", "Rock"],
 		baseStats: {hp: 85, atk: 75, def: 110, spa: 100, spd: 75, spe: 35},
-		abilities: {0: "Clear Body", H: "Solid Rock"},
+		abilities: {0: "Clear Body", H: "Storm Drain"},
 		heightm: 1.3,
 		weightkg: 250.0,
 		prevo: "Sandygast-Aevian-Rock",
@@ -1025,7 +1097,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		num: 849,
 		name: "Toxtricity-Aevian",
 		types: ["Fire", "Poison"],
-		baseStats: {hp: 70, atk: 75, def: 70, spa: 114, spd: 70, spe: 98},
+		baseStats: {hp: 75, atk: 75, def: 70, spa: 114, spd: 70, spe: 98},
 		abilities: {0: "Galvanize", 1: "Punk Rock", H: "Solid Rock"},
 		heightm: 1.6,
 		weightkg: 40.0,
@@ -1248,7 +1320,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		num: 782,
 		name: "Jangmo-o-Aevian",
 		types: ["Dragon", "Poison"],
-		baseStats: {hp: 50, atk: 65, def: 55, spa: 40, spd: 40, spe: 40},
+		baseStats: {hp: 50, atk: 65, def: 65, spa: 40, spd: 40, spe: 40},
 		abilities: {0: "Analytic", 1: "Keen Eye", H: "Overcoat"},
 		heightm: 0.6,
 		weightkg: 29.7,
@@ -1273,7 +1345,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		num: 784,
 		name: "Kommo-o-Aevian",
 		types: ["Dragon", "Poison"],
-		baseStats: {hp: 95, atk: 125, def: 125, spa: 95, spd: 95, spe: 65},
+		baseStats: {hp: 100, atk: 130, def: 130, spa: 80, spd: 90, spe: 70},
 		abilities: {0: "Analytic", 1: "Inexorable", H: "Overcoat"},
 		heightm: 1.6,
 		weightkg: 78.2,
@@ -1587,7 +1659,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		types: ["Bug", "Flying"],
 		gender: "M",
 		baseStats: {hp: 80, atk: 52, def: 50, spa: 90, spd: 50, spe: 89},
-		abilities: {0: "Friend Guard"},
+		abilities: {0: "Shield Dust", 1: "Compound Eyes", H: "Friend Guard"},
 		heightm: 1.2,
 		weightkg: 17,
 		color: "Blue",
@@ -2707,7 +2779,9 @@ export const RejuvDex: {[k: string]: number} = {
 	"phantump": 708,
 	"trevenant": 709,
 	"pumpkaboo": 710,
+	"pumpkaboosmall": 710,
 	"gourgeist": 711,
+	"gourgeistsmall": 711,
 	"bergmite": 712,
 	"avalugg": 713,
 	"avalugghisui": 713,
@@ -3139,9 +3213,10 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 for (const i of Dex.species.all()) {
 	if (!Pokedex[i.id]) Pokedex[i.id] = Dex.species.get(i.id);
 	const isRejuv = i.id in RejuvDex;
-	const poke = {...Pokedex[i.id]};
-	poke.isNonstandard = isRejuv ? null : "Unobtainable";
-	poke.num = isRejuv ? RejuvDex[i.id] : 0;
-	poke.gen = isRejuv ? 9 : undefined;
-	Pokedex[i.id] = poke;
+	Pokedex[i.id] = {
+		...Pokedex[i.id],
+		isNonstandard: isRejuv ? null : "Unobtainable",
+		num: isRejuv ? RejuvDex[i.id] : 0,
+		gen: isRejuv ? 9 : undefined,
+	};
 }
