@@ -4,6 +4,433 @@ import { fieldMoves } from './scripts';
 const {Dex} = require('../../../sim/dex');
 export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	// Modded
+	acupressure: {
+		inherit: true,
+		flags: {metronome: 1, bypasssub: 1},
+	},
+	afteryou: {
+		inherit: true,
+		flags: {bypasssub: 1, allyanim: 1, protect: 1},
+	},
+	appleacid: {
+		inherit: true,
+		basePower: 90,
+	},
+	astralbarrage: {
+		inherit: true,
+		basePower: 110,
+	},
+	aurawheel: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, contact: 1, nosketch: 1},
+	},
+	banefulbunker: {
+		inherit: true,
+		pp: 5,
+	},
+	beakblast: {
+		inherit: true,
+		basePower: 120,
+		pp: 5,
+	},
+	behemothbash: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1},
+	},
+	behemothblade: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, slicing: 1},
+	},
+	bloodmoon: {
+		inherit: true,
+		basePower: 130,
+	},
+	bonerush: {
+		inherit: true,
+		basePower: 30,
+	},
+	burningbulwark: {
+		inherit: true,
+		flags: {noassist: 1, failcopycat: 1},
+		zMove: {boost: {def: 1}},
+	},
+	celebrate: {
+		inherit: true,
+		flags: {nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1, failencore: 1},
+	},
+	chillyreception: {
+		inherit: true,
+		zMove: {effect: 'healreplacement'},
+	},
+	coaching: {
+		inherit: true,
+		flags: {bypasssub: 1, allyanim: 1, metronome: 1, mirror: 1},
+		zMove: {boost: {atk: 1}},
+	},
+	comeuppance: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, failmefirst: 1, failcopycat: 1, noassist: 1},
+	},
+	copycat: {
+		inherit: true,
+		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+	},
+	corrosivegas: {
+		inherit: true,
+		isNonstandard: null,
+		accuracy: true,
+		zMove: {boost: {spd: 1}},
+	},
+	courtchange: {
+		inherit: true,
+		accuracy: true,
+		zMove: {effect: 'clearnegativeboost'},
+	},
+	crabhammer: {
+		inherit: true,
+		accuracy: 95,
+	},
+	crushclaw: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1},
+	},
+	decorate: {
+		inherit: true,
+		zMove: {effect: 'heal'},
+	},
+	direclaw: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1},
+		secondary: {...BaseMoves.direclaw.secondary, chance: 30},
+	},
+	doodle: {
+		inherit: true,
+		flags: {metronome: 1},
+		zMove: {effect: 'clearnegativeboost'},
+	},
+	doomdesire: {
+		inherit: true,
+		accuracy: true,
+	},
+	doubleshock: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, punch: 1},
+	},
+	dragonascent: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, distance: 1, metronome: 1},
+	},
+	dragoncheer: {
+		inherit: true,
+		flags: {bypasssub: 1, allyanim: 1, metronome: 1, sound: 1},
+		zMove: {boost: {accuracy: 1}},
+	},
+	dragonclaw: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1},
+	},
+	dragondarts: {
+		inherit: true,
+		zMove: {basePower: 180},
+	},
+	dragonhammer: {
+		inherit: true,
+		basePower: 100,
+	},
+	dualwingbeat: {
+		inherit: true,
+		zMove: {basePower: 160},
+	},
+	dynamaxcannon: {
+		inherit: true,
+		flags: {protect: 1, noparentalbond: 1, mirror: 1},
+	},
+	eeriespell: {
+		inherit: true,
+		pp: 10,
+	},
+	feint: {
+		inherit: true,
+		flags: {mirror: 1, noassist: 1, failcopycat: 1, failmefirst: 1},
+	},
+	filletaway: {
+		inherit: true,
+		zMove: {effect: 'heal'},
+	},
+	finalgambit: {
+		inherit: true,
+		flags: {protect: 1, metronome: 1, noparentalbond: 1, contact: 1},
+		zMove: {basePower: 100},
+	},
+	firelash: {
+		inherit: true,
+		basePower: 90,
+	},
+	firstimpression: {
+		inherit: true,
+		basePower: 100,
+	},
+	futuresight: {
+		inherit: true,
+		accuracy: true,
+	},
+	gravapple: {
+		inherit: true,
+		basePower: 90,
+	},
+	hardpress: {
+		inherit: true,
+		zMove: {basePower: 180},
+	},
+	holdhands: {
+		inherit: true,
+		flags: {bypasssub: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1, failencore: 1},
+	},
+	howl: {
+		inherit: true,
+		flags: {snatch: 1, sound: 1, metronome: 1, bypasssub: 1},
+	},
+	hydrosteam: {
+		inherit: true,
+		pp: 5,
+		flags: {protect: 1, mirror: 1, metronome: 1},
+		thawsTarget: false,
+	},
+	hyperdrill: {
+		inherit: true,
+		basePower: 120,
+	},
+	infestation: {
+		inherit: true,
+		pp: 35,
+	},
+	ironhead: {
+		inherit: true,
+		secondary: {...BaseMoves.ironhead.secondary, chance: 20},
+	},
+	junglehealing: {
+		inherit: true,
+		flags: {heal: 1, bypasssub: 1, allyanim: 1, snatch: 1},
+		zMove: {effect: 'clearnegativeboost'},
+	},
+	lifedew: {
+		inherit: true,
+		zMove: {effect: 'heal'},
+	},
+	magicpowder: {
+		inherit: true,
+		zMove: {boost: {spa: 1}},
+	},
+	magmastorm: {
+		inherit: true,
+		basePower: 120,
+	},
+	makeitrain: {
+		inherit: true,
+		accuracy: 95,
+	},
+	metalclaw: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1},
+	},
+	milkdrink: {
+		inherit: true,
+		flags: {snatch: 1, heal: 1, metronome: 1, bypasssub: 1},
+		target: "adjacentAllyOrSelf",
+	},
+	mirrorcoat: {
+		inherit: true,
+		flags: {protect: 1, failmefirst: 1, noassist: 1, failcopycat: 1},
+	},
+	moonblast: {
+		inherit: true,
+		secondary: {...BaseMoves.moonblast.secondary, chance: 10},
+	},
+	mountaingale: {
+		inherit: true,
+		basePower: 120,
+	},
+	nightdaze: {
+		inherit: true,
+		basePower: 90,
+	},
+	nightslash: {
+		inherit: true,
+		pp: 20,
+	},
+	noretreat: {
+		inherit: true,
+		zMove: {effect: 'clearnegativeboost'},
+	},
+	orderup: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1},
+	},
+	originpulse: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, pulse: 1, metronome: 1},
+	},
+	populationbomb: {
+		inherit: true,
+		zMove: {basePower: 200},
+	},
+	powershift: {
+		inherit: true,
+		zMove: {boost: {atk: 1}},
+	},
+	precipiceblades: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, nonsky: 1, metronome: 1},
+	},
+	protect: {
+		inherit: true,
+		pp: 5,
+	},
+	psyshieldbash: {
+		inherit: true,
+		basePower: 90,
+	},
+	ragingfury: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, failinstruct: 1},
+		target: "normal",
+	},
+	revelationdance: {
+		inherit: true,
+		basePower: 100,
+	},
+	revivalblessing: {
+		inherit: true,
+		flags: {heal: 1, nosketch: 1, failcopycat: 1, noassist: 1, nosleeptalk: 1, failinstruct: 1, failencore: 1},
+		zMove: {effect: 'heal'},
+	},
+	sandsearstorm: {
+		inherit: true,
+		thawsTarget: true,
+	},
+	sandstorm: {
+		inherit: true,
+		pp: 5,
+	},
+	scorchingsands: {
+		inherit: true,
+		pp: 15,
+	},
+	shadowclaw: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1},
+	},
+	shedtail: {
+		inherit: true,
+		zMove: {effect: 'heal'},
+	},
+	silktrap: {
+		inherit: true,
+		flags: {failcopycat: 1, noassist: 1},
+		zMove: {boost: {def: 1}},
+	},
+	slash: {
+		inherit: true,
+		basePower: 80,
+	},
+	sleeptalk: {
+		inherit: true,
+		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1, nosketch: 1},
+	},
+	snipeshot: {
+		inherit: true,
+		basePower: 85,
+	},
+	snowscape: {
+		inherit: true,
+		pp: 5,
+		flags: {metronome: 1},
+		zMove: {boost: {spe: 1}},
+	},
+	spicyextract: {
+		inherit: true,
+		zMove: {boost: {atk: 1}},
+	},
+	spikyshield: {
+		inherit: true,
+		pp: 5,
+	},
+	spinout: {
+		inherit: true,
+		pp: 10,
+	},
+	spiritshackle: {
+		inherit: true,
+		basePower: 90,
+	},
+	springtidestorm: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, wind: 1, metronome: 1},
+	},
+	stoneaxe: {
+		inherit: true,
+		critRatio: 2,
+	},
+	strengthsap: {
+		inherit: true,
+		pp: 5,
+	},
+	stuffcheeks: {
+		inherit: true,
+		zMove: {boost: {atk: 1, def: 1, spa: 1, spd: 1, spe: 1}},
+	},
+	syrupbomb: {
+		inherit: true,
+		accuracy: 90,
+	},
+	tarshot: {
+		inherit: true,
+		zMove: {boost: {spa: 2}},
+	},
+	teatime: {
+		inherit: true,
+		zMove: {boost: {atk: 1, def: 1, spa: 1, spd: 1, spe: 1}},
+	},
+	terablast: {
+		inherit: true,
+		pp: 5,
+	},
+	terastarstorm: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, nosketch: 1},
+	},
+	tidyup: {
+		inherit: true,
+		pp: 20,
+		zMove: {effect: 'clearnegativeboost'},
+	},
+	tripleaxel: {
+		inherit: true,
+		pp: 20,
+		zMove: {basePower: 190},
+	},
+	tripledive: {
+		inherit: true,
+		basePower: 35,
+		zMove: {basePower: 175},
+	},
+	tropkick: {
+		inherit: true,
+		basePower: 85,
+	},
+	twinbeam: {
+		inherit: true,
+		zMove: {basePower: 160},
+	},
+	uproar: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, sound: 1, bypasssub: 1, metronome: 1},
+	},
+	victorydance: {
+		inherit: true,
+		flags: {snatch: 1, dance: 1, metronome: 1, mirror: 1},
+		zMove: {effect: 'clearnegativeboost'},
+	},
 	camouflage: {
 		inherit: true,
 		isNonstandard: null,
@@ -23,6 +450,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	naturepower: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
 		desc: "Calls a move based on the field, or on the terrain if it is the only field effect. Calls Tri Attack by default.",
 		shortDesc: "Calls a move based on the terrain or field.",
 		onTryHit(target, pokemon) {
@@ -222,6 +650,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	shelter: {
 		inherit: true,
+		zMove: {boost: {spd: 1}},
 		volatileStatus: 'shelter',
 		condition: {
 			onSourceModifyDamage(damage, source, target, move) {
@@ -236,6 +665,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	multiattack: {
 		inherit: true,
 		isNonstandard: null,
+		zMove: {basePower: 190},
 		onModifyMove(move, pokemon, target) {
 			if (!target || pokemon.species.baseSpecies !== 'Silvally' || !pokemon.hasAbility('silvallycrest')) return;
 			if (pokemon.getStat('spa') * target.getStat('def') > pokemon.getStat('atk') * target.getStat('spd')) {
@@ -252,6 +682,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	belch: {
 		inherit: true,
+		flags: {protect: 1, failmefirst: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1, mirror: 1},
 		onDisableMove(pokemon) {
 			if (pokemon.species.id === 'swalot' && pokemon.hasItem('swalotcrest')) return;
 			if (!pokemon.ateBerry) pokemon.disableMove('belch');
@@ -590,6 +1021,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	razorwind: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {charge: 1, protect: 1, mirror: 1, metronome: 1, nosleeptalk: 1, failinstruct: 1, wind: 1},
 		onTryMove(attacker, defender, move) {
 			if (this.field.isTerrain('grassyterrain')) return;
 			if (attacker.removeVolatile(move.id)) {
@@ -608,6 +1040,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	floralhealing: {
 		inherit: true,
+		flags: {protect: 1, reflectable: 1, heal: 1, allyanim: 1, metronome: 1, snatch: 1},
 		onHit(target, source) {
 			let success = false;
 			if ((!this.field.battlefield && this.field.isTerrain('grassyterrain'))) {
@@ -683,6 +1116,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	growth: {
 		inherit: true,
+		type: "Grass",
 		onModifyMove(move, pokemon) {
 			if (['sunnyday', 'desolateland'].includes(pokemon.effectiveWeather()) || (!this.field.battlefield && this.field.isTerrain('grassyterrain')) || this.field.isBattlefield(['flowergardenfield', 'forestfield'])) {
 				const boostAmount = (this.field.isBattlefield('flowergardenfield') && this.field.battlefieldState.growth >= 3)? 3 : 2
@@ -714,6 +1148,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	barbbarrage: {
 		inherit: true,
+		secondary: {...BaseMoves.barbbarrage.secondary, chance: 30},
+		zMove: {basePower: 160},
 		onBasePower(basePower, pokemon, target) {
 			if (target.status === 'psn' || target.status === 'tox' || this.field.isBattlefield(['corrosivemistfield', 'murkwatersurfacefield', 'corrosivefield', 'wastelandfield'])) {
 				return this.chainModify(2);
@@ -740,6 +1176,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	wish: {
 		inherit: true,
+		pp: 5,
 		condition: {
 			...BaseMoves.wish.condition,
 			onStart(pokemon, source) {
@@ -838,6 +1275,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	takeheart: {
 		inherit: true,
+		pp: 20,
 		onHit(pokemon) {
 			let boost = this.field.isBattlefield(['watersurfacefield', 'underwaterfield']) ? {spa: 2, spd: 2}: {spa: 1, spd: 1}
 			const success = !!this.boost({spa: 1, spd: 1});
@@ -1378,6 +1816,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	lunarblessing: {
 		inherit: true,
+		zMove: {effect: 'heal'},
 		onHit(pokemon) {
 			let healMod = this.field.isBattlefield(['starlightarenafield', 'newworldfield'])? 0.33 : 0.25;
 			const success = !!this.heal(this.modify(pokemon.maxhp, healMod));
@@ -1386,6 +1825,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	curse: {
 		inherit: true,
+		onModifyMove(move, source) {
+			if (!source.hasType('Ghost')) move.target = 'self';
+		},
 		onHit(target, source) {
 			this.directDamage(source.maxhp / (this.field.isBattlefield('hauntedfield') ? 4 : 2), source, source);
 		},
@@ -1399,6 +1841,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	infernalparade: {
 		inherit: true,
+		basePower: 65,
+		zMove: {basePower: 160},
 		basePowerCallback(pokemon, target, move) {
 			if (target.status || target.hasAbility('comatose') || this.field.isBattlefield('hauntedfield')) return move.basePower * 2;
 			return move.basePower;
@@ -1416,6 +1860,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	clangoroussoul: {
 		inherit: true,
+		accuracy: true,
+		zMove: {effect: 'clearnegativeboost'},
 		onTry(source) {
 			if (source.hp <= (source.maxhp * (this.field.isBattlefield(['bigtoparenafield', 'concertvenuefield'])? 50 : this.field.isBattlefield('deuxfinalisfield') ? 25 : 33) / 100) || source.maxhp === 1) return false;
 		},
@@ -1429,6 +1875,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	encore: {
 		inherit: true,
+		flags: {protect: 1, reflectable: 1, mirror: 1, bypasssub: 1, metronome: 1},
 		condition: {
 			duration: 3,
 			noCopy: true, // doesn't get copied by Z-Baton Pass
@@ -1592,6 +2039,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	anchorshot: {
 		inherit: true,
 		isNonstandard: null,
+		basePower: 90,
 	},
 	aromatherapy: {
 		inherit: true,
@@ -1600,6 +2048,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	assist: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
 	},
 	autotomize: {
 		inherit: true,
@@ -1620,6 +2069,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	boltbeak: {
 		inherit: true,
 		isNonstandard: null,
+		basePower: 80,
 	},
 	bubble: {
 		inherit: true,
@@ -1632,6 +2082,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	chatter: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {protect: 1, mirror: 1, sound: 1, distance: 1, bypasssub: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failmimic: 1, failmefirst: 1, nosketch: 1},
 	},
 	chipaway: {
 		inherit: true,
@@ -1640,6 +2091,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	clamp: {
 		inherit: true,
 		isNonstandard: null,
+		pp: 10,
 	},
 	constrict: {
 		inherit: true,
@@ -1648,6 +2100,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	craftyshield: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {failcopycat: 1},
 	},
 	dizzypunch: {
 		inherit: true,
@@ -1656,6 +2109,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	doubleironbash: {
 		inherit: true,
 		isNonstandard: null,
+		zMove: {basePower: 190},
 	},
 	doubleslap: {
 		inherit: true,
@@ -1680,6 +2134,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	fishiousrend: {
 		inherit: true,
 		isNonstandard: null,
+		basePower: 80,
 	},
 	flameburst: {
 		inherit: true,
@@ -1712,6 +2167,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	hail: {
 		inherit: true,
 		isNonstandard: null,
+		pp: 5,
 	},
 	healblock: {
 		inherit: true,
@@ -1732,6 +2188,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	kingsshield: {
 		inherit: true,
 		isNonstandard: null,
+		pp: 5,
 	},
 	landswrath: {
 		inherit: true,
@@ -1744,6 +2201,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	leaftornado: {
 		inherit: true,
 		isNonstandard: null,
+		secondary: {...BaseMoves.leaftornado.secondary, chance: 30},
 	},
 	lightofruin: {
 		inherit: true,
@@ -1776,6 +2234,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	mefirst: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {protect: 1, bypasssub: 1, failencore: 1, failmefirst: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
 	},
 	mindreader: {
 		inherit: true,
@@ -1788,6 +2247,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	mirrormove: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1, protect: 1, nosketch: 1},
 	},
 	mirrorshot: {
 		inherit: true,
@@ -1808,6 +2268,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	octolock: {
 		inherit: true,
 		isNonstandard: null,
+		accuracy: true,
+		flags: {protect: 1, metronome: 1},
+		zMove: {boost: {atk: 2}},
 	},
 	odorsleuth: {
 		inherit: true,
@@ -1816,10 +2279,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	ominouswind: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {protect: 1, mirror: 1, metronome: 1, wind: 1},
 	},
 	poweruppunch: {
 		inherit: true,
 		isNonstandard: null,
+		pp: 30,
 	},
 	psywave: {
 		inherit: true,
@@ -1872,6 +2337,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	silverwind: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {protect: 1, mirror: 1, metronome: 1, wind: 1},
 	},
 	skullbash: {
 		inherit: true,
@@ -1916,6 +2382,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	synchronoise: {
 		inherit: true,
 		isNonstandard: null,
+		pp: 15,
 	},
 	telekinesis: {
 		inherit: true,
@@ -1969,6 +2436,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	geargrind: {
 		inherit: true,
 		isNonstandard: null,
+		accuracy: 90,
+		basePower: 60,
 	},
 	geomancy: {
 		inherit: true,
@@ -2009,6 +2478,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	meteorassault: {
 		inherit: true,
 		isNonstandard: null,
+		basePower: 170,
 	},
 	mindblown: {
 		inherit: true,
@@ -2021,6 +2491,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	obstruct: {
 		inherit: true,
 		isNonstandard: null,
+		accuracy: true,
+		pp: 5,
+		flags: {failcopycat: 1, noassist: 1},
+		zMove: {effect: 'clearnegativeboost'},
 	},
 	octazooka: {
 		inherit: true,
@@ -2029,6 +2503,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	powder: {
 		inherit: true,
 		isNonstandard: null,
+		accuracy: true,
 	},
 	psychoshift: {
 		inherit: true,
@@ -2037,6 +2512,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	purify: {
 		inherit: true,
 		isNonstandard: null,
+		pp: 5,
+		flags: {protect: 1, reflectable: 1, heal: 1, metronome: 1, snatch: 1},
 	},
 	shadowbone: {
 		inherit: true,
@@ -2049,10 +2526,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	shelltrap: {
 		inherit: true,
 		isNonstandard: null,
+		pp: 10,
+		flags: {protect: 1, failmefirst: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1, failencore: 1},
 	},
 	snaptrap: {
 		inherit: true,
 		isNonstandard: null,
+		type: "Steel",
 	},
 	spectralthief: {
 		inherit: true,
@@ -2061,10 +2541,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	spiderweb: {
 		inherit: true,
 		isNonstandard: null,
+		flags: {reflectable: 1, mirror: 1, metronome: 1},
 	},
 	spikecannon: {
 		inherit: true,
 		isNonstandard: null,
+		zMove: {basePower: 100},
 	},
 	technoblast: {
 		inherit: true,
@@ -2081,7 +2563,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 50,
 		category: "Special",
 		name: "Alpha Shot",
-		pp: 35,
+		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
 		secondary: null,
@@ -2106,8 +2588,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		desc: "Raises the user's Special Attack and Speed by 1 stage.",
 		shortDesc: "Raises the user's Sp. Attack and Speed by 1.",
-		target: "normal",
+		target: "self",
 		type: "Water",
+		zMove: {effect: 'clearnegativeboost'},
 		contestType: "Tough",
 	},
 	arenitewall: {
@@ -2226,14 +2709,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Decimation",
 		pp: 20,
 		priority: 1,
-		flags: {protect: 1, mirror: 1, metronome: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1, cantusetwice: 1, failcopycat: 1, noassist: 1, nosketch: 1},
 		secondary: {
-			chance: 30,
+			chance: 100,
 			status: 'ptr',
 		},
 		ignoreAbility: true,
-		desc: "Has a 30% chance to petrify the target. This move and its effects ignore the Abilities of other Pokemon.",
-		shortDesc: "30% chance to petrify the target. Ignores abilities.",
+		desc: "Petrifies the target. Cannot be used twice in a row. This move and its effects ignore the Abilities of other Pokemon.",
+		shortDesc: "Petrifies. Ignores abilities. Cannot be used twice in a row.",
 		target: "normal",
 		type: "Dark",
 		contestType: "Tough",
@@ -2246,7 +2729,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Deluge",
 		pp: 10,
 		priority: -4,
-		flags: {protect: 1, mirror: 1, metronome: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1, contact: 1},
 		basePowerCallback(pokemon, target, move) {
 			const damagedByTarget = pokemon.attackedBy.some(
 				p => p.source === target && p.damage > 0 && p.thisTurn
@@ -2272,7 +2755,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Desert's Mark",
 		pp: 20,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, metronome: 1, reflectable: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1},
 		volatileStatus: 'desertsmark',
 		condition: {
 			name: 'desertsmark',
@@ -2317,6 +2800,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		shortDesc: "Traps and damages the target for 4-5 turns.",
 		target: "normal",
 		type: "Ground",
+		zMove: {boost: {atk: 1}},
 		contestType: "Tough",
 	},
 	etherealtempest: {
@@ -2327,7 +2811,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Ethereal Tempest",
 		pp: 15,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, metronome: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1, wind: 1},
 		secondary: {
 			chance: 20,
 			status: 'par',
@@ -2346,48 +2830,29 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Fever Pitch",
 		pp: 10,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, metronome: 1},
-		onTry(source) {
-			return source.status === 'slp' || source.hasAbility('comatose');
-		},
-		onTryMove(source) {
-			if (source.status === 'slp') {
-				source.cureStatus()
-			}
+		flags: {protect: 1, mirror: 1, metronome: 1, sound: 1, bypasssub: 1},
+		sleepUsable: true,
+		onHit(target, source) {
+			if (source.status === 'slp') source.cureStatus();
 		},
 		onModifyMove(move, pokemon) {
-			const i = this.random(100);
-			if (i < 5) {
-				move.magnitude = 4;
-				move.basePower = 40;
-			} else if (i < 15) {
-				move.magnitude = 5;
-				move.basePower = 60;
-			} else if (i < 35) {
-				move.magnitude = 6;
-				move.basePower = 65;
-			} else if (i < 65) {
-				move.magnitude = 7;
-				move.basePower = 70;
-			} else if (i < 85) {
-				move.magnitude = 8;
-				move.basePower = 85;
-			} else if (i < 95) {
-				move.magnitude = 9;
-				move.basePower = 100;
-			} else {
-				move.magnitude = 10;
-				move.basePower = 150;
+			move.magnitude = this.sample([5, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10, 11]);
+			if (this.field.isBattlefield('concertvenuefield')) {
+				if (this.field.battlefieldState.hype === 0) move.magnitude = 5;
+				if (this.field.battlefieldState.hype === 3) move.magnitude = 11;
 			}
+			move.basePower = [40, 50, 65, 70, 85, 100, 130][move.magnitude - 5];
+			if (pokemon.species.id === 'luvdisc' && pokemon.hasItem('luvdisccrest')) move.magnitude = 12;
 		},
 		onUseMoveMessage(pokemon, target, move) {
 			this.add('-activate', pokemon, 'move: Fever Pitch', move.magnitude);
 		},
 		secondary: null,
-		desc: "The power of this move varies; 5% chances for 10 and 150 power, 10% chances for 30 and 110 power, 20% chances for 50 and 90 power, and 30% chance for 70 power.",
-		shortDesc: "Hits adjacent Pokemon.",
-		target: "allAdjacent",
+		desc: "Power is 40, 50, 65, 70, 85, 100, or 130, with respective chances of 5%, 10%, 20%, 30%, 20%, 10%, and 5%. Wakes the user if it is asleep.",
+		shortDesc: "Power varies from 40 to 130. Wakes the user.",
+		target: "normal",
 		type: "Fire",
+		zMove: {basePower: 140},
 		contestType: "Tough",
 	},
 	galestrike: {
@@ -2429,19 +2894,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Gilded Arrow",
 		pp: 15,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, contact: 1, metronome: 1},
-		onModifyMove(move, source, target) {
-			var type = 'Normal'
-			if (source.types.length > 1 && ['Dark', 'Fairy'].includes(source.types.slice(-1)[0])) {
-				type = source.types.slice(-1)[0];
-			} else {
-				type = source.types[0];
-			}
-			move.type = type;
- 		},
+		flags: {protect: 1, mirror: 1, metronome: 1},
+		critRatio: 2,
+		onModifyType(move, pokemon) {
+			const types = pokemon.getTypes();
+			move.type = types[1] && !['Dark', 'Fairy'].includes(types[1]) ? types[1] : types[0];
+		},
 		secondary: null,
-		desc: "If the first hit breaks the target's substitute, it will take damage for the second hit. Type depends on user's last type, unless this is Dark or Fairy, in which case the first type is used instead.",
-		shortDesc: "Type depends on user's last type, unless Dark or Fairy.",
+		desc: "Has a higher chance for a critical hit. Type depends on user's last type, unless this is Dark or Fairy, in which case the first type is used instead.",
+		shortDesc: "High crit ratio. Type depends on user's last type, unless Dark or Fairy.",
 		target: "normal",
 		type: "Normal",
 		contestType: "Clever",
@@ -2454,16 +2915,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Gilded Helix",
 		pp: 15,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, contact: 1, metronome: 1},
-		onModifyMove(move, source, target) {
-			var type = 'Normal'
-			if (source.types.length > 1 && ['Dark', 'Fairy'].includes(source.types.slice(-1)[0])) {
-				type = source.types.slice(-1)[0];
-			} else {
-				type = source.types[0];
-			}
-			move.type = type;
- 		},
+		flags: {protect: 1, mirror: 1, metronome: 1, failcopycat: 1, noassist: 1, nosketch: 1},
+		onModifyType(move, pokemon) {
+			const types = pokemon.getTypes();
+			move.type = types[1] && !['Dark', 'Fairy'].includes(types[1]) ? types[1] : types[0];
+		},
 		secondary: null,
 		multihit: 2,
 		critRatio: 2,
@@ -2478,7 +2934,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		accuracy: true,
 		basePower: 90,
 		category: "Physical",
-		name: "Hevenly Wing",
+		name: "Heavenly Wing",
 		pp: 15,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
@@ -2500,7 +2956,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Hexing Slash",
 		pp: 15,
 		priority: 0,
-		flags: {protect: 1, contact: 1, mirror: 1, heal: 1, metronome: 1},
+		flags: {protect: 1, contact: 1, mirror: 1, heal: 1, metronome: 1, slicing: 1},
 		drain: [1, 2],
 		secondary: {
 			chance: 30,
@@ -2567,7 +3023,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Magma Drift",
 		pp: 15,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, nonsky: 1, metronome: 1},
+		flags: {protect: 1, mirror: 1, nonsky: 1, metronome: 1, defrost: 1},
 		secondary: null,
 		shortDesc: "Hits adjacent Pokemon.",
 		target: "allAdjacent",
@@ -2633,7 +3089,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 65,
 		category: "Special",
 		name: "Multipulse",
-		pp: 5,
+		pp: 15,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
 		onModifyType(move, pokemon) {
@@ -2679,15 +3135,16 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Pyrokinesis",
 		pp: 15,
 		priority: 0,
-		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, defrost: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1, defrost: 1},
+		thawsTarget: true,
 		secondary: {
 			chance: 30,
 			status: 'brn',
 		},
-		desc: "Has a 30% chance to burn the target. The target thaws out if it is frozen.",
-		shortDesc: "30% chance to burn the target. Thaws target.",
+		desc: "Has a 30% chance to burn the target. Thaws the user and the target.",
+		shortDesc: "30% chance to burn the target. Thaws user and target.",
 		target: "normal",
-		type: "Poison",
+		type: "Psychic",
 		contestType: "Cool",
 	},
 	quicksilverspear: {
@@ -2698,7 +3155,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Quicksilver Spear",
 		pp: 5,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, metronome: 1},
+		flags: {protect: 1, mirror: 1},
 		onHit(target, source, move) {
 			target.addVolatile('trapped', source, move, 'trapper');
 		},
@@ -2736,7 +3193,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Slash and Burn",
 		pp: 10,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, metronome: 1, contact: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1, contact: 1, slicing: 1},
+		thawsTarget: true,
 		secondary: {
 			chance: 10,
 			status: 'brn',
@@ -2795,7 +3253,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Spectral Scream",
 		pp: 10,
 		priority: 0,
-		flags: {protect: 1, mirror: 1, metronome: 1, sound: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1, sound: 1, bypasssub: 1},
 		secondary: {
 			chance: 60,
 			onHit(target, source) {
@@ -2828,9 +3286,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		category: "Physical",
 		name: "Stacking Shot",
-		pp: 20,
+		pp: 10,
 		priority: 0,
-		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1},
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, punch: 1},
 		condition: {
 			duration: 2,
 			onStart() {
@@ -2855,10 +3313,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		accuracy: 100,
 		basePower: 90,
 		category: "Physical",
-		name: "Super U.M.D Move",
+		name: "Super U.M.D. Move",
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
+		onModifyType(move, pokemon) {
+			if (pokemon.hasType('???')) move.type = '???';
+		},
 		onModifyMove(move, pokemon, target) {
 			if (!target) return;
 			const atk = pokemon.getStat('atk', false, true);
@@ -2868,20 +3329,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			const physical = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * 90 * atk) / def) / 50);
 			const special = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * 90 * spa) / spd) / 50);
 			if (physical > special || (physical === special && this.randomChance(1, 2))) {
-				move.category = 'Physical';
 				move.flags.contact = 1;
-			}
-				move.secondaries = [];
-			if (move.category = 'Physical') {
-				move.secondaries.push({
-					chance: 20,
-					boosts: {def: -1}
-				});
+				move.secondaries = [{chance: 20, boosts: {def: -1}}];
 			} else {
-				move.secondaries.push({
-					chance: 20,
-					boosts: {spd: -1}
-				});
+				move.category = 'Special';
+				move.secondaries = [{chance: 20, boosts: {spd: -1}}];
 			}
 		},
 		secondary: null,
@@ -2909,7 +3361,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		shortDesc: "Hits 3 times. Each hit can miss, but power rises.",
 		target: "normal",
 		type: "Electric",
-		zMove: {basePower: 120},
+		zMove: {basePower: 190},
 		maxMove: {basePower: 140},
 	},
 	tidalwave: {
@@ -2956,7 +3408,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Venam's Kiss",
 		desc: "This move's type effectiveness against Steel is changed to be super effective no matter what this move's type is.",
 		shortDesc: "Super effective on Steel. 10% chance to poison foe.",
-		pp: 10,
+		pp: 15,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1, contact: 1},
 		ignoreImmunity: {'Poison': true},
@@ -2964,7 +3416,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if (type === 'Steel') return 1;
 		},
 		secondary: {
-			chance: 100,
+			chance: 10,
 			status: 'psn',
 		},
 		target: "normal",
@@ -2985,7 +3437,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		category: "Physical",
 		name: "Vile Assault",
-		pp: 20,
+		pp: 15,
 		priority: 0,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		beforeTurnCallback(pokemon) {
@@ -7195,7 +7647,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'workup') move.boosts = {atk: 2, spa: 2};
 				// moves with variable BP:
 				if (this.field.battlefieldState.hype === 0) {
-					if (['magnitude', 'feverpitch'].includes(move.id)) {
+					if (move.id === 'magnitude') {
 						move.basePower = 60;
 						move.onModifyMove = undefined;
 					}
@@ -7217,7 +7669,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					}
 				};
 				if (this.field.battlefieldState.hype === 3) {
-					if (['magnitude', 'feverpitch', 'gyroball'].includes(move.id)) {
+					if (['magnitude', 'gyroball'].includes(move.id)) {
 						move.basePower = 150;
 						move.onModifyMove = undefined;
 					}
