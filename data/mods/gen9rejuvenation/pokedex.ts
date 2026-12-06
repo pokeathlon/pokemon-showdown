@@ -2708,6 +2708,7 @@ export const RejuvDex: {[k: string]: number} = {
 	"kyuremwhite": 646,
 	"kyuremblack": 646,
 	"keldeo": 647,
+	"keldeoresolute": 647,
 	"meloetta": 648,
 	"genesect": 649,
 	"genesectdouse": 649,
