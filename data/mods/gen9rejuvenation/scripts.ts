@@ -241,6 +241,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 	actions: {
 		inherit: true,
 		getZMove(move, pokemon, skipChecks) {
+			if (move.id === 'mirrorbeam' && pokemon.hasAbility('reflector')) move = {...move, type: pokemon.baseSpecies.types[0]};
 			const moves = interceptiumMoves[pokemon.item];
 			if (!moves) return BattleActions.prototype.getZMove.call(this, move, pokemon, skipChecks);
 			const slot = pokemon.getMoveData(move);
@@ -249,6 +250,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			if (moves.slice(pokemon.moveSlots.length).includes(move.name)) return move.name;
 		},
 		getActiveZMove(move, pokemon) {
+			if (move.id === 'mirrorbeam' && pokemon.hasAbility('reflector')) move = {...move, type: pokemon.baseSpecies.types[0]};
 			if (interceptiumMoves[pokemon.item]) {
 				const name = this.getZMove(move, pokemon, true);
 				if (name) {

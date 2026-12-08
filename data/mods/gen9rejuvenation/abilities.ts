@@ -1636,25 +1636,50 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		num: 4,
 	},
 	reflector: {
-		onSwitchIn(pokemon) {
-			this.effectState.switchingIn = true;
-		},
 		onStart(pokemon) {
-			// copies across in doubles/triples
-			// (also copies across in multibattle and diagonally in free-for-all,
-			// but side.foe already takes care of those)
-			const target = pokemon.side.foe.active[pokemon.side.foe.active.length - 1 - pokemon.position];
-			if (target) {
-				const type = target.types.slice(-1)[0]
-				if (!pokemon.hasType(type)) {
-					pokemon.addType(type)
+			const foes = pokemon.side.foe.active;
+			let target = foes[foes.length - 1 - pokemon.position];
+			if (!target?.hp) target = pokemon.foes()[0];
+			if (!target) return;
+			this.effectState.types = target.terastallized && target.terastallized !== 'Stellar' ? [target.terastallized] : target.types.slice(0, 2);
+			pokemon.apparentType = pokemon.getTypes().join('/');
+			this.add('-start', pokemon, 'typechange', pokemon.apparentType, '[from] ability: Reflector');
+		},
+		onModifyMove(move) {
+			if (move.id !== 'reflecttype') return;
+			const reflector = this.effectState;
+			move.onHit = function (target, source) {
+				if (source.terastallized) return false;
+				const types = target.terastallized && target.terastallized !== 'Stellar' ? [target.terastallized] : target.types.slice(0, 2);
+				if (reflector.types?.join() === types.join()) return false;
+				reflector.types = types;
+				source.apparentType = source.getTypes().join('/');
+				this.add('-start', source, 'typechange', source.apparentType, '[from] ability: Reflector');
+			};
+		},
+		onModifyType(move, source, target) {
+			if (move.id !== 'mirrorbeam') return;
+			move.type = source.baseSpecies.types[0];
+			if (!target?.hp) return;
+			let bestEffectiveness = -Infinity;
+			for (const type of [...(this.effectState.types || []), move.type]) {
+				if (!target.runImmunity(type)) continue;
+				const effectiveness = this.dex.getEffectiveness(type, target);
+				if (effectiveness > bestEffectiveness) {
+					move.type = type;
+					bestEffectiveness = effectiveness;
 				}
 			}
-			this.effectState.switchingIn = false;
 		},
-		flags: {breakable: 1},
-		shortDesc: "Grants user the secondary type of the opposing Pokémon.",
-		desc: "Grants user the secondary type of the opposing Pokémon. If the opposing Pokémon does not have a secondary type, it will gain the primary type instead. If the bearer already has the opposing Pokémon's secondary type, it will not gain a type at all.",
+		onType(types) {
+			if (this.effectState.types) return [...new Set([...types, ...this.effectState.types])];
+		},
+		onEffectiveness(typeMod, target, type, move) {
+			if (!target || this.suppressingAbility(target)) return;
+			if (move.type === type && this.effectState.types?.includes(type)) return -1;
+		},
+		flags: {},
+		shortDesc: "On entry, gains the foe's types. Each copied type resists itself. Reflect Type refreshes them.",
 		name: "Reflector",
 		rating: 3.5,
 		num: 5,

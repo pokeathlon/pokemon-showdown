@@ -3144,12 +3144,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		onModifyMove(move, source, target) {
-			move.type = source.types.slice(-1)[0];
-		},
 		secondary: null,
-		desc: "This move will take on the user's last type.",
-		shortDesc: "Type is last type user has.",
+		shortDesc: "With Reflector, uses the most effective of the user's original primary type and its copied types.",
 		target: "normal",
 		type: "Steel",
 		contestType: "Beautiful",
