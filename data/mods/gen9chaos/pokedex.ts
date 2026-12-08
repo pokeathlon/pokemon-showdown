@@ -3330,6 +3330,20 @@ export const Pokedex: ModdedSpeciesDataTable = {
 		natDexTier: "OU",
 		doublesTier: "DOU",
 	},
+	axolato: {
+		num: 3208,
+		name: "Axolato",
+		types: ["Ice", "Dragon"],
+		baseStats: {hp: 110, atk: 51, def: 73, spa: 100, spd: 119, spe: 29},
+		abilities: {0: "Ice Body", 1: "Oblivious", H: "Regenerator"},
+		heightm: 0.6,
+		weightkg: 5.4,
+		color: "Pink",
+		eggGroups: ["Pokeathlon", "POA"],
+		tier: "OU",
+		natDexTier: "OU",
+		doublesTier: "DOU",
+	},
 
 };
 
