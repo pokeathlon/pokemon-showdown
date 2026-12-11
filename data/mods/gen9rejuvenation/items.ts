@@ -1292,7 +1292,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Luvdisc"],
 		num: 0,
-		desc: "If held by a Luvdisc, basepower of moves matches happiness, capping at 250.",
+		desc: "Luvdisc's moves use its friendship as base power, from 1 to 250. Moves with a variable number of hits always hit five times, each at one fifth of that power, rounded down (minimum 1).",
 	},
 	luxraycrest: {
 		name: "Luxray Crest",

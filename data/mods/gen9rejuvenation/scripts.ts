@@ -184,6 +184,15 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		},
 	},
 	pokemon: {
+		getSwitchRequestData(forAlly) {
+			const entry = Pokemon.prototype.getSwitchRequestData.call(this, forAlly);
+			const reflector = this.ability === 'reflector' ? this.abilityState : this.volatiles['ability:reflector'];
+			return {
+				...entry,
+				mirrorBeamTypes: reflector && this.hasAbility('reflector') ? [...(reflector.types || []), this.baseSpecies.types[0]] : undefined,
+				happiness: this.species.id === 'luvdisc' && this.item === 'luvdisccrest' ? this.happiness : undefined,
+			};
+		},
 		getMoveRequestData() {
 			const request = Pokemon.prototype.getMoveRequestData.call(this);
 			const moves = interceptiumMoves[this.item];

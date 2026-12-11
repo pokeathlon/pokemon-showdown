@@ -7728,6 +7728,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					if (['magnitude', 'gyroball'].includes(move.id)) {
 						move.basePower = 150;
 						move.onModifyMove = undefined;
+						move.basePowerCallback = undefined;
 					}
 					if (['spitup'].includes(move.id)) {
 						move.basePower = 300;
