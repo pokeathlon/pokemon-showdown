@@ -7986,7 +7986,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					move.boosts = {spa: -1};
 					move.selfBoost = {boosts: {spa: 1}};
 				};
-				if (move.id === 'zconversion') move.boosts = {atk: 2, def: 2, spa: 2, spd: 2, spe: 2};
+				if (move.id === 'conversion') move.zMove = { boost: { atk: 2, def: 2, spa: 2, spd: 2, spe: 2 } };
 			},
 			onHit(target, source, move) {
 				if (move.id != 'snatch') return;
@@ -9313,16 +9313,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (this.field.battlefieldState.collapse === 2) {
 					this.hint('The quake collapsed the ceiling!')
 					for (const poke of this.getAllActive()) {
-						if (poke.hasAbility(['stalward', 'rockhead', 'bulletproof']) || poke.isProtected() || poke.side.sideConditions['wideguard']) continue;
-						if (poke.hasAbility(['prismarmor', 'solidrock'])) {
-							this.damage(poke.baseMaxhp / 3, poke);
-							continue;
-						};
-						if (poke.hasAbility(['battlearmor', 'shellarmor'])) {
-							this.damage(poke.baseMaxhp / 2, poke);
-							continue;
-						};
-						poke.damage(poke.baseMaxhp) // not using faint() to trigger Endure and Sturdy
+						if (poke.hasAbility(['eartheater', 'rockhead', 'bulletproof']) || poke.isProtected() || poke.side.sideConditions['wideguard']) continue;
+						let damage = poke.hp;
+						if (poke.hasAbility(['prismarmor', 'solidrock'])) damage = poke.baseMaxhp / 3;
+						if (poke.hasAbility(['battlearmor', 'shellarmor'])) damage = poke.baseMaxhp / 2;
+						if (damage >= poke.hp && (poke.volatiles['endure'] || (poke.hp === poke.maxhp && poke.hasAbility(['stalwart', 'sturdy'])))) {
+							this.add('-activate', poke, poke.volatiles['endure'] ? 'move: Endure' : 'ability: ' + poke.getAbility().name);
+							damage = poke.hp - 1;
+						}
+						this.directDamage(damage, poke);
 					}
 					this.field.battlefieldState.collapse = 0;
 				}
