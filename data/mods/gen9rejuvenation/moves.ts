@@ -184,6 +184,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	holdhands: {
 		inherit: true,
+		isNonstandard: null,
 		flags: {bypasssub: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1, failencore: 1},
 	},
 	howl: {

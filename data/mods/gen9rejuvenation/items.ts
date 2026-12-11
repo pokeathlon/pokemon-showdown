@@ -409,6 +409,21 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		num: 0,
 		desc: "Extends the duration of the holder's field effects, terrains, rooms, and Gravity.",
 	},
+	everstone: {
+		name: "Everstone",
+		spritenum: 0,
+		fling: {basePower: 30},
+		num: 229,
+		gen: 2,
+		desc: "Mist, Ion Deluge, and Plasma Fists do not set terrain. Conversion and Conversion 2 do not create Glitch Field.",
+	},
+	blackprism: {
+		name: "Black Prism",
+		spritenum: 0,
+		onTakeItem: false,
+		num: 0,
+		desc: "Cannot be removed from its holder in battle.",
+	},
 	interceptz: { //TODO
 		name: "Intercept Z",
 		spritenum: -7,
