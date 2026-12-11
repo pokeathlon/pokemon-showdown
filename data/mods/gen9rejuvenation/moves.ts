@@ -10448,7 +10448,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				const hype = this.field.battlefieldState.hype;
 				if (hype === 0) return Math.trunc(damage * 0.85);
 				if (hype === 3) return damage;
-				return this.randomizer(damage);
 			},
 			afterMiss() {
 				this.field.battlefieldState.hype = Math.max(0, this.field.battlefieldState.hype - 1);

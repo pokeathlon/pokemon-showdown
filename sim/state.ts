@@ -71,7 +71,7 @@ export const State = new class {
 		// else has been deserialized to avoid anything accidentally `add`-ing to it.
 		state.log = battle.log;
 		state.queue = this.serializeWithRefs(battle.queue.list, battle);
-		state.formatid = battle.format.id;
+		state.formatid = battle.format.id + (battle.format.customRules ? '@@@' + battle.format.customRules.join(',') : '');
 		return state;
 	}
 

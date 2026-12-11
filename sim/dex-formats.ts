@@ -46,6 +46,7 @@ export interface GameTimerSettings {
  * The value is the name of the parent rule (blank for the active format).
  */
 export class RuleTable extends Map<string, string> {
+	dex?: ModdedDex;
 	complexBans: Map<ID, ComplexBan>;
 	complexTeamBans: Map<ID, ComplexTeamBan>;
 	checkCanLearn: [TeamValidator['checkCanLearn'], string] | null;
@@ -704,9 +705,12 @@ export class DexFormats {
 		const ruleTable = this.getRuleTable(format);
 		let hasCustomRules = false;
 		let hasPokemonRule = false;
-		const customRules = customRulesString.split(',').map(rule => {
-			rule = rule.replace(/[\r\n|]*/g, '').trim();
-			const ruleSpec = this.dex.forFormat(format).formats.validateRule(rule, format);
+		const customRules = customRulesString.split(',').map(rule => rule.replace(/[\r\n|]*/g, '').trim());
+		const validatedFormatid = format.id + '@@@' + customRules.join(',');
+		const moddedFormat = this.get(validatedFormatid, true);
+		const dex = this.dex.forFormat(moddedFormat);
+		for (const rule of customRules) {
+			const ruleSpec = dex.formats.validateRule(rule, moddedFormat);
 			if (typeof ruleSpec === 'string') {
 				if (ruleSpec === '-tag:allpokemon' || ruleSpec === '+tag:allpokemon') {
 					if (hasPokemonRule) throw new Error(`You can't ban/unban pokemon before banning/unbanning all Pokemon.`);
@@ -714,12 +718,8 @@ export class DexFormats {
 				if (this.isPokemonRule(ruleSpec)) hasPokemonRule = true;
 			}
 			if (typeof ruleSpec !== 'string' || !ruleTable.has(ruleSpec)) hasCustomRules = true;
-			return rule;
-		});
+		}
 		if (!hasCustomRules) throw new Error(`None of your custom rules change anything`);
-		const validatedFormatid = format.id + '@@@' + customRules.join(',');
-		const moddedFormat = this.get(validatedFormatid, true);
-		this.getRuleTable(moddedFormat);
 		return validatedFormatid;
 	}
 
@@ -1069,7 +1069,7 @@ export class DexFormats {
 				const banNames = buf.split(checkTeam ? '++' : '+').map(v => v.trim());
 				if (banNames.length === 1 && limit > 0) checkTeam = true;
 				const innerRule = banNames.join(checkTeam ? ' ++ ' : ' + ');
-				const bans = banNames.map(v => this.validateBanRule(v));
+				const bans = banNames.map(v => this.validateBanRule(v, format));
 
 				if (checkTeam) {
 					return ['complexTeamBan', innerRule, '', limit, bans];
@@ -1079,7 +1079,7 @@ export class DexFormats {
 				}
 				throw new Error(`Confusing rule ${rule}`);
 			}
-			return rule.charAt(0) + this.validateBanRule(rule.slice(1));
+			return rule.charAt(0) + this.validateBanRule(rule.slice(1), format);
 		default:
 			const [ruleName, value] = rule.split('=');
 			let id: string = toID(ruleName);
@@ -1117,7 +1117,7 @@ export class DexFormats {
 		return `${sign}numtag:${tagid}${match[2]}${Number(match[3])}`;
 	}
 
-	validateBanRule(rule: string) {
+	validateBanRule(rule: string, format?: Format | null): string {
 		const numericRule = this.validateNumericRule('-' + rule);
 		if (numericRule) return numericRule.slice(1);
 
@@ -1181,6 +1181,11 @@ export class DexFormats {
 			throw new Error(`More than one thing matches "${rule}"; please specify one of: ` + matches.join(', '));
 		}
 		if (matches.length < 1) {
+			if (format?.effectType === 'Format') {
+				const ruleset = [...format.ruleset, ...(format.customRules || [])].filter(r => !'+*-'.includes(r.charAt(0)));
+				const dex = this.getRuleTable(new Format({name: format.name, mod: format.mod, ruleset})).dex;
+				if (dex && dex !== this.dex) return dex.formats.validateBanRule(rule);
+			}
 			throw new Error(`Nothing matches "${rule}"`);
 		}
 		return matches[0];

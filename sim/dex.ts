@@ -179,8 +179,10 @@ export class ModdedDex {
 
 	forFormat(format: Format | string): ModdedDex {
 		if (!this.modsLoaded) this.includeMods();
-		const mod = this.formats.get(format).mod;
-		return dexes[mod || BASE_MOD].includeData();
+		format = this.formats.get(format);
+		const dex = dexes[format.mod || BASE_MOD].includeData();
+		if (!format.exists || format.effectType !== 'Format') return dex;
+		return dex.formats.getRuleTable(format).dex || dex;
 	}
 
 	/**

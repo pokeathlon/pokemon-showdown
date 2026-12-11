@@ -1,5 +1,6 @@
 // Note: These are the rules that formats use
 
+import { RandomTerrain, RejuvTerrains } from './mods/gen9rejuvenation/scripts';
 import type { Learnset } from "../sim/dex-species";
 
 // The list of formats is stored in config/formats.js
@@ -8,6 +9,8 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 	// Rulesets
 	///////////////////////////////////////////////////////////////////
 
+	rejuvterrains: RejuvTerrains,
+	randomterrain: RandomTerrain,
 	standardag: {
 		effectType: 'ValidatorRule',
 		name: 'Standard AG',

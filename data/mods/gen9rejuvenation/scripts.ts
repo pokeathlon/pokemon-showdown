@@ -3,6 +3,10 @@ import { Pokemon } from '../../../sim/pokemon';
 import { Field } from '../../../sim/field';
 import { BattleActions } from '../../../sim/battle-actions';
 
+import { ModMoves } from './moves';
+import { ModItems } from './items';
+import { ModConditions } from './conditions';
+
 import type { ItemData } from '../../../sim/dex-items';
 import type { AbilityData } from '../../../sim/dex-abilities';
 import type { ConditionData } from '../../../sim/dex-conditions';
@@ -24,7 +28,7 @@ declare module '../../../sim/dex-conditions' {
 		switchOrder?: number;
 		reflectMiss?: (this: Battle, pokemon: Pokemon, target: Pokemon, move: ActiveMove) => boolean;
 		afterMiss?: (this: Battle, pokemon: Pokemon, target: Pokemon, move: ActiveMove) => void;
-		damageRoll?: (this: Battle, damage: number) => number;
+		damageRoll?: (this: Battle, damage: number) => number | undefined;
 		amuletBlocksCrit?: boolean;
 		fieldAbilities?: FieldOverrides<AbilityData>;
 		fieldItems?: FieldOverrides<ItemData>;
@@ -134,6 +138,105 @@ const partiallyTrapped: Partial<ConditionData> = {
 	},
 };
 
+const rejuvFieldMoves = Object.entries(ModMoves).filter(([, move]) =>
+	move.condition?.effectType === 'Battlefield' || move.condition?.effectType === 'Terrain'
+);
+const terrainDexes = new WeakMap<ModdedDex, ModdedDex>();
+
+export const RejuvTerrains: import('../../../sim/dex-formats').FormatData = {
+	effectType: 'Rule',
+	name: 'Rejuv Terrains',
+	desc: "Makes Rejuvenation battlefields, terrains, and field seeds available in this format.",
+	onBegin() {
+		this.add('rule', 'Rejuv Terrains: Rejuvenation battlefields and terrains are enabled');
+	},
+	onValidateRule() {
+		const {dex, ruleTable} = this;
+		if (dex.currentMod === 'gen9rejuvenation') return;
+		let fieldDex = terrainDexes.get(dex);
+		if (!fieldDex) {
+			fieldDex = new dex.ModdedDex(dex.isBase ? 'gen9' : dex.currentMod);
+			fieldDex.parentMod = dex.currentMod;
+			fieldDex.gen = dex.gen;
+			const data = fieldDex.dataCache = {
+				...dex.data, Moves: {...dex.data.Moves}, Conditions: {...dex.data.Conditions},
+				Abilities: {...dex.data.Abilities}, Items: {...dex.data.Items}, Scripts: {...dex.data.Scripts},
+			};
+			for (const [id, move] of rejuvFieldMoves) {
+				data.Moves[id] = dex.deepClone('inherit' in move ? {...dex.mod('gen9').data.Moves[id], ...move} : move);
+			}
+			data.Conditions.rainbowterrain = dex.deepClone(ModConditions.rainbowterrain);
+			data.Conditions.ptr = dex.deepClone(ModConditions.ptr);
+			data.Conditions.shadowsky ??= dex.deepClone(ModConditions.shadowsky);
+			for (const id of ['elementalseed', 'magicalseed', 'syntheticseed', 'telluricseed', 'amplifieldrock'] as const) {
+				const item = ModItems[id];
+				if ('name' in item) data.Items[id] = dex.deepClone(item);
+			}
+			const field = Scripts.field!;
+			data.Scripts.field = {
+				...dex.data.Scripts.field, setBattlefield: field.setBattlefield, clearBattlefield: field.clearBattlefield,
+				setTerrain: field.setTerrain, setWeather: field.setWeather, clearWeather: field.clearWeather,
+			};
+			const host = dex.data.Scripts;
+			data.Scripts.add ||= Scripts.add;
+			data.Scripts.getActionSpeed = function (this: Battle, action: AnyObject) {
+				(host.getActionSpeed || Battle.prototype.getActionSpeed).call(this, action);
+				if (action.choice === 'switch') action.order = this.field.getBattlefield().switchOrder ?? action.order;
+			};
+			data.Scripts.checkMoveBypassesProtect = function (this: Battle, move: ActiveMove, attacker: Pokemon, defender: Pokemon, blockStatus = true) {
+				blockStatus ||= !!this.field.getBattlefield().statusShields?.includes(this.effect.id);
+				return (host.checkMoveBypassesProtect || Battle.prototype.checkMoveBypassesProtect).call(this, move, attacker, defender, blockStatus);
+			};
+			data.Scripts.pokemon = {
+				...host.pokemon,
+				isGrounded(this: Pokemon, negateImmunity = false) {
+					const abilities = this.battle.field.getBattlefield().floatingAbilities;
+					if (abilities && this.hasAbility(abilities)) return Scripts.pokemon!.isGrounded!.call(this, negateImmunity);
+					return (host.pokemon?.isGrounded || Pokemon.prototype.isGrounded).call(this, negateImmunity);
+				},
+			};
+			data.Scripts.randomizer = function (this: Battle, damage: number) {
+				return this.field.getBattlefield().damageRoll?.call(this, damage) ?? (host.randomizer || Battle.prototype.randomizer).call(this, damage);
+			};
+			data.Scripts.actions = {
+				...host.actions,
+				modifyDamage(this: BattleActions, damage: number, source: Pokemon, target: Pokemon, move: ActiveMove, suppressMessages = false) {
+					if (this.battle.field.getBattlefield().amuletBlocksCrit && target.alliesAndSelf().some(ally => ally.hasItem('amuletcoin'))) {
+						move = {...move, critModifier: 1};
+					}
+					return (host.actions?.modifyDamage || BattleActions.prototype.modifyDamage).call(this, damage, source, target, move, suppressMessages);
+				},
+			};
+			Scripts.init!.call(fieldDex);
+			terrainDexes.set(dex, fieldDex);
+		}
+		ruleTable.dex = fieldDex;
+	},
+};
+
+export const RandomTerrain: import('../../../sim/dex-formats').FormatData = {
+	effectType: 'Rule',
+	name: 'Random Terrain',
+	desc: "Starts the battle on a randomly chosen Rejuvenation battlefield or terrain.",
+	ruleset: ['Rejuv Terrains'],
+	onValidateRule() {
+		if (this.dex.currentMod !== 'gen9rejuvenation' && !this.ruleTable.has('rejuvterrains')) {
+			throw new Error('Random Terrain requires Rejuv Terrains in this mod.');
+		}
+	},
+	onBattleStart() {
+		const id = this.sample([...rejuvFieldMoves.map(([id]) => id), 'rainbowterrain']);
+		const source = this.sample(this.sides).pokemon[0];
+		const rule = this.dex.formats.get('randomterrain');
+		if (this.dex.conditions.get(id).effectType === 'Battlefield') {
+			this.field.setBattlefield(id, source, rule);
+		} else {
+			this.field.setTerrain(id, source, rule);
+			this.field.terrainState.duration ||= 5;
+		}
+	},
+};
+
 const interceptiumMoves: {[id: string]: string[]} = {
 	interceptiumzparagon: ['Unleashed Power', 'Blinding Speed', 'Elysian Shield', 'Domain Shift'],
 	interceptiumzrenegade: ['Unleashed Power', 'Blinding Speed', 'Chthonic Malady', 'Domain Shift'],
@@ -142,6 +245,34 @@ const interceptiumMoves: {[id: string]: string[]} = {
 export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: Pick<Pokemon, 'setType' | 'getStatus' | 'runStatusImmunity'>} = {
 	inherit: 'gen9',
 	init() {
+		const actions = this.data.Scripts.actions = {...this.data.Scripts.actions};
+		const accuracy = actions.hitStepAccuracy || BattleActions.prototype.hitStepAccuracy;
+		actions.hitStepAccuracy = function (this: BattleActions, targets: Pokemon[], pokemon: Pokemon, move: ActiveMove) {
+			const battle = this.battle;
+			const field = battle.field.getBattlefield();
+			if (!field.reflectMiss && !field.afterMiss) return accuracy.call(this, targets, pokemon, move);
+
+			const roll = battle.randomChance;
+			const event = battle.event;
+			return targets.map(target => {
+				let missed = false;
+				battle.randomChance = function (chance, outOf) {
+					if (this.event !== event || outOf !== 100) return roll.call(this, chance, outOf);
+					this.randomChance = roll;
+					if (roll.call(this, chance, outOf)) return true;
+					if (this.field.getBattlefield().reflectMiss?.call(this, pokemon, target, move)) return true;
+					missed = true;
+					return false;
+				};
+				try {
+					const [hit] = accuracy.call(this, [target], pokemon, move);
+					if (missed) battle.field.getBattlefield().afterMiss?.call(battle, pokemon, target, move);
+					return hit;
+				} finally {
+					battle.randomChance = roll;
+				}
+			});
+		};
 		type Callback = (this: Battle, ...args: any[]) => any;
 		const handlers = new Map<string, {battlefields: Map<string, Callback | null>, terrains: Map<string, Callback | null>}>();
 		for (const [id, changes] of Object.entries({...fieldMoves, mimicry})) {
@@ -155,6 +286,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 					continue;
 				}
 				data[key] = function (this: Battle, ...args: any[]) {
+					if (this.dex.currentMod !== 'gen9rejuvenation' && !this.field.battlefield && !this.field.terrain) return original.apply(this, args);
 					if (this.field.terrain && !this.field.getTerrain().fieldType && (id !== 'naturepower' || !this.field.battlefield)) {
 						return original.apply(this, args);
 					}
@@ -612,87 +744,6 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 				this.battle.activeMove = oldActiveMove;
 			}
 		},
-		/**
-		 * useMove is the "inside" move caller. It handles effects of the
-		 * move itself, but not the idea of using the move.
-		 *
-		 * Most caller effects, like Sleep Talk, Nature Power, Magic Bounce,
-		 * etc use useMove.
-		 *
-		 * The only ones that use runMove are Instruct, Pursuit, and
-		 * Dancer.
-		 */
-		hitStepAccuracy(targets: Pokemon[], pokemon: Pokemon, move: ActiveMove) {
-			const hitResults = [];
-			for (const [i, target] of targets.entries()) {
-				this.battle.activeTarget = target;
-				// calculate true accuracy
-				let accuracy = move.accuracy;
-				if (move.ohko) { // bypasses accuracy modifiers
-					if (!target.isSemiInvulnerable()) {
-						accuracy = 30;
-						if (move.ohko === 'Ice' && this.battle.gen >= 7 && !pokemon.hasType('Ice')) {
-							accuracy = 20;
-						}
-						if (!target.volatiles['dynamax'] && pokemon.level >= target.level &&
-							(move.ohko === true || !target.hasType(move.ohko))) {
-							accuracy += (pokemon.level - target.level);
-						} else {
-							this.battle.add('-immune', target, '[ohko]');
-							hitResults[i] = false;
-							continue;
-						}
-					}
-				} else {
-					accuracy = this.battle.runEvent('ModifyAccuracy', target, pokemon, move, accuracy);
-					if (accuracy !== true) {
-						let boost = 0;
-						if (!move.ignoreAccuracy) {
-							const boosts = this.battle.runEvent('ModifyBoost', pokemon, null, null, { ...pokemon.boosts });
-							boost = this.battle.clampIntRange(boosts['accuracy'], -6, 6);
-						}
-						if (!move.ignoreEvasion) {
-							const boosts = this.battle.runEvent('ModifyBoost', target, null, null, { ...target.boosts });
-							boost = this.battle.clampIntRange(boost - boosts['evasion'], -6, 6);
-						}
-						if (boost > 0) {
-							accuracy = this.battle.trunc(accuracy * (3 + boost) / 3);
-						} else if (boost < 0) {
-							accuracy = this.battle.trunc(accuracy * 3 / (3 - boost));
-						}
-					}
-				}
-				if (
-					move.alwaysHit || (move.id === 'toxic' && this.battle.gen >= 8 && pokemon.hasType('Poison')) ||
-					(move.target === 'self' && move.category === 'Status' && !target.isSemiInvulnerable())
-				) {
-					accuracy = true; // bypasses ohko accuracy modifiers
-				} else {
-					accuracy = this.battle.runEvent('Accuracy', target, pokemon, move, accuracy);
-				}
-				if (accuracy !== true && !this.battle.randomChance(accuracy, 100)) {
-					const field = this.battle.field.getBattlefield();
-					if (field.reflectMiss?.call(this.battle, pokemon, target, move)) {
-						hitResults[i] = true;
-						continue;
-					}
-					if (move.smartTarget) {
-						move.smartTarget = false;
-					} else {
-						if (!move.spreadHit) this.battle.attrLastMove('[miss]');
-						this.battle.add('-miss', pokemon, target);
-					}
-					if (!move.ohko && pokemon.hasItem('blunderpolicy') && pokemon.useItem()) {
-						this.battle.boost({ spe: 2 }, pokemon);
-					}
-					this.battle.field.getBattlefield().afterMiss?.call(this.battle, pokemon, target, move);
-					hitResults[i] = false;
-					continue;
-				}
-				hitResults[i] = true;
-			}
-			return hitResults;
-		},
 		modifyDamage(baseDamage: number, pokemon: Pokemon, target: Pokemon, move: ActiveMove, suppressMessages = false) {
 			const tr = this.battle.trunc;
 			if (!move.type) move.type = '???';
@@ -731,7 +782,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			}
 
 			const field = this.battle.field.getBattlefield();
-			baseDamage = field.damageRoll ? field.damageRoll.call(this.battle, baseDamage) : this.battle.randomizer(baseDamage);
+			baseDamage = field.damageRoll?.call(this.battle, baseDamage) ?? this.battle.randomizer(baseDamage);
 
 			// STAB
 			// The "???" type never gets STAB
