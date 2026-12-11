@@ -3,58 +3,135 @@ import { Pokemon } from '../../../sim/pokemon';
 import { Field } from '../../../sim/field';
 import { BattleActions } from '../../../sim/battle-actions';
 
-export const fieldMoves: {[id: string]: [string, string]} = {
-	backalleyfield: ['Beat Up', 'Steel'],
-	beachfield: ['Meditate', 'Ground'],
-	bewitchedwoodsfield: ['Dazzling Gleam', 'Fairy'],
-	bigtoparenafield: ['Acrobatics', 'Fighting'],
-	blessedfield: ['Judgment', 'Normal'],
-	cavefield: ['Rock Tomb', 'Rock'],
-	chessboardfield: ['Ancient Power', 'Psychic'],
-	cityfield: ['Smog', 'Normal'],
-	colosseumfield: ['Beat Up', 'Steel'],
-	concertvenuefield: ['Hyper Voice', 'Normal'],
-	corrosivefield: ['Acid Spray', 'Poison'],
-	corrosivemistfield: ['Corrosive Gas', 'Poison'],
-	corruptedcavefield: ['Gunk Shot', 'Poison'],
-	crystalcavernfield: ['Power Gem', 'Dragon'],
-	darkcrystalcavernfield: ['Dark Pulse', 'Dark'],
-	deepearthfield: ['Gravity', 'Ground'],
-	desertfield: ['Sand Tomb', 'Ground'],
-	deuxfinalisfield: ['Smelling Salts', 'Normal'],
-	dimensionalfield: ['Dark Pulse', 'Dark'],
-	dragonsdenfield: ['Dragon Pulse', 'Dragon'],
-	electricterrain: ['Thunderbolt', 'Electric'],
-	factoryfield: ['Gear Grind', 'Steel'],
-	fairytalefield: ['Secret Sword', 'Fairy'],
-	flowergardenfield: ['Growth', 'Grass'],
-	forestfield: ['Wood Hammer', 'Bug'],
-	frozendimensionalfield: ['Ice Beam', 'Ice'],
-	glitchfield: ['Metronome', '???'],
-	grassyterrain: ['Energy Ball', 'Grass'],
-	hauntedfield: ['Phantom Force', 'Ghost'],
-	icyfield: ['Ice Beam', 'Ice'],
-	infernalfield: ['Punishment', 'Fire'],
-	inversefield: ['Trick Room', 'Normal'],
-	mirrorarenafield: ['Mirror Shot', 'Steel'],
-	mistyterrain: ['Mist Ball', 'Fairy'],
-	mountainfield: ['Rock Slide', 'Rock'],
-	murkwatersurfacefield: ['Sludge Wave', 'Poison'],
-	newworldfield: ['Spacial Rend', 'Dark'],
-	psychicterrain: ['Psychic', 'Psychic'],
-	rainbowfield: ['Aurora Beam', 'Dragon'],
-	rainbowterrain: ['Aurora Beam', 'Dragon'],
-	rockyfield: ['Rock Smash', 'Rock'],
-	shortcircuitfield: ['Discharge', 'Electric'],
-	skyfield: ['Sky Attack', 'Flying'],
-	snowymountainfield: ['Avalanche', 'Ice'],
-	starlightarenafield: ['Moonblast', 'Dark'],
-	swampfield: ['Muddy Water', 'Water'],
-	underwaterfield: ['Water Pulse', 'Water'],
-	volcanicfield: ['Flamethrower', 'Fire'],
-	volcanictopfield: ['Eruption', 'Fire'],
-	wastelandfield: ['Gunk Shot', 'Poison'],
-	watersurfacefield: ['Whirlpool', 'Water'],
+import type { ItemData } from '../../../sim/dex-items';
+import type { AbilityData } from '../../../sim/dex-abilities';
+import type { ConditionData } from '../../../sim/dex-conditions';
+import type { MoveData, SecondaryEffect } from '../../../sim/dex-moves';
+
+type FieldOverrides<T> = {[id: string]: {[K in keyof T]?: T[K] | null}};
+
+declare module '../../../sim/dex-conditions' {
+	interface Condition {
+		fieldType?: string;
+		specialTypes?: string[];
+		bindingDivisors?: {[id: string]: number | ((this: Battle) => number | undefined)};
+		statusShields?: string[];
+		floatingAbilities?: string[];
+		weatherCombination?: [string[], string[]];
+		blockedTerrains?: true | string[];
+		restoreOnResume?: boolean;
+		subLayers?: string[];
+		switchOrder?: number;
+		reflectMiss?: (this: Battle, pokemon: Pokemon, target: Pokemon, move: ActiveMove) => boolean;
+		afterMiss?: (this: Battle, pokemon: Pokemon, target: Pokemon, move: ActiveMove) => void;
+		damageRoll?: (this: Battle, damage: number) => number;
+		amuletBlocksCrit?: boolean;
+		fieldAbilities?: FieldOverrides<AbilityData>;
+		fieldItems?: FieldOverrides<ItemData>;
+		seed?: {item: string, onUseItem: NonNullable<ItemData['onUseItem']>};
+		fieldMoves?: FieldOverrides<MoveData>;
+		fieldSetters?: {[move: string]: Partial<MoveData>};
+		pledges?: [string, string];
+		blocksCombinations?: boolean;
+		fieldConditions?: FieldOverrides<ConditionData>;
+		camouflageCheckType?: string;
+		camouflageType?: (this: Battle) => string;
+		afterTypeChange?: (this: Battle) => void;
+		naturePower?: string | ((this: Battle) => string);
+		secretPower?: SecondaryEffect | ((this: Battle) => SecondaryEffect);
+	}
+}
+
+const fieldMoves: {[id: string]: Partial<MoveData>} = {
+	camouflage: {
+		onHit(target) {
+			const field = this.field.terrain ? this.field.getTerrain() : this.field.getBattlefield();
+			const current = target.getTypes().join();
+			if (field.camouflageCheckType === current) return false;
+			const newType = field.camouflageType?.call(this) || field.fieldType;
+			if (!newType || (!field.camouflageCheckType && current === newType) || !target.setType(newType)) return false;
+			field.afterTypeChange?.call(this);
+			this.add('-start', target, 'typechange', newType);
+		},
+	},
+	naturepower: {
+		onTryHit(target, pokemon) {
+			const field = this.field.battlefield ? this.field.getBattlefield() : this.field.getTerrain();
+			const move = typeof field.naturePower === 'function' ? field.naturePower.call(this) : field.naturePower || 'Tri Attack';
+			this.actions.useMove(move, pokemon, {target});
+			return null;
+		},
+	},
+	secretpower: {
+		onModifyMove(move) {
+			const field = this.field.terrain ? this.field.getTerrain() : this.field.getBattlefield();
+			if (field.id) {
+				const secondary = typeof field.secretPower === 'function' ? field.secretPower.call(this) : field.secretPower;
+				move.secondaries = secondary ? [this.dex.deepClone(secondary)] : [];
+			}
+		},
+	},
+	terrainpulse: {
+		onModifyType(move) {
+			const field = this.field.terrain ? this.field.getTerrain() : this.field.getBattlefield();
+			move.type = field.camouflageType?.call(this) || field.fieldType || 'Normal';
+			field.afterTypeChange?.call(this);
+		},
+		onModifyMove(move) {
+			const field = this.field.terrain ? this.field.getTerrain() : this.field.getBattlefield();
+			if (field.fieldType) move.basePower *= 2;
+		},
+	},
+	shelter: {
+		volatileStatus: 'shelter',
+		condition: {
+			onSourceModifyDamage(damage, source, target, move) {
+				const field = this.field.terrain ? this.field.getTerrain() : this.field.getBattlefield();
+				const type = field.fieldType || 'Normal';
+				if (move.type === type) return this.chainModify(0.5);
+			},
+		},
+	},
+};
+
+const mimicry: Partial<AbilityData> = {
+	onBattlefieldChange(pokemon) {
+		this.singleEvent('TerrainChange', this.effect, this.effectState, pokemon);
+	},
+	onTerrainChange(pokemon) {
+		const field = this.field.terrain ? this.field.getTerrain() : this.field.getBattlefield();
+		const type = field.camouflageType?.call(this) || field.fieldType;
+		const types = type ? [type] : pokemon.baseSpecies.types;
+		const addedType = pokemon.addedType;
+		if (pokemon.getTypes(true).join() === types.join() || !pokemon.setType(types)) return;
+		field.afterTypeChange?.call(this);
+		if (type || pokemon.transformed) {
+			this.add('-start', pokemon, 'typechange', types.join('/'), '[from] ability: Mimicry');
+			if (!type) this.hint("Transform Mimicry changes you to your original un-transformed types.");
+		} else {
+			this.add('-activate', pokemon, 'ability: Mimicry');
+			this.add('-end', pokemon, 'typechange', '[silent]');
+		}
+		if (addedType) {
+			pokemon.addType(addedType);
+			if (types.includes(addedType)) {
+				this.add('-end', pokemon, 'typeadd', '[silent]');
+			} else {
+				this.add('-start', pokemon, 'typeadd', addedType, '[silent]');
+			}
+		}
+	},
+};
+
+const partiallyTrapped: Partial<ConditionData> = {
+	onStart(pokemon, source) {
+		this.add('-activate', pokemon, 'move: ' + this.effectState.sourceEffect, '[of] ' + source);
+		const move = this.effectState.sourceEffect.id;
+		const field = this.dex.conditions.get(this.field.effectiveBattlefield());
+		const terrain = this.dex.conditions.get(this.field.effectiveTerrain());
+		const divisor = field.bindingDivisors?.[move] ?? terrain.bindingDivisors?.[move];
+		this.effectState.boundDivisor = (typeof divisor === 'function' ? divisor.call(this) : divisor) ?? (source.hasItem('bindingband') ? 6 : 8);
+	},
 };
 
 const interceptiumMoves: {[id: string]: string[]} = {
@@ -64,6 +141,111 @@ const interceptiumMoves: {[id: string]: string[]} = {
 
 export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: Pick<Pokemon, 'setType' | 'getStatus' | 'runStatusImmunity'>} = {
 	inherit: 'gen9',
+	init() {
+		type Callback = (this: Battle, ...args: any[]) => any;
+		const handlers = new Map<string, {battlefields: Map<string, Callback | null>, terrains: Map<string, Callback | null>}>();
+		for (const [id, changes] of Object.entries({...fieldMoves, mimicry})) {
+			const table = id === 'mimicry' ? 'Abilities' : 'Moves';
+			if (!this.data[table][id]) continue;
+			const data = this.modData(table, id);
+			for (const [key, change] of Object.entries(changes)) {
+				const original = data[key];
+				if (typeof original !== 'function' || typeof change !== 'function') {
+					data[key] = change;
+					continue;
+				}
+				data[key] = function (this: Battle, ...args: any[]) {
+					if (this.field.terrain && !this.field.getTerrain().fieldType && (id !== 'naturepower' || !this.field.battlefield)) {
+						return original.apply(this, args);
+					}
+					return (change as Callback).apply(this, args);
+				};
+			}
+		}
+		Object.assign(this.modData('Conditions', 'partiallytrapped'), partiallyTrapped);
+		const conditions = {...this.data.Conditions};
+		for (const [id, move] of Object.entries(this.data.Moves)) {
+			if (move.condition?.effectType === 'Battlefield' || move.condition?.effectType === 'Terrain') conditions[id] = move.condition;
+		}
+		const weatherFields: string[] = [];
+		const pledgeFields: {[move: string]: {[partner: string]: string}} = {};
+		for (const [field, condition] of Object.entries(conditions)) {
+			if (condition.weatherCombination) weatherFields.push(field);
+			for (const [id, setter] of Object.entries(condition.fieldSetters || {})) {
+				if (this.data.Moves[id]) Object.assign(this.modData('Moves', id), setter);
+			}
+			if (condition.pledges) {
+				const [first, second] = condition.pledges;
+				(pledgeFields[first] ||= {})[second] = field;
+				(pledgeFields[second] ||= {})[first] = field;
+			}
+		}
+		this.data.Scripts.weatherFields = weatherFields;
+		for (const id of Object.keys(pledgeFields)) {
+			this.modData('Moves', id).onAfterMove = function (this: Battle, source: Pokemon, target: Pokemon, move: ActiveMove) {
+				const field = this.field.getBattlefield();
+				if ((!source.moveThisTurnResult && !move.sourceEffect) || field.blocksCombinations) return;
+				const state = this.field.battlefieldState;
+				if (field.pledges?.includes(move.id)) {
+					state.duration = source.hasItem('amplifieldrock') ? 7 : 4;
+					return;
+				}
+				const partner = move.sourceEffect in pledgeFields ? move.sourceEffect : state.pledge;
+				const next = pledgeFields[id][partner];
+				if (next) this.field.setBattlefield(next, source, move);
+				else state.pledge = move.id;
+			};
+		}
+		for (const [field, condition] of Object.entries(conditions)) {
+			if (condition.seed && this.data.Items[condition.seed.item] && !this.data.Items[condition.seed.item].onUseItem) {
+				const item = this.modData('Items', condition.seed.item);
+				item.onStart = function (this: Battle, pokemon: Pokemon) {
+					const active = this.field.battlefield ? this.field.getBattlefield() : this.dex.conditions.get(this.field.effectiveTerrain(pokemon));
+					if (!pokemon.ignoringItem() && active.seed?.item === pokemon.item) pokemon.useItem();
+				};
+				item.onBattlefieldChange = function (this: Battle, pokemon: Pokemon) {
+					if (this.field.battlefield && !pokemon.ignoringItem() && this.field.getBattlefield().seed?.item === pokemon.item) pokemon.useItem();
+				};
+				item.onTerrainChange = function (this: Battle, pokemon: Pokemon) {
+					if (!this.field.battlefield && !pokemon.ignoringItem() && this.dex.conditions.get(this.field.effectiveTerrain(pokemon)).seed?.item === pokemon.item) pokemon.useItem();
+				};
+				item.onUseItem = function (this: Battle, used: Item, pokemon: Pokemon) {
+					const active = this.field.battlefield ? this.field.getBattlefield() : this.dex.conditions.get(this.field.effectiveTerrain(pokemon));
+					if (active.seed?.item === used.id) active.seed.onUseItem.call(this, used, pokemon);
+				};
+			}
+			for (const kind of ['fieldMoves', 'fieldAbilities', 'fieldConditions', 'fieldItems'] as const) {
+				for (const [id, changes] of Object.entries(condition[kind] || {})) {
+					const table = kind === 'fieldMoves' ? 'Moves' : kind === 'fieldAbilities' ? 'Abilities' : kind === 'fieldItems' ? 'Items' :
+						this.data.Conditions[id] ? 'Conditions' : this.data.Moves[id]?.condition ? 'Moves' : 'Abilities';
+					if (!this.data[table][id]) continue;
+					for (const [event, callback] of Object.entries(changes)) {
+						const key = kind + ':' + id + ':' + event;
+						let overrides = handlers.get(key);
+						if (!overrides) {
+							overrides = {battlefields: new Map(), terrains: new Map()};
+							handlers.set(key, overrides);
+							const data = this.modData(table, id);
+							const effect = kind === 'fieldConditions' && table !== 'Conditions' ? (data.condition = {...data.condition}) : data;
+							const original = effect[event];
+							const {battlefields, terrains} = overrides;
+							effect[event] = function (this: Battle, ...args: any[]) {
+								const field = this.field.battlefield;
+								if (battlefields.has(field) && this.field.isBattlefield(field)) return battlefields.get(field)?.apply(this, args);
+								if (terrains.size) {
+									const terrain = this.field.effectiveTerrain();
+									if (terrains.has(terrain)) return terrains.get(terrain)?.apply(this, args);
+								}
+								return typeof original === 'function' ? original.apply(this, args) : original;
+							};
+						}
+						const active = condition.effectType === 'Terrain' ? overrides.terrains : overrides.battlefields;
+						active.set(field, callback as Callback | null);
+					}
+				}
+			}
+		}
+	},
 	add(this: Battle, ...parts) {
 		if (this.event.effect?.effectType === 'Move' && this.event.effect.id === 'nosebombardment' && this.event.effect.hit === -1) return;
 		if (parts[0] === 'turn') {
@@ -83,12 +265,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			defender.getMoveHitData(move).bypassProtect = true;
 			return true;
 		}
-		if (!blockStatus) {
-			if (this.effect.id === 'kingsshield') blockStatus = this.field.isBattlefield(['chessboardfield', 'fairytalefield']);
-			if (this.effect.id === 'obstruct') blockStatus = this.field.isBattlefield(['chessboardfield', 'dimensionalfield', 'deuxfinalisfield']);
-			if (this.effect.id === 'silktrap') blockStatus = this.field.isBattlefield('forestfield');
-			if (this.effect.id === 'burningbulwark') blockStatus = this.field.isBattlefield('volcanicfield');
-		}
+		if (!blockStatus) blockStatus = !!this.field.getBattlefield().statusShields?.includes(this.effect.id);
 		return Battle.prototype.checkMoveBypassesProtect.call(this, move, attacker, defender, blockStatus);
 	},
 	getActionSpeed(action) {
@@ -98,7 +275,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			if (action.originalTarget) action.targetLoc = action.pokemon.getLocOf(action.originalTarget);
 		}
 		Battle.prototype.getActionSpeed.call(this, action);
-		if (action.choice === 'switch' && this.field.isBattlefield('colosseumfield')) action.order = 200;
+		if (action.choice === 'switch') action.order = this.field.getBattlefield().switchOrder ?? action.order;
 	},
 	fieldEvent(eventid, targets) {
 		const twice = eventid === 'Residual' && this.getAllActive().some(p => p.species.id === 'celebi' && p.hasItem('celebicrest'));
@@ -119,14 +296,14 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 					this.battlefieldState.previous = {id: previous, state, turn: this.battle.turn};
 				}
 			}
-			if (this.battlefield === 'icyfield' && ['cavefield', 'watersurfacefield', 'murkwatersurfacefield'].includes(previous)) {
+			if (this.getBattlefield().subLayers?.includes(previous)) {
 				this.battlefieldState.subLayer = previous;
 			}
 			return true;
 		},
 		setTerrain(this: Field, status, source, sourceEffect) {
-			if (this.isBattlefield(['dragonsdenfield', 'underwaterfield', 'frozendimensionalfield'])) return false;
-			if (this.battle.dex.conditions.get(status).id === 'mistyterrain' && this.isBattlefield('corrosivemistfield')) return false;
+			const blocked = this.getBattlefield().blockedTerrains;
+			if (blocked === true || blocked?.includes(this.battle.dex.conditions.get(status).id)) return false;
 			return Field.prototype.setTerrain.call(this, status, source, sourceEffect);
 		},
 		clearBattlefield(this: Field) {
@@ -138,7 +315,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 				if (remaining == null || !previous.state.duration || remaining > 0) {
 					this.battlefield = previous.id;
 					this.battlefieldState = previous.state;
-					if (['chessboardfield', 'deepearthfield', 'frozendimensionalfield', 'newworldfield', 'underwaterfield'].includes(previous.id)) {
+					if (this.getBattlefield().restoreOnResume) {
 						this.battle.singleEvent('FieldStart', this.getBattlefield(), previous.state, this, previous.state.source);
 					}
 					this.battlefieldState.duration = remaining;
@@ -154,15 +331,15 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			const oldWeather = this.weather;
 			const changed = Field.prototype.setWeather.call(this, status, source, sourceEffect);
 			if (!changed) return changed;
-			const sun = ['sunnyday', 'desolateland'];
-			const rain = ['raindance', 'primordialsea'];
-			if ((sun.includes(oldWeather) && rain.includes(this.weather)) || (rain.includes(oldWeather) && sun.includes(this.weather))) {
-				if (this.battlefield && this.battlefield !== 'rainbowfield') {
-					if (this.setTerrain('rainbowterrain', this.weatherState.source) || this.terrain === 'rainbowterrain') {
-						this.terrainState.duration = this.weatherState.duration;
-					}
-				} else {
-					this.setBattlefield('rainbowfield', this.weatherState.source);
+			for (const id of this.battle.dex.data.Scripts.weatherFields as string[]) {
+				const condition = this.battle.dex.conditions.get(id);
+				const [first, second] = condition.weatherCombination!;
+				if (!(first.includes(oldWeather) && second.includes(this.weather)) && !(second.includes(oldWeather) && first.includes(this.weather))) continue;
+				if (condition.effectType === 'Terrain') {
+					if (!this.battlefield || this.getBattlefield().weatherCombination) continue;
+					if (this.setTerrain(id, this.weatherState.source) || this.terrain === id) this.terrainState.duration = this.weatherState.duration;
+				} else if (!this.battlefield || this.battlefield === id) {
+					this.setBattlefield(id, this.weatherState.source);
 					this.battlefieldState.duration = this.weatherState.duration;
 					this.battlefieldState.weatherRainbow = true;
 				}
@@ -171,7 +348,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		},
 		clearWeather(this: Field) {
 			const cleared = Field.prototype.clearWeather.call(this);
-			if (cleared && this.terrain === 'rainbowterrain') this.clearTerrain();
+			if (cleared && this.getTerrain().weatherCombination) this.clearTerrain();
 			if (cleared && this.battlefieldState.weatherRainbow) this.clearBattlefield();
 			return cleared;
 		},
@@ -236,7 +413,8 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			return Pokemon.prototype.effectiveWeather.call(this, sourceEffect, message);
 		},
 	isGrounded(negateImmunity = false) {
-		if ('gravity' in this.battle.field.pseudoWeather && !(this.hasAbility('gravitycontrol') && !this.battle.suppressingAbility(this)) && !(this.hasAbility(['contrary', 'magnetpull', 'oblivious', 'unaware']) && this.battle.field.isBattlefield('deepearthfield'))) return true;
+		const floatingAbilities = this.battle.field.getBattlefield().floatingAbilities;
+		if ('gravity' in this.battle.field.pseudoWeather && !(this.hasAbility('gravitycontrol') && !this.battle.suppressingAbility(this)) && !(floatingAbilities && this.hasAbility(floatingAbilities))) return true;
 		if ('ingrain' in this.volatiles && this.battle.gen >= 4) return true;
 		if ('smackdown' in this.volatiles) return true;
 		if ('groundingstomp' in this.volatiles) return true;
@@ -248,7 +426,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		if ('magnetrise' in this.volatiles) return false;
 		if ('telekinesis' in this.volatiles) return false;
 		if (item === 'probopasscrest' && this.species.id === 'probopass') return false;
-		if (this.hasAbility(['contrary', 'magnetpull', 'oblivious', 'unaware']) && this.battle.field.isBattlefield('deepearthfield')) return false;
+		if (floatingAbilities && this.hasAbility(floatingAbilities)) return false;
 		return item !== 'airballoon';
 	}
 	},
@@ -493,10 +671,8 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 					accuracy = this.battle.runEvent('Accuracy', target, pokemon, move, accuracy);
 				}
 				if (accuracy !== true && !this.battle.randomChance(accuracy, 100)) {
-					if (this.battle.field.isBattlefield('mirrorarenafield') && !move.ohko && !move.flags.contact &&
-						move.category === 'Special' && ['normal', 'adjacentFoe', 'any'].includes(move.target) && this.battle.randomChance(1, 16)) {
-						if (['chargebeam', 'solarbeam', 'psybeam', 'triattack', 'icebeam', 'hyperbeam', 'bubblebeam', 'originpulse', 'fleurcannon', 'moongeistbeam'].includes(move.id)) move.basePower *= 2;
-						this.battle.hint('The attack was reflected by the mirror!');
+					const field = this.battle.field.getBattlefield();
+					if (field.reflectMiss?.call(this.battle, pokemon, target, move)) {
 						hitResults[i] = true;
 						continue;
 					}
@@ -509,18 +685,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 					if (!move.ohko && pokemon.hasItem('blunderpolicy') && pokemon.useItem()) {
 						this.battle.boost({ spe: 2 }, pokemon);
 					}
-					if (!move.ohko && move.category === 'Physical' && move.flags.contact && !pokemon.hasAbility('rockhead') && this.battle.field.isBattlefield('rockyfield')) {
-						this.battle.hint(`${pokemon.name} hit a rock instead!`)
-						let modifier = pokemon.hasAbility('gorillatactics')? 2 : 1;
-						pokemon.damage(pokemon.baseMaxhp * modifier / 8, pokemon);
-					}
-					if (this.battle.field.isBattlefield('concertvenuefield')) {
-						this.battle.field.battlefieldState.hype = Math.max(0, this.battle.field.battlefieldState.hype - 1);
-					}
-					if (this.battle.field.isBattlefield('mirrorarenafield') && !move.ohko && move.category === 'Physical' && move.flags.contact &&
-						!pokemon.isProtected() && !pokemon.hasAbility(['battlearmor', 'shellarmor'])) {
-						this.battle.damage(pokemon.maxhp / 4, pokemon, pokemon)
-					}
+					this.battle.field.getBattlefield().afterMiss?.call(this.battle, pokemon, target, move);
 					hitResults[i] = false;
 					continue;
 				}
@@ -560,19 +725,13 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 
 			// crit - not a modifier
 			const isCrit = target.getMoveHitData(move).crit;
-			if (isCrit && !(this.battle.field.isBattlefield(['deuxfinalisfield', 'infernalfield', 'frozendimensionalfield', 'dimensionalfield']) &&
+			if (isCrit && !(this.battle.field.getBattlefield().amuletBlocksCrit &&
 				target.alliesAndSelf().some(ally => ally.hasItem('amuletcoin')))) {
 				baseDamage = tr(baseDamage * (move.critModifier || (this.battle.gen >= 6 ? 1.5 : 2)));
 			}
 
-			// random factor - also not a modifier, Concert Venue Field guarantees certain rolls.
-			if (this.battle.field.isBattlefield('concertvenuefield') && this.battle.field.battlefieldState.hype === 0) {
-				baseDamage = Math.trunc(baseDamage*0.85);
-			} 
-			else if (!(this.battle.field.isBattlefield('concertvenuefield') && this.battle.field.battlefieldState.hype === 3)) {
-				baseDamage = this.battle.randomizer(baseDamage);
-			}
-			
+			const field = this.battle.field.getBattlefield();
+			baseDamage = field.damageRoll ? field.damageRoll.call(this.battle, baseDamage) : this.battle.randomizer(baseDamage);
 
 			// STAB
 			// The "???" type never gets STAB

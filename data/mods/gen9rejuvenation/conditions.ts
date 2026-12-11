@@ -4,7 +4,6 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 		inherit: true,
 		onType(types, pokemon) {
 			if (pokemon.transformed || pokemon.ability !== 'multitype') return types;
-			if (this.field.isBattlefield('newworldfield') && pokemon.speciesState.worldType) return [pokemon.speciesState.worldType];
 			let type: string | undefined = 'Normal';
 			if (pokemon.ability === 'multitype') {
 				type = pokemon.getItem().onPlate;
@@ -15,84 +14,22 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 			return [type];
 		},
 	},
-	silvally: {
-		inherit: true,
-		onType(types, pokemon) {
-			if (pokemon.transformed || pokemon.ability !== 'rkssystem' && this.gen >= 8) return types;
-			if (this.field.isBattlefield('newworldfield') && pokemon.speciesState.worldType) return [pokemon.speciesState.worldType];
-			let type: string | undefined = 'Normal';
-			if (pokemon.ability === 'rkssystem') {
-				type = pokemon.getItem().onMemory;
-				if (!type) {
-					type = 'Normal';
-				}
-				if (this.field.isBattlefield('blessedfield')) {
-					type = 'Dark';
-					this.hint('A false god holds no power here...')
-				}
-				if (this.field.isBattlefield('glitchfield')) {
-					type = '???';
-					this.hint(`${pokemon.name} was corrupted by the rogue data!`)
-				}
-			}
-			return [type];
-		},
-	},
-	partiallytrapped: {
-		inherit: true,
-		onStart(pokemon, source) {
-			this.add('-activate', pokemon, 'move: ' + this.effectState.sourceEffect, '[of] ' + source);
-			this.effectState.boundDivisor = source.hasItem('bindingband') ? 6 : 8;
-			if (this.effectState.sourceEffect.id === 'thundercage' && this.field.isTerrain('electricterrain')) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'snaptrap' && this.field.isTerrain('grassyterrain')) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'whirlpool' && this.field.isBattlefield(['watersurfacefield','underwaterfield'])) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'thundercage' && !this.field.battlefield && this.field.isTerrain('electricterrain')) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'magmastorm' && this.field.isBattlefield('dragonsdenfield')) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'firespin' && this.field.isBattlefield(['volcanicfield', 'hauntedfield'])) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'infestation' && this.field.isBattlefield('flowergardenfield') && this.field.battlefieldState.growth === 3) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'infestation' && this.field.isBattlefield('flowergardenfield') && this.field.battlefieldState.growth === 4) this.effectState.boundDivisor = 4;
-			if (this.effectState.sourceEffect.id === 'infestation' && this.field.isBattlefield('flowergardenfield') && this.field.battlefieldState.growth === 5) this.effectState.boundDivisor = 3;
-			if (this.effectState.sourceEffect.id === 'sandtomb' && this.field.isBattlefield('desertfield')) this.effectState.boundDivisor = 6;
-			if (this.effectState.sourceEffect.id === 'infestation' && this.field.isBattlefield('forestfield')) this.effectState.boundDivisor = 6;
-		},
-		onResidual(pokemon) {
-			const source = this.effectState.source;
-			// G-Max Centiferno and G-Max Sandblast continue even after the user leaves the field
-			const gmaxEffect = ['gmaxcentiferno', 'gmaxsandblast'].includes(this.effectState.sourceEffect.id);
-			if (source && (!source.isActive || source.hp <= 0 || !source.activeTurns) && !gmaxEffect) {
-				delete pokemon.volatiles['partiallytrapped'];
-				this.add('-end', pokemon, this.effectState.sourceEffect, '[partiallytrapped]', '[silent]');
-				return;
-			}
-			this.damage(pokemon.baseMaxhp / this.effectState.boundDivisor);
-			if (this.field.isBattlefield('beachfield') && this.effectState.sourceEffect.id === 'sandtomb') this.boost({accuracy: -1}); 
-		},
-	},
 	hail: {
 		inherit: true,
-		durationCallback(source, effect) {
-			if (source?.hasItem('icyrock') || this.field.isBattlefield(['icyfield','frozendimensionalfield','skyfield', 'snowymountainfield'])) {
-				return 8;
-			}
-			return 5;
-		},
 		onWeather(target) {
-			let damageMod = this.field.isBattlefield('frozendimensionalfield') ? 2: 1
+			const damageMod = 1
 			this.damage(target.baseMaxhp * damageMod / 16);
-		},
-	},
-	snowscape: {
-		inherit: true,
-		durationCallback(source, target, effect) {
-			if (source?.hasItem('icyrock') || (effect?.id === 'chillyreception' && this.field.isBattlefield('bigtoparenafield')) || this.field.isBattlefield(['skyfield', 'icyfield'])) {
-				return 8;
-			}
-			return 5;
 		},
 	},
 	rainbowterrain: {
 		name: "Rainbow Terrain",
 		effectType: 'Terrain',
+		weatherCombination: [['sunnyday', 'desolateland'], ['raindance', 'primordialsea']],
+		fieldType: 'Dragon',
+		naturePower: 'Aurora Beam',
+		secretPower() {
+			return {chance: 30, status: this.sample(['frz', 'brn', 'psn', 'par', 'slp'])};
+		},
 		onFieldStart() {
 			this.add('-fieldstart', 'Rainbow Terrain');
 		},
@@ -130,12 +67,6 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 	},
 	raindance: {
 		inherit: true,
-		durationCallback(source, effect) {
-			if (source?.hasItem('damprock') || this.field.isBattlefield('skyfield')) {
-				return 8;
-			}
-			return 5;
-		},
 		onFieldStart(field, source, effect) {
 			if (effect?.effectType === 'Ability') {
 				if (this.gen <= 5) this.effectState.duration = 0;
@@ -147,12 +78,6 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 	},
 	sunnyday: {
 		inherit: true,
-		durationCallback(source, effect) {
-			if (source?.hasItem('heatrock') || this.field.isBattlefield(['skyfield','desertfield', 'mountainfield', 'snowymountainfield'])) {
-				return 8;
-			}
-			return 5;
-		},
 		onFieldStart(battle, source, effect) {
 			if (effect?.effectType === 'Ability') {
 				if (this.gen <= 5) this.effectState.duration = 0;
@@ -164,21 +89,15 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 	},
 	sandstorm: {
 		inherit: true,
-		durationCallback(source, effect) {
-			if (source?.hasItem('smoothrock') || this.field.isBattlefield(['skyfield','desertfield', 'beachfield'])) {
-				return 8;
-			}
-			return 5;
-		},
 		onWeather(target) {
-			let modifier = this.field.isBattlefield('desertfield')? 8 : 16;
+			let modifier = 16;
 			this.damage(target.baseMaxhp / modifier);
 		},
 	},
 	brn: {
 		inherit: true,
 		onResidual(pokemon) {
-			let modifier = this.field.isBattlefield('icyfield')? 32 : 16;
+			let modifier = 16;
 			this.damage(pokemon.baseMaxhp / modifier);
 		},
 	},
@@ -212,7 +131,7 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 			if (this.field.isWeather('shadowsky')) this.eachEvent('Weather');
 		},
 		onWeather(target) {
-			let mod = this.field.isBattlefield(['dimensionalfield'])? 2 : 1;
+			let mod = 1;
 			this.damage(target.baseMaxhp*mod / 16);
 		},
 		onFieldEnd() {

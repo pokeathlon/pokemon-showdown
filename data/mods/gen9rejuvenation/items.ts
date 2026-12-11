@@ -4,21 +4,12 @@ const moths = ['Volcarona', 'Mothim', 'Venomoth', 'Dustox', 'Frosmoth', 'Masquer
 
 export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	// Modded
-	cellbattery: {
-		inherit: true,
-		onSwitchIn(pokemon) {
-			if ((!this.field.battlefield && this.field.isTerrain('electricterrain'))) pokemon.useItem();
-		},
-		boosts: {
-			atk: 1,
-		},
-	},
 	bigroot: {
 		inherit: true,
 		onTryHeal(damage, target, source, effect) {
 			const heals = ['drain', 'leechseed', 'ingrain', 'aquaring', 'strengthsap'];
 			if (heals.includes(effect.id)) {
-				return (!this.field.battlefield && this.field.isTerrain('grassyterrain'))? this.chainModify(1.6) : this.chainModify(1.3);
+				return this.chainModify(1.3);
 			}
 		},
 		gen: undefined
@@ -75,7 +66,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	blacksludge: {
 		inherit: true,
 		onResidual(pokemon) {
-			let modifier = this.field.isBattlefield('corruptedcavefield')? 2 : 1;
+			let modifier = 1;
 			if (pokemon.hasType('Poison')) {
 				this.heal(pokemon.baseMaxhp * modifier / 16);
 			} else {
@@ -86,7 +77,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	shellbell: {
 		inherit: true,
 		onAfterMoveSecondarySelf(pokemon, target, move) {
-			let modifier = this.field.isBattlefield('beachfield')? 2 : 1;
+			let modifier = 1;
 			if (move.totalDamage && !pokemon.forceSwitchFlag) {
 				this.heal(move.totalDamage * modifier / 8, pokemon);
 			}
@@ -99,14 +90,12 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	ironball: {
 		inherit: true,
 		onEffectiveness(typeMod, target, type, move) {
-			if (this.field.isBattlefield('deepearthfield')) return;
 			if (!target) return;
 			if (target.volatiles['ingrain'] || target.volatiles['smackdown'] || this.field.getPseudoWeather('gravity')) return;
 			if (move.type === 'Ground' && target.hasType('Flying')) return 0;
 		},
 		// airborneness negation implemented in sim/pokemon.js:Pokemon#isGrounded
 		onModifySpe(spe) {
-			if (this.field.isBattlefield('deepearthfield')) return;
 			return this.chainModify(0.5);
 		},
 	},
@@ -118,69 +107,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		fling: {
 			basePower: 10,
 		},
-		onStart(pokemon) {
-			if (!pokemon.ignoringItem() && ((!this.field.battlefield && this.field.isTerrain('psychicterrain')) ||
-				this.field.isBattlefield(['darkcrystalcavernfield','rainbowfield','crystalcavernfield','blessedfield','fairytalefield','starlightarenafield','newworldfield','inversefield','deuxfinalisfield','dimensionalfield','hauntedfield','bewitchedwoodsfield']))) {
-				pokemon.useItem();
-			}
-		},
-		onTerrainChange(pokemon) {
-			if (!pokemon.ignoringItem() && (!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
-				pokemon.useItem();
-			}
-		},
-		onBattlefieldChange(pokemon) {
-			if (!pokemon.ignoringItem() && this.field.isBattlefield(['darkcrystalcavernfield','rainbowfield','crystalcavernfield','blessedfield','fairytalefield','starlightarenafield','newworldfield','inversefield','deuxfinalisfield','dimensionalfield','hauntedfield','bewitchedwoodsfield'])) {
-				pokemon.useItem();
-			}
-		},
-		onUseItem(item, pokemon) {
-			if ((!this.field.battlefield && this.field.isTerrain('psychicterrain'))) {
-				this.boost({spa: 2});
-				pokemon.addVolatile('confusion')
-			}
-			if (this.field.isBattlefield('darkcrystalcavernfield')) {
-				this.boost({spd: 1});
-				this.actions.useMove('magiccoat', pokemon, {target: pokemon});
-			}
-			if (this.field.isBattlefield(['rainbowfield', 'starlightarenafield'])) {
-				this.boost({spa: 1});
-				this.actions.useMove('wish', pokemon, {target: pokemon});
-			}
-			if (this.field.isBattlefield(['crystalcavernfield','blessedfield'])) {
-				this.boost({spa: 1});
-				this.actions.useMove('magiccoat', pokemon, {target: pokemon});
-			}
-			if (this.field.isBattlefield('fairytalefield')) {
-				this.actions.useMove('kingsshield', pokemon, {target: pokemon});
-			}
-			if (this.field.isBattlefield('newworldfield')) {
-				this.boost({atk: 1, def: 1, spa: 1, spd: 1, spe: 1});
-				pokemon.addVolatile('mustrecharge');
-			}
-			if (this.field.isBattlefield('inversefield')) {
-				pokemon.setType('Normal')
-				this.add('-start', pokemon, 'typechange', 'Normal');
-				pokemon.setAbility('normalize')
-				this.add('-ability', pokemon, 'Normalize', '[from] item: Magical Seed');
-			}
-			if (this.field.isBattlefield('deuxfinalisfield')) {
-				this.boost({def: 1, spd: 1, spe: 1});
-				pokemon.addVolatile('perishsong');
-			}
-			if (this.field.isBattlefield('dimensionalfield')) {
-				this.boost({def: 1});
-				this.actions.useMove('trickroom', pokemon, {target: pokemon});
-			}
-			if (this.field.isBattlefield('hauntedfield')) {
-				this.boost({def: 1, spd: 1});
-				pokemon.trySetStatus('brn', pokemon);
-			}
-			if (this.field.isBattlefield('bewitchedwoodsfield')) {
-				this.boost({spd: 1});
-				pokemon.addVolatile('ingrain');
-			}
-		},
 		num: 0,
 		desc: "Provides boost in magical fields.",
 	},
@@ -189,62 +115,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -7,
 		fling: {
 			basePower: 10,
-		},
-		onStart(pokemon) {
-			if (!pokemon.ignoringItem() && 
-				this.field.isBattlefield(['chessboardfield', 'bigtoparenafield', 'factoryfield', 'shortcircuitfield', 'glitchfield', 'mirrorarenafield', 'flowergardenfield', 'corruptedcavefield', 'colosseumfield', 'concertvenuefield', 'backalleyfield', 'cityfield'])) {
-				pokemon.useItem();
-			}
-		},
-		onBattlefieldChange(pokemon) {
-			if (!pokemon.ignoringItem() && this.field.isBattlefield(['chessboardfield', 'bigtoparenafield', 'factoryfield', 'shortcircuitfield', 'glitchfield', 'mirrorarenafield', 'flowergardenfield', 'corruptedcavefield', 'colosseumfield', 'concertvenuefield', 'backalleyfield', 'cityfield'])) {
-				pokemon.useItem();
-			}
-		},
-		onUseItem(item, pokemon) {
-			if (this.field.isBattlefield('chessboardfield')) {
-				this.boost({spa: 1});
-				pokemon.addVolatile('magiccoat');
-			}
-			if (this.field.isBattlefield('bigtoparenafield')) {
-				this.boost({atk: 1});
-				pokemon.addVolatile('helpinghand');
-			}
-			if (this.field.isBattlefield('factoryfield')) {
-				this.boost({spa: 1});
-				pokemon.addVolatile('laserfocus');
-			}
-			if (this.field.isBattlefield('shortcircuitfield')) {
-				this.boost({spd: 1});
-				pokemon.addVolatile('magnetrise');
-			}
-			if (this.field.isBattlefield('glitchfield')) {
-				this.boost({def: 1});
-				pokemon.setType('???')
-				this.add('-start', pokemon, 'typechange', '???');
-			}
-			if (this.field.isBattlefield('mirrorarenafield')) {
-				this.boost({evasion: 2});
-			}
-			if (this.field.isBattlefield('flowergardenfield')) {
-				this.boost({spd: 1});
-				pokemon.addVolatile('ingrain');
-			}
-			if (this.field.isBattlefield('corruptedcavefield')) {
-				this.boost({def: 2});
-				pokemon.trySetStatus('tox')
-			}
-			if (this.field.isBattlefield('colosseumfield')) {
-				this.boost({atk: 2});
-				pokemon.addVolatile('taunt');
-			}
-			if (this.field.isBattlefield('concertvenuefield')) {
-				this.boost({spa: 1});
-				pokemon.addVolatile('helpinghand');
-			}
-			if (this.field.isBattlefield(['backalleyfield','cityfield'])) {
-				this.boost({atk: 1, accuracy: 1});
-			}
 		},
 		num: 0,
 		desc: "Provides boost in synthetic fields.",
@@ -255,68 +125,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		fling: {
 			basePower: 10,
 		},
-		onStart(pokemon) {
-			if (!pokemon.ignoringItem() && 
-				this.field.isBattlefield(['swampfield','corrosivefield','desertfield','rockyfield','forestfield','volcanictopfield','wastelandfield','beachfield','cavefield','mountainfield','snowymountainfield','deepearthfield'])) {
-				pokemon.useItem();
-			}
-		},
-		onBattlefieldChange(pokemon) {
-			if (!pokemon.ignoringItem() && this.field.isBattlefield(['swampfield','corrosivefield','desertfield','rockyfield','forestfield','volcanictopfield','wastelandfield','beachfield','cavefield','mountainfield','snowymountainfield','deepearthfield'])) {
-				pokemon.useItem();
-			}
-		},
-		onUseItem(item, pokemon) {
-			if (this.field.isBattlefield('swampfield')) {
-				this.boost({def: 1});
-				pokemon.setAbility('clearbody');
-				this.add('-ability', pokemon, 'Clear Body', '[from] item: Telluric Seed');
-			};
-			if (this.field.isBattlefield('corrosivefield')) {
-				this.actions.useMove('banefulbunker', pokemon, {target: pokemon});
-			};
-			if (this.field.isBattlefield('desertfield')) {
-				this.boost({def: 1, spd: 1, spe: 1});
-				pokemon.addVolatile('partiallytrapped', pokemon, this.dex.getActiveMove('Sand Tomb'));
-				if (pokemon.volatiles['partiallytrapped']) pokemon.volatiles['partiallytrapped'].duration = 5;
-			};
-			if (this.field.isBattlefield('rockyfield')) {
-				this.boost({def: 1, spd: 1});
-				const typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('stealthrock')), -6, 6);
-				this.damage(pokemon.maxhp * (2 ** typeMod) / 4);
-			};
-			if (this.field.isBattlefield('forestfield')) {
-				this.actions.useMove('spikyshield', pokemon, {target: pokemon});
-			};
-			if (this.field.isBattlefield('volcanictopfield')) {
-				this.boost({def: 1});
-				this.actions.useMove('shelltrap', pokemon, {target: pokemon});
-			};
-			if (this.field.isBattlefield('wastelandfield')) {
-				this.boost({atk: 1, spa: 1});
-				for (const side of this.sides) {
-					side.addSideCondition('stealthrock');
-				};
-			};
-			if (this.field.isBattlefield('beachfield')) {
-				pokemon.addVolatile('focusenergy');
-			};
-			if (this.field.isBattlefield('cavefield')) {
-				this.boost({def: 2});
-				const typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('stealthrock')), -6, 6);
-				this.damage(pokemon.maxhp * (2 ** typeMod) / 8);
-			};
-			if (this.field.isBattlefield('mountainfield')) {
-				this.boost({atk: 2, accuracy: -1});
-			};
-			if (this.field.isBattlefield('snowymountainfield')) {
-				this.boost({spa: 2, accuracy: -1});
-			};
-			if (this.field.isBattlefield('deepearthfield')) {
-				this.boost({def: 1});
-				pokemon.weighthg *= 2;
-			};
-		},
 		num: 0,
 		desc: "Provides boost in telluric fields.",
 	},
@@ -325,77 +133,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -7,
 		fling: {
 			basePower: 10,
-		},
-		onStart(pokemon) {
-			if (!pokemon.ignoringItem() && ((!this.field.battlefield && this.field.isTerrain(['electricterrain', 'grassyterrain', 'mistyterrain'])) ||
-				this.field.isBattlefield(['volcanicfield', 'corrosivemistfield','icyfield', 'watersurfacefield','underwaterfield','murkwatersurfacefield','dragonsdenfield','frozendimensionalfield','skyfield','infernalfield']))) {
-				pokemon.useItem();
-			}
-		},
-		onTerrainChange(pokemon) {
-			if (!pokemon.ignoringItem() && (!this.field.battlefield && this.field.isTerrain(['electricterrain', 'grassyterrain', 'mistyterrain']))) {
-				pokemon.useItem();
-			}
-		},
-		onBattlefieldChange(pokemon) {
-			if (!pokemon.ignoringItem() && this.field.isBattlefield(['volcanicfield', 'corrosivemistfield','icyfield', 'watersurfacefield','underwaterfield','murkwatersurfacefield','dragonsdenfield','frozendimensionalfield','skyfield','infernalfield'])) {
-				pokemon.useItem();
-			}
-		},
-		onUseItem(item, pokemon) {
-			if ((!this.field.battlefield && this.field.isTerrain('electricterrain'))) {
-				this.boost({spe: 1})
-				pokemon.addVolatile('charge')
-			}
-			if ((!this.field.battlefield && this.field.isTerrain('grassyterrain'))) {
-				this.boost({def: 1})
-				pokemon.addVolatile('ingrain')
-			}
-			if ((!this.field.battlefield && this.field.isTerrain('mistyterrain'))) {
-				this.boost({spd: 1})
-				this.actions.useMove('wish', pokemon, {target: pokemon})
-			}
-			if (this.field.isBattlefield('volcanicfield')) {
-				this.boost({atk: 1, spa: 1, spe: 1})
-				pokemon.addVolatile('partiallytrapped', pokemon, this.dex.getActiveMove('firespin'));
-				if (pokemon.volatiles['partiallytrapped']) pokemon.volatiles['partiallytrapped'].duration = 5;
-			}
-			if (this.field.isBattlefield('corrosivemistfield')) {
-				this.boost({atk: 1, spa: 1})
-				pokemon.trySetStatus('tox', pokemon)
-			}
-			if (this.field.isBattlefield('icyfield')) {
-				this.boost({spe: 2})
-				if (pokemon.isGrounded()) this.damage(pokemon.baseMaxhp / 8, pokemon);
-			}
-			if (this.field.isBattlefield('watersurfacefield')) {
-				this.boost({spd: 1})
-				this.actions.useMove('aquaring', pokemon, {target: pokemon})
-			}
-			if (this.field.isBattlefield('underwaterfield')) {
-				this.boost({spe: 1})
-				this.actions.useMove('soak', pokemon, {target: pokemon})
-			}
-			if (this.field.isBattlefield('murkwatersurfacefield')) {
-				this.boost({spe: 1})
-				this.actions.useMove('aquaring', pokemon, {target: pokemon})
-				pokemon.trySetStatus('psn')
-			}
-			if (this.field.isBattlefield('dragonsdenfield')) {
-				this.boost({spa: 1})
-				pokemon.addVolatile('flashfire')
-			}
-			if (this.field.isBattlefield('frozendimensionalfield')) {
-				this.boost({spe: 2})
-				pokemon.addVolatile('torment')
-			}
-			if (this.field.isBattlefield('skyfield')) {
-				this.boost({def: 1, spd: 1})
-			}
-			if (this.field.isBattlefield('infernalfield')) {
-				this.boost({atk: 1, spa: 1})
-				pokemon.addVolatile('trapped', pokemon, item, 'trapper');
-			}
 		},
 		num: 0,
 		desc: "Provides boost in elemental fields.",
@@ -447,28 +184,15 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	souldew: {
 		inherit: true,
-		onSourceModifyDamage(damage, source, target, move) {
-			if (this.field.isBattlefield('deuxfinalisfield') && ['Latios', 'Latias'].includes(target.species.baseSpecies) &&
-				['Dark', 'Ghost'].includes(move.type)) return this.chainModify(0.5);
-		},
 		onBasePower(basePower, source, target, move) {
 			if (!['Latios', 'Latias'].includes(source.species.baseSpecies)) return;
 			if (['Dragon', 'Psychic'].includes(move.type)) return this.chainModify([4915, 4096]);
-			if (this.field.isBattlefield('deuxfinalisfield') && move.type === 'Dark') return this.chainModify(1.5);
 		},
 	},
 	amuletcoin: { 
 		name: "Amulet Coin",
 		spritenum: -7,
 		num: 0,
-		onSetStatus(status, target, source, effect) {
-			if (this.field.isBattlefield('dragonsdenfield')) {
-				if ((effect as Move)?.status) {
-					this.add('-immune', target, '[from] item: Amulet Coin');
-				}
-				return false;
-			}
-		},
 		desc: "Prevents status conditions in Dragon's Den Field.",
 	},
 
@@ -958,7 +682,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			}
 		},
 		onTryHit(target, source, move) {
-			if (target.species.id !== 'druddigon' || (source.hasAbility('wildfire') && this.field.isBattlefield('infernalfield'))) return;
+			if (target.species.id !== 'druddigon') return;
 			if (target !== source && move.type === 'Fire' && move.category !== 'Status' && !this.suppressingAbility(target)) {
 				if (!this.heal(target.baseMaxhp / 4)) {
 					this.add('-immune', target, '[from] item: Druddigon Crest');
@@ -1050,7 +774,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onModifySpePriority: 5,
 		onModifySpe(spe, pokemon) {
 			if (pokemon.species.id !== 'empoleon') return;
-			if (this.field.isWeather(['hail', 'snowscape', 'snow']) || this.field.isBattlefield(['Icy Field', 'Snowy Mountain Field', 'Frozen Dimensional Field'])) {
+			if (this.field.isWeather(['hail', 'snowscape', 'snow'])) {
 				return this.chainModify(2)
 			}
 		},
@@ -3695,7 +3419,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			if (pokemon.species.baseSpecies === 'Yveltal' && ['Dark', 'Flying'].includes(move.type)) return this.chainModify(1.2);
 		},
 		onAfterMove(pokemon, target, move) {
-			if (move.totalDamage) this.heal(move.totalDamage / (this.field.isBattlefield('deuxfinalisfield') ? 3 : 4), pokemon);
+			if (move.totalDamage) this.heal(move.totalDamage / 4, pokemon);
 		},
 		num: 0,
 		desc: "Restores 1/4 of damage dealt. Yveltal's Dark- and Flying-type moves gain 20% power.",
