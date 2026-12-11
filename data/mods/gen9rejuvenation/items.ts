@@ -1481,10 +1481,12 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
 		},
 		onAfterMoveSecondarySelf(source, target, move) {
-			if (source.species.id !== 'probopass' || !move.totalDamage || !target?.hp) return;
-			if (['steelnose', 'rocknose', 'electricnose'].includes(move.id)) return;
-			for (const nose of ['steelnose', 'rocknose', 'electricnose']) {
-				if (target.hp && source.hp) this.actions.useMove(nose, source, {target});
+			if (source.species.id !== 'probopass' || move.category === 'Status' || move.id === 'nosebombardment') return;
+			for (let foe of move.hitTargets || []) {
+				if (foe === source || !source.hp) continue;
+				if (move.target === 'allAdjacent' && source.isAlly(foe)) foe = source.side.foe.active[source.position] || source.foes()[0];
+				if (!foe?.hp) foe = foe?.allies()[0];
+				if (foe) this.actions.useMove('nosebombardment', source, {target: foe});
 			}
 		},
 		onTakeItem(item, pokemon) {
@@ -1492,7 +1494,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Probopass"],
 		num: 0,
-		desc: "If held by a Probopass, gains Levitate. 20BP Steel/Rock/Electric-type move after damaging move.",
+		desc: "Probopass levitates and uses Nose Bombardment after a successful damaging move. Its mini-noses hit three times with a 20 BP special Steel, Rock, or Electric attack.",
 	},
 	rampardoscrest: {
 		name: "Rampardos Crest",

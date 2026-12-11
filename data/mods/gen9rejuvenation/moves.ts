@@ -2844,48 +2844,21 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 20,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		volatileStatus: 'desertsmark',
-		condition: {
-			name: 'desertsmark',
-			duration: 5,
-			durationCallback(target, source) {
-				if (source?.hasItem('gripclaw')) return 8;
-				return this.random(5, 7);
-			},
-			onStart(pokemon, source) {
-				this.add('-activate', pokemon, 'move: ' + this.effectState.sourceEffect, '[of] ' + source);
-				this.effectState.boundDivisor = (source.hasItem('bindingband') || this.field.isBattlefield(['desertfield'])) ? 6 : 8;
-			},
-			onResidualOrder: 13,
-			onResidual(pokemon) {
-				const source = this.effectState.source;
-				if (source && (!source.isActive || source.hp <= 0 || !source.activeTurns)) {
-					delete pokemon.volatiles['partiallytrapped'];
-					this.add('-end', pokemon, this.effectState.sourceEffect, '[partiallytrapped]', '[silent]');
-					return;
-				}
-				this.damage(pokemon.baseMaxhp / this.effectState.boundDivisor);
-				if (this.field.isTerrain(['ashenbeach'])) {
-					this.boost({accuracy: -1})
-				}
-			},
-			onEnd(pokemon) {
-				this.add('-end', pokemon, this.effectState.sourceEffect, '[partiallytrapped]');
-			},
-			onTrapPokemon(pokemon) {
-				if (this.effectState.source?.isActive) pokemon.tryTrap();
-			},
-		},
-		onHit(target) {
-			if (target.getTypes().join() === 'Ground' || !target.setType('Ground')) {
-				this.add('-fail', target);
-				return null;
+		onHit(target, source, move) {
+			if ((target.types.join() !== 'Ground' || target.addedType) && target.setType('Ground')) {
+				this.add('-start', target, 'typechange', target.getTypes().join('/'));
+			} else if (target.volatiles['desertsmark'] && target.volatiles['partiallytrapped']) {
+				return false;
 			}
-			this.add('-start', target, 'typechange', 'Ground');
+			target.addVolatile('desertsmark', source, move);
+			if (target.addVolatile('partiallytrapped', source, move)) delete target.volatiles['partiallytrapped'].duration;
+		},
+		condition: {
+			noCopy: true,
 		},
 		secondary: null,
-		desc: "Prevents the target from switching for four or five turns (seven turns if the user is holding Grip Claw). Causes damage to the target equal to 1/8 of its maximum HP (1/6 if the user is holding Binding Band), rounded down, at the end of each turn during effect. The target can still switch out if it is holding Shed Shell or uses Baton Pass, Flip Turn, Parting Shot, Shed Tail, Teleport, U-turn, or Volt Switch. The effect ends if either the user or the target leaves the field, or if the target uses Mortal Spin, Rapid Spin, or Substitute successfully. This effect is not stackable or reset by using this or another binding move.",
-		shortDesc: "Traps and damages the target for 4-5 turns.",
+		desc: "Marks the target and changes its type to Ground. Until it switches out, the target loses its Ground STAB and can take sandstorm damage. It becomes trapped and loses 1/8 of its maximum HP each turn (1/6 with Binding Band). The bind ends if the user leaves the field.",
+		shortDesc: "Marks and binds the target. Changes its type to Ground.",
 		target: "normal",
 		type: "Ground",
 		zMove: {boost: {atk: 1}},
@@ -3340,13 +3313,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, mirror: 1, metronome: 1, sound: 1, bypasssub: 1},
 		secondary: {
 			chance: 60,
-			onHit(target, source) {
-				const result = this.random(2);
-				if (result === 0) {
-					this.boost({def: 1})
-				} else {
-					this.boost({spd: 1})
-				}
+			self: {
+				onHit(pokemon) {
+					this.boost(this.randomChance(1, 2) ? {def: 1} : {spd: 1}, pokemon);
+				},
 			},
 		},
 		desc: "Has a 60% chance to raise user's Defense or Special Defense by 1 stage.",
@@ -3608,53 +3578,63 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		type: "Electric",
 		contestType: "Tough",
 	},
-	steelnose: {
+	nosebombardment: {
 		num: 0,
-		accuracy: true,
+		accuracy: 100,
 		basePower: 20,
-		category: "Physical",
-		name: "Steel Nose",
-		pp: 10,
+		category: "Special",
+		name: "Nose Bombardment",
+		pp: 15,
 		priority: 0,
-		flags: {protect: 1},
-		secondary: null,
-		desc: "To be called by Probopass Crest.",
-		shortDesc: "To be called by Probopass Crest.",
+		flags: {protect: 1, nosketch: 1},
+		multihit: 3,
+		onModifyType(move, source, target) {
+			if (!target) return;
+			let bestPower = 0;
+			for (const [type, berry] of [['Steel', 'babiriberry'], ['Rock', 'chartiberry'], ['Electric', 'wacanberry']]) {
+				if (!target.runImmunity(type)) continue;
+				if (type === 'Electric' && target.hasItem('shockdrive')) continue;
+				if (!this.suppressingAbility(target)) {
+					if (type === 'Electric' && target.hasAbility(['voltabsorb', 'lightningrod', 'motordrive'])) continue;
+					if (type === 'Rock' && target.hasAbility('coalfurnace')) continue;
+				}
+				const nose = {...move, type, hit: -1, moveHitData: {}};
+				if (this.field.isBattlefield('glitchfield') && type !== 'Electric') nose.category = 'Physical';
+				let power = this.runEvent('BasePower', source, target, nose, move.basePower, true);
+				const physical = nose.category === 'Physical';
+				const attack = source.getStat(physical ? 'atk' : 'spa');
+				const defense = target.getStat(physical ? 'def' : 'spd');
+				power = Math.floor(Math.floor((Math.floor(2 * source.level / 5) + 2) * power * attack / defense) / 50) + 2;
+				if (physical && source.status === 'brn' && !source.hasAbility('guts')) power *= 0.5;
+				let typeMod = 0;
+				for (const targetType of target.getTypes()) {
+					typeMod += this.runEvent('Effectiveness', target, targetType, nose, this.dex.getEffectiveness(type, targetType));
+				}
+				if (typeMod <= 0 && target.hasAbility('wonderguard') && !this.suppressingAbility(target)) continue;
+				power *= 2 ** typeMod;
+				const stab = source.getTypes(false, true).includes(type);
+				if (source.terastallized === 'Stellar' && !source.stellarBoostedTypes.includes(type)) {
+					power *= stab ? 2 : 1.2;
+				} else {
+					let multiplier = stab || source.hasType(type) ? 1.5 : 1;
+					if (stab && source.terastallized === type) multiplier = 2;
+					power *= this.runEvent('ModifySTAB', source, target, nose, multiplier);
+				}
+				if (typeMod > 0 && target.hasItem(berry) && !target.volatiles['substitute']) {
+					if (this.runEvent('TryEatItem', target, null, nose, target.getItem())) power *= target.hasAbility('ripen') ? 0.25 : 0.5;
+				} else {
+					target.getMoveHitData(nose).typeMod = typeMod;
+					power = this.runEvent('ModifyDamage', source, target, nose, power);
+				}
+				if (power > bestPower) {
+					bestPower = power;
+					move.type = type;
+				}
+			}
+		},
+		shortDesc: "Hits 3 times as Steel, Rock, or Electric. Called by Probopass Crest.",
 		target: "normal",
-		type: "Steel",
-		contestType: "Tough",
-	},
-	rocknose: {
-		num: 0,
-		accuracy: true,
-		basePower: 20,
-		category: "Physical",
-		name: "Rock Nose",
-		pp: 10,
-		priority: 0,
-		flags: {protect: 1},
-		secondary: null,
-		desc: "To be called by Probopass Crest.",
-		shortDesc: "To be called by Probopass Crest.",
-		target: "normal",
-		type: "Rock",
-		contestType: "Tough",
-	},
-	electricnose: {
-		num: 0,
-		accuracy: true,
-		basePower: 20,
-		category: "Physical",
-		name: "Electric Nose",
-		pp: 10,
-		priority: 0,
-		flags: {protect: 1},
-		secondary: null,
-		desc: "To be called by Probopass Crest.",
-		shortDesc: "To be called by Probopass Crest.",
-		target: "normal",
-		type: "Electric",
-		contestType: "Tough",
+		type: "Normal",
 	},
 
 	// Terrains

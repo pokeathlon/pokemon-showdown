@@ -62,9 +62,10 @@ const interceptiumMoves: {[id: string]: string[]} = {
 	interceptiumzrenegade: ['Unleashed Power', 'Blinding Speed', 'Chthonic Malady', 'Domain Shift'],
 };
 
-export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: Pick<Pokemon, 'setType' | 'getStatus'>} = {
+export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: Pick<Pokemon, 'setType' | 'getStatus' | 'runStatusImmunity'>} = {
 	inherit: 'gen9',
 	add(this: Battle, ...parts) {
+		if (this.event.effect?.effectType === 'Move' && this.event.effect.id === 'nosebombardment' && this.event.effect.hit === -1) return;
 		if (parts[0] === 'turn') {
 			const state = this.field.battlefieldState;
 			for (const key of [
@@ -212,6 +213,10 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		getStatus(this: Pokemon) {
 			if (this.species?.id === 'suicune' && this.hasItem('suicunecrest')) return this.battle.dex.conditions.get('');
 			return Pokemon.prototype.getStatus.call(this);
+		},
+		runStatusImmunity(this: Pokemon, type, message) {
+			if (type === 'sandstorm' && this.volatiles['desertsmark']) return !this.fainted;
+			return Pokemon.prototype.runStatusImmunity.call(this, type, message);
 		},
 		effectiveWeather(sourceEffect, message) {
 			const user = this.battle.event?.id === 'WeatherModifyDamage' ? this.battle.event.target : this;
@@ -568,7 +573,8 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			if (type !== '???') {
 				let stab: number | [number, number] = 1;
 
-				const isSTAB = move.forceSTAB || pokemon.hasType(type) || pokemon.getTypes(false, true).includes(type);
+				const marked = type === 'Ground' && pokemon.volatiles['desertsmark'] && !move.forceSTAB;
+				const isSTAB = !marked && (move.forceSTAB || pokemon.hasType(type) || pokemon.getTypes(false, true).includes(type));
 				if (isSTAB) {
 					stab = 1.5;
 				}
@@ -589,10 +595,11 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 						}
 					}
 				} else {
-					if (pokemon.terastallized === type && pokemon.getTypes(false, true).includes(type)) {
-						stab = 2;
+					if (pokemon.terastallized === type) {
+						if (marked) stab = 1.5;
+						else if (pokemon.getTypes(false, true).includes(type)) stab = 2;
 					}
-					stab = this.battle.runEvent('ModifySTAB', pokemon, target, move, stab);
+					if (!marked || pokemon.terastallized === type) stab = this.battle.runEvent('ModifySTAB', pokemon, target, move, stab);
 				}
 
 				baseDamage = this.battle.modify(baseDamage, stab);
