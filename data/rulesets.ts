@@ -1,7 +1,18 @@
 // Note: These are the rules that formats use
 
-import { RandomTerrain, RejuvTerrains } from './mods/gen9rejuvenation/scripts';
+import { Battle } from '../sim/battle';
+import { BattleActions } from '../sim/battle-actions';
+import { Pokemon } from '../sim/pokemon';
 import type { Learnset } from "../sim/dex-species";
+import { ModConditions as RejuvConditions } from './mods/gen9rejuvenation/conditions';
+import { ModItems as RejuvItems } from './mods/gen9rejuvenation/items';
+import { ModMoves as RejuvMoves } from './mods/gen9rejuvenation/moves';
+import { Scripts as RejuvScripts } from './mods/gen9rejuvenation/scripts';
+
+const rejuvFieldMoves = Object.entries(RejuvMoves).filter(([, move]) =>
+	move.condition?.effectType === 'Battlefield' || move.condition?.effectType === 'Terrain'
+);
+const terrainDexes = new WeakMap<ModdedDex, ModdedDex>();
 
 // The list of formats is stored in config/formats.js
 export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
@@ -9,8 +20,126 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 	// Rulesets
 	///////////////////////////////////////////////////////////////////
 
-	rejuvterrains: RejuvTerrains,
-	randomterrain: RandomTerrain,
+	rejuvterrains: {
+		effectType: 'Rule',
+		name: 'Rejuv Terrains',
+		desc: "Makes Rejuvenation battlefields, terrains, and field seeds available in this format.",
+		onBegin() {
+			this.add('rule', 'Rejuv Terrains: Rejuvenation battlefields and terrains are enabled');
+		},
+		onValidateRule() {
+			const {dex, ruleTable} = this;
+			if (dex.currentMod === 'gen9rejuvenation') return;
+			let fieldDex = terrainDexes.get(dex);
+			if (!fieldDex) {
+				fieldDex = new dex.ModdedDex(dex.isBase ? 'gen9' : dex.currentMod);
+				fieldDex.parentMod = dex.currentMod;
+				fieldDex.gen = dex.gen;
+				const data = fieldDex.dataCache = {
+					...dex.data, Moves: {...dex.data.Moves}, Conditions: {...dex.data.Conditions},
+					Abilities: {...dex.data.Abilities}, Items: {...dex.data.Items}, Scripts: {...dex.data.Scripts},
+				};
+				for (const [id, move] of rejuvFieldMoves) {
+					data.Moves[id] = dex.deepClone('inherit' in move ? {...dex.mod('gen9').data.Moves[id], ...move} : move);
+				}
+				data.Conditions.rainbowterrain = dex.deepClone(RejuvConditions.rainbowterrain);
+				data.Conditions.ptr = dex.deepClone(RejuvConditions.ptr);
+				data.Conditions.shadowsky ??= dex.deepClone(RejuvConditions.shadowsky);
+				for (const id of ['elementalseed', 'magicalseed', 'syntheticseed', 'telluricseed', 'amplifieldrock'] as const) {
+					const item = RejuvItems[id];
+					if ('name' in item) data.Items[id] = dex.deepClone(item);
+				}
+				const field = RejuvScripts.field!;
+				data.Scripts.field = {
+					...dex.data.Scripts.field, setBattlefield: field.setBattlefield, clearBattlefield: field.clearBattlefield,
+					setTerrain: field.setTerrain, setWeather: field.setWeather, clearWeather: field.clearWeather,
+				};
+				const host = dex.data.Scripts;
+				data.Scripts.add ||= RejuvScripts.add;
+				data.Scripts.getActionSpeed = function (this: Battle, action: AnyObject) {
+					(host.getActionSpeed || Battle.prototype.getActionSpeed).call(this, action);
+					if (action.choice === 'switch') action.order = this.field.getBattlefield().switchOrder ?? action.order;
+				};
+				data.Scripts.checkMoveBypassesProtect = function (this: Battle, move: ActiveMove, attacker: Pokemon, defender: Pokemon, blockStatus = true) {
+					blockStatus ||= !!this.field.getBattlefield().statusShields?.includes(this.effect.id);
+					return (host.checkMoveBypassesProtect || Battle.prototype.checkMoveBypassesProtect).call(this, move, attacker, defender, blockStatus);
+				};
+				data.Scripts.pokemon = {
+					...host.pokemon,
+					isGrounded(this: Pokemon, negateImmunity = false) {
+						const abilities = this.battle.field.getBattlefield().floatingAbilities;
+						if (abilities && this.hasAbility(abilities)) return RejuvScripts.pokemon!.isGrounded!.call(this, negateImmunity);
+						return (host.pokemon?.isGrounded || Pokemon.prototype.isGrounded).call(this, negateImmunity);
+					},
+				};
+				data.Scripts.randomizer = function (this: Battle, damage: number) {
+					return this.field.getBattlefield().damageRoll?.call(this, damage) ?? (host.randomizer || Battle.prototype.randomizer).call(this, damage);
+				};
+				data.Scripts.actions = {
+					...host.actions,
+					modifyDamage(this: BattleActions, damage: number, source: Pokemon, target: Pokemon, move: ActiveMove, suppressMessages = false) {
+						if (this.battle.field.getBattlefield().amuletBlocksCrit && target.alliesAndSelf().some(ally => ally.hasItem('amuletcoin'))) {
+							move = {...move, critModifier: 1};
+						}
+						return (host.actions?.modifyDamage || BattleActions.prototype.modifyDamage).call(this, damage, source, target, move, suppressMessages);
+					},
+				};
+				RejuvScripts.init!.call(fieldDex);
+				terrainDexes.set(dex, fieldDex);
+			}
+			ruleTable.dex = fieldDex;
+		},
+	},
+	randomterrain: {
+		effectType: 'Rule',
+		name: 'Random Terrain',
+		desc: "Starts the battle on a random battlefield or terrain from the current mod.",
+		onBattleStart() {
+			let id = this.ruleTable.valueRules.get('initialfield');
+			const rule = this.dex.formats.get(id ? 'initialfield' : 'randomterrain');
+			if (!id) {
+				const fields = new Set<string>();
+				for (const table of ['Moves', 'Abilities', 'Items', 'Conditions'] as const) {
+					for (const key in this.dex.data[table]) {
+						const type = table === 'Conditions' ?
+							this.dex.data.Conditions[key].effectType : this.dex.data[table][key].condition?.effectType;
+						if (type !== 'Terrain' && type !== 'Battlefield') continue;
+						if (table === 'Moves' && this.dex.moves.get(key).gen > this.gen) continue;
+						fields.add(key);
+					}
+				}
+				if (!fields.size) return;
+				id = this.sample([...fields]);
+			}
+			const source = this.sample(this.sides).pokemon[0];
+			if (this.dex.conditions.get(id).effectType === 'Battlefield') {
+				this.field.setBattlefield(id, source, rule);
+			} else {
+				this.field.setTerrain(id, source, rule);
+				this.field.terrainState.duration ||= 5;
+			}
+		},
+	},
+	initialfield: {
+		effectType: 'Rule',
+		name: 'Initial Field',
+		desc: "Starts the battle on a chosen terrain or battlefield.",
+		hasValue: true,
+		onValidateRule(value) {
+			if (this.ruleTable.has('randomterrain')) throw new Error('Initial Field cannot be combined with Random Terrain.');
+			const id = this.dex.toID(value);
+			const field = this.dex.conditions.get(id);
+			if (field.effectType === 'Terrain' || field.effectType === 'Battlefield') return id;
+			if (id !== 'rainbowterrain' && !rejuvFieldMoves.some(([move]) => move === id)) {
+				throw new Error(`Invalid terrain or battlefield "${value}".`);
+			}
+			Rulesets.rejuvterrains.onValidateRule!.call(this, value);
+			return id;
+		},
+		onBattleStart() {
+			Rulesets.randomterrain.onBattleStart!.call(this);
+		},
+	},
 	standardag: {
 		effectType: 'ValidatorRule',
 		name: 'Standard AG',
