@@ -8337,11 +8337,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						if (move.type === 'Dark') return this.chainModify(1.5);
 					},
 				},
-				soulstone: {
-					onAfterMove(pokemon, target, move) {
-						if (move.totalDamage) this.heal(move.totalDamage / 3, pokemon);
-					},
-				},
 			},
 			fieldAbilities: {
 				marvelscale: {

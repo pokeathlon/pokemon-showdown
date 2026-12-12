@@ -1,7 +1,5 @@
 import { Dex } from '../../../sim/dex';
 
-const moths = ['Volcarona', 'Mothim', 'Venomoth', 'Dustox', 'Frosmoth', 'Masquerain', 'Iron Moth', 'Slither Wing'];
-
 export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	// Modded
 	bigroot: {
@@ -128,13 +126,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		num: 0,
 		desc: "Cannot be removed from its holder in battle.",
 	},
-	interceptz: { //TODO
-		name: "Intercept Z",
-		spritenum: -7,
-		onTakeItem: false,
-		zMove: true,
-		num: 0,
-	},
 	unknownmemory: {
 		name: "Unknown Memory",
 		spritenum: -7,
@@ -148,6 +139,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		forcedForme: "Silvally-Unknown",
 		itemUser: ["Silvally-Unknown"],
 		num: 0,
+		desc: "Changes Silvally and Multi-Attack to the ??? type.",
 	},
 	souldew: {
 		inherit: true,
@@ -156,11 +148,11 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			if (['Dragon', 'Psychic'].includes(move.type)) return this.chainModify([4915, 4096]);
 		},
 	},
-	amuletcoin: { 
+	amuletcoin: {
 		name: "Amulet Coin",
 		spritenum: -7,
 		num: 0,
-		desc: "Prevents status conditions in Dragon's Den Field.",
+		desc: "Prevents status in Dragon's Den Field. Negates extra critical hit damage for the user's side in Dimensional, Frozen Dimensional, Infernal, and Deux Finalis Fields.",
 	},
 
 	// Crests
@@ -1058,7 +1050,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
 		},
-		onSwitchIn(pokemon) { //TODO - check if they stay on switch out.
+		onSwitchIn(pokemon) {
 			if (pokemon.species.id !== 'magcargo') return;
 			const stats = pokemon.storedStats;
 			[stats.def, stats.spe] = [stats.spe, stats.def];
@@ -1074,7 +1066,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Magcargo"],
 		num: 0,
-		desc: "If held by a Magcargo, Swaps Def. and Speed. x1.1 Sp.Atk.",
+		desc: "If held by a Magcargo, swaps Def. and Speed. x1.1 Sp.Atk.",
 	},
 	meganiumcrest: {
 		name: "Meganium Crest",
@@ -2255,6 +2247,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			return !item.megaStone?.[source.baseSpecies.baseSpecies];
 		},
 		num: 0,
+		desc: "If held by a Drednaw, this item allows it to Mega Evolve in battle.",
 	},
 	duraludonite: {
 		name: "Duraludonite",

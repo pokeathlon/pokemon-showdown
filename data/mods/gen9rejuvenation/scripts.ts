@@ -245,6 +245,11 @@ const interceptiumMoves: {[id: string]: string[]} = {
 export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: Pick<Pokemon, 'setType' | 'getStatus' | 'runStatusImmunity'>} = {
 	inherit: 'gen9',
 	init() {
+		if (this.currentMod === 'gen9rejuvenation') {
+			this.modData('Rulesets', 'obtainableformes').onChangeSet = function (set: PokemonSet) {
+				if (set.species === 'Silvally-Unknown' && !set.teraType) set.teraType = 'Normal';
+			};
+		}
 		const actions = this.data.Scripts.actions = {...this.data.Scripts.actions};
 		const accuracy = actions.hitStepAccuracy || BattleActions.prototype.hitStepAccuracy;
 		actions.hitStepAccuracy = function (this: BattleActions, targets: Pokemon[], pokemon: Pokemon, move: ActiveMove) {
