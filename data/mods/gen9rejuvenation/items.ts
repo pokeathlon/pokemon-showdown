@@ -17,51 +17,18 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	dousedrive: {
 		inherit: true,
 		isNonstandard: null,
-		onTryHit(target, source, move) {
-			if (target !== source && move.type === 'Water') {
-				if (!this.heal(target.baseMaxhp / 4)) {
-					this.add('-immune', target, '[from] item: Douse Drive');
-				}
-				return null;
-			}
-		},
 	},
 	chilldrive: {
 		inherit: true,
 		isNonstandard: null,
-		onTryHit(target, source, move) {
-			if (target !== source && move.type === 'Ice') {
-				if (!this.heal(target.baseMaxhp / 4)) {
-					this.add('-immune', target, '[from] item: Chill Drive');
-				}
-				return null;
-			}
-		},
 	},
 	shockdrive: {
 		inherit: true,
 		isNonstandard: null,
-		onTryHit(target, source, move) {
-			if (target !== source && move.type === 'Electric') {
-				if (!this.boost({ spe: 1 })) {
-					this.add('-immune', target, '[from] item: Shock Drive');
-				}
-				return null;
-			}
-		},
 	},
 	burndrive: {
 		inherit: true,
 		isNonstandard: null,
-		onTryHit(target, source, move) {
-			if (target !== source && move.type === 'Fire') {
-				move.accuracy = true;
-				if (!target.addVolatile('flashfire')) {
-					this.add('-immune', target, '[from] item: Burn Drive');
-				}
-				return null;
-			}
-		},
 	},
 	blacksludge: {
 		inherit: true,

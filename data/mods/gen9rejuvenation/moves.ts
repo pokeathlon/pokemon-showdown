@@ -2935,7 +2935,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			let bestPower = 0;
 			for (const [type, berry] of [['Steel', 'babiriberry'], ['Rock', 'chartiberry'], ['Electric', 'wacanberry']]) {
 				if (!target.runImmunity(type)) continue;
-				if (type === 'Electric' && target.hasItem('shockdrive')) continue;
+				if (type === 'Electric' && this.field.isBattlefield('glitchfield') && target.species.baseSpecies === 'Genesect' && target.hasItem('shockdrive')) continue;
 				if (!this.suppressingAbility(target)) {
 					if (type === 'Electric' && target.hasAbility(['voltabsorb', 'lightningrod', 'motordrive'])) continue;
 					if (type === 'Rock' && target.hasAbility('coalfurnace')) continue;
@@ -7538,7 +7538,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 	},
-	dimensionalfield: { // TODO - missing Shadow Tag interaction
+	dimensionalfield: {
 		num: 0,
 		accuracy: true,
 		basePower: 0,
@@ -7558,54 +7558,22 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			fieldConditions: {
 				magicroom: {
-					durationCallback(source, effect) {
-						let modifiedDuration = 5;
-						if (source?.hasAbility('persistent')) {
-							this.add('-activate', source, 'ability: Persistent', '[move] Magic Room');
-							modifiedDuration += 2;
-						}
-						if ((source?.item === 'amplifieldrock' && !source.hasAbility('klutz') && !source.volatiles['embargo'])) {
-							modifiedDuration += 3;
-						}
+					durationCallback() {
 						return this.random(3, 9);
 					},
 				},
 				trickroom: {
-					durationCallback(source, effect) {
-						let modifiedDuration = 5;
-						if (source?.hasAbility('persistent')) {
-							this.add('-activate', source, 'ability: Persistent', '[move] Trick Room');
-							modifiedDuration += 2;
-						}
-						if (source?.hasItem('amplifieldrock')) {
-							modifiedDuration += 3;
-						}
+					durationCallback() {
 						return this.random(3, 9);
 					},
 				},
 				wonderroom: {
-					durationCallback(source, effect) {
-						let modifiedDuration = 5;
-						if (source?.hasAbility('persistent')) {
-							this.add('-activate', source, 'ability: Persistent', '[move] Wonder Room');
-							modifiedDuration += 2;
-						}
-						if (source?.hasItem('amplifieldrock')) {
-							modifiedDuration += 3;
-						}
+					durationCallback() {
 						return this.random(3, 9);
 					},
 				},
 				gravity: {
-					durationCallback(source, effect) {
-						let modifiedDuration = 5;
-						if (source?.hasAbility('persistent')) {
-							this.add('-activate', source, 'ability: Persistent', '[move] Gravity');
-							modifiedDuration += 2;
-						}
-						if (source?.hasItem('amplifieldrock')) {
-							modifiedDuration += 3;
-						}
+					durationCallback() {
 						return this.random(3, 9);
 					},
 				},
@@ -7616,7 +7584,44 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 			},
+			fieldItems: {
+				souldew: {
+					onSourceModifyDamage(damage, source, target, move) {
+						if (['Latios', 'Latias'].includes(target.species.baseSpecies) &&
+							['Dark', 'Ghost'].includes(move.type)) return this.chainModify(0.5);
+					},
+				},
+			},
 			fieldAbilities: {
+				beadsofruin: {
+					onAnyModifySpD(spd, target, source, move) {
+						if (target.isAlly(this.effectState.target)) return;
+						return BaseAbilities.beadsofruin.onAnyModifySpD!.call(this, spd, target, source, move);
+					},
+				},
+				swordofruin: {
+					onAnyModifyDef(def, target, source, move) {
+						if (target.isAlly(this.effectState.target)) return;
+						return BaseAbilities.swordofruin.onAnyModifyDef!.call(this, def, target, source, move);
+					},
+				},
+				tabletsofruin: {
+					onAnyModifyAtk(atk, source, target, move) {
+						if (source.isAlly(this.effectState.target)) return;
+						return BaseAbilities.tabletsofruin.onAnyModifyAtk!.call(this, atk, source, target, move);
+					},
+				},
+				vesselofruin: {
+					onAnyModifySpA(spa, source, target, move) {
+						if (source.isAlly(this.effectState.target)) return;
+						return BaseAbilities.vesselofruin.onAnyModifySpA!.call(this, spa, source, target, move);
+					},
+				},
+				darkaura: {
+					onAfterMoveSecondarySelf(pokemon, target, move) {
+						if (move.totalDamage) this.heal(move.totalDamage / 4, pokemon);
+					},
+				},
 				perishbody: {
 					onDamagingHit(damage, target, source, move) {
 						if (!this.checkMoveMakesContact(move, source, target)) return;
@@ -7700,7 +7705,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (move.type === 'Ghost') {
 					this.hint("The evil aura powered up the attack...")
-					this.chainModify(1.2);
+					this.chainModify(1.5);
 				}
 				if (move.type === 'Fairy') {
 					this.hint("The evil aura depleted the attack!")
@@ -7710,7 +7715,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The attack has been corrupted');
 					this.chainModify(1.5);
 				}
-				if (['fierywrath', 'freezingglare', 'lashout', 'outrage', 'ragingfury', 'stompingtantrum', 'thrash'].includes(move.id)) {
+				if (['bitterblade', 'bittermalice', 'fierywrath', 'freezingglare', 'lashout', 'outrage', 'ragingfury', 'stompingtantrum', 'thrash', 'thunderouskick'].includes(move.id)) {
 					this.hint('The rage continues.');
 					this.chainModify(1.5);
 				}
@@ -7718,39 +7723,60 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The attack has been corrupted');
 					this.chainModify(1.2);
 				};
-				if (['freezeshock', 'glaciate', 'iceburn', 'seedflare'].includes(move.id) || (['blizzard', 'coldtruth', 'sheercold'].includes(move.id) && this.field.battlefieldState.transformation === 1)) {
+				if (['freezeshock', 'glaciate', 'iceburn', 'precipiceblades', 'seedflare'].includes(move.id) || (['blizzard', 'coldtruth', 'sheercold'].includes(move.id) && this.field.battlefieldState.transformation === 1)) {
 					this.chainModify(1.3)
 				}
 			},
 			onModifyDefPriority: 10,
 			onModifyDef(def, target, source, move) {
-				if (source.hasType('Ghost')) return this.chainModify(1.5);
+				if (target.hasType('Ghost')) return this.chainModify(1.5);
 			},
 			onModifySpDPriority: 10,
 			onModifySpD(spd, target, source, move) {
-				if (source.hasType('Ghost')) return this.chainModify(1.5);
+				if (target.hasType('Ghost')) return this.chainModify(1.5);
 			},
 			onModifyMove(move, pokemon, target) {
 				if (['darkpulse', 'nightdaze', 'darkvoid'].includes(move.id)) move.accuracy = true;
 				if (move.id === 'dragonrage') move.damage = 140;
 				if (move.id === 'embargo') move.onHit = function (t, s, m) {t.addVolatile('trapped', s, m, 'trapper')};
-				if (move.id === 'quash') move.priority += 1;
+				if (move.id === 'ruination') move.status = this.toID('ptr');
 				if (move.id === 'rage') {
-					move.condition = undefined;
+					move.type = 'Dark';
 					move.basePower = 60;
 					move.self = {boosts: { atk: 1} };
 				}
 			},
-			onSetWeather(target, source, weather) {
-				if (weather.id != 'shadowsky') return false;
+			onModifyPriority(priority, pokemon, target, move) {
+				if (move.id === 'quash') return priority + 1;
 			},
-			onTryHit(target, pokemon, move) {
-				if (['bounce', 'dig', 'fly'].includes(move.id)) {
-					this.add('-fail', pokemon,);
+			onChargeMove(pokemon, target, move) {
+				if (['phantomforce', 'shadowforce'].includes(move.id)) {
 					this.attrLastMove('[still]');
-					this.hint(`The corrupted field damaged ${pokemon.name}!`)
-					this.faint(pokemon, pokemon)
-					return null;
+					this.addMove('-anim', pokemon, move.name, target);
+					return false;
+				}
+			},
+			onTryAddVolatile(status, pokemon, target, move) {
+				if (status.id !== 'twoturnmove' || !['bounce', 'dig', 'dive', 'fly', 'skydrop'].includes(move.id)) return;
+				if (!pokemon.hasType('Shadow')) {
+					this.hint(`The corrupted field damaged ${pokemon.name}!`);
+					this.damage(pokemon.baseMaxhp / 4, pokemon, pokemon);
+				}
+				if (move.id === 'skydrop' && !target.hasType('Shadow')) this.damage(target.baseMaxhp / 4, target, pokemon);
+				if (!pokemon.hp || !target.hp) return false;
+			},
+			onWeatherChange() {
+				const state = this.field.weatherState;
+				if (state.duration && !state.dimensional) {
+					state.duration = this.random(3, 9);
+					state.dimensional = true;
+				}
+			},
+			onTerrainChange() {
+				const state = this.field.terrainState;
+				if (state.duration && !state.dimensional) {
+					state.duration = this.random(3, 9);
+					state.dimensional = true;
 				}
 			},
 			onTryMove(source, target, move) {
@@ -7761,12 +7787,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onSwitchIn(pokemon) {
-				if (['angerpoint', 'justified'].includes(pokemon.ability)) this.boost({atk: 1});
-				if (pokemon.ability === 'berserk') this.boost({spa: 1});
-				if (pokemon.ability === 'rattled') this.boost({spe: 1});
-				if (pokemon.ability === 'download') {
-					let type = this.dex.types.get(this.sample(this.dex.types.all())).name;
-					this.add('-start', pokemon, 'typechange', type, '[from] ability: Download');
+				if (pokemon.hasAbility('angershell')) this.boost({atk: 1, spa: 1, spe: 1, def: -1, spd: -1}, pokemon);
+				if (pokemon.hasAbility(['angerpoint', 'justified'])) this.boost({atk: 1});
+				if (pokemon.hasAbility('berserk')) this.boost({spa: 1});
+				if (pokemon.hasAbility('rattled')) this.boost({spe: 1});
+				if (pokemon.hasAbility('download')) {
+					const type = this.sample(this.dex.types.names().filter(type => !['Shadow', 'Stellar'].includes(type)));
+					if (pokemon.setType(type)) this.add('-start', pokemon, 'typechange', type, '[from] ability: Download');
 				}
 				if (pokemon.hasAbility('pressure')) {
 					let activated = false;
@@ -7786,7 +7813,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					let activated = false;
 					for (const target of pokemon.adjacentFoes()) {
 						if (!activated) {
-							this.add('-ability', pokemon, 'Pressure', 'boost');
+							this.add('-ability', pokemon, 'Unnerve', 'boost');
 							activated = true;
 						}
 						if (target.volatiles['substitute']) {
@@ -7802,15 +7829,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onResidual(pokemon) {
 				if (pokemon.volatiles['healblock']) this.damage(pokemon.baseMaxhp / 16, pokemon);
 				if (!pokemon.hp) return;
-				for (const target of pokemon.foes()) {
-					if (target.status === 'slp' || target.hasAbility('comatose')) {
-						this.damage(target.baseMaxhp / 16, target, pokemon);
-						this.hint(`${target.name}'s dream is corrupted by the dimension!`)
-					}
+				if (pokemon.status === 'slp' || pokemon.hasAbility('comatose')) {
+					this.damage(pokemon.baseMaxhp / 16, pokemon);
+					this.hint(`${pokemon.name}'s dream is corrupted by the dimension!`);
 				}
 				if (pokemon.hasAbility('download')) {
-					let type = this.dex.types.get(this.sample(this.dex.types.all())).name;
-					this.add('-start', pokemon, 'typechange', type, '[from] ability: Download');
+					const type = this.sample(this.dex.types.names().filter(type => !['Shadow', 'Stellar'].includes(type)));
+					if (pokemon.setType(type)) this.add('-start', pokemon, 'typechange', type, '[from] ability: Download');
 				}
 			},
 			onAfterMove(source, target, move) {
@@ -8949,7 +8974,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			fieldAbilities: {
 				galvanize: {
 					onBasePower(basePower, pokemon, target, move) {
-						return this.chainModify(1.5);
+						if (move.typeChangerBoosted === this.effect) return this.chainModify(1.5);
 					},
 				},
 				gulpmissile: {
@@ -9032,7 +9057,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onBasePower(basePower, source, target, move) {
-				if (['spinout', 'superumdmove'].includes(move.id)) this.chainModify(1.5);
+				if (['aurawheel', 'bulldoze', 'discharge', 'earthquake', 'explosion', 'fissure', 'gigavolthavoc', 'lightthatburnsthesky', 'magnitude', 'overdrive', 'selfdestruct', 'tectonicrage'].includes(move.id) ||
+					(move.id === 'superumdmove' && move.category === 'Physical')) this.chainModify(1.3);
 				if (move.type === 'Electric') {
 					this.hint('The attack took energy from the field!')
 					this.chainModify(1.2)
@@ -9041,7 +9067,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('ATTACK SEQUENCE INITIATE!')
 					this.chainModify(2)
 				}
-				if (['steamroller', 'superumdsequence', 'technoblast'].includes(move.id)) {
+				if (['spinout', 'steamroller', 'superumdmove', 'technoblast'].includes(move.id)) {
 					this.hint('ATTACK SEQUENCE UPDATE!')
 					this.chainModify(1.5)
 				}
@@ -9068,7 +9094,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (source === target && effect.id === 'steelbeam') return Math.round(target.maxhp / 4);
 			},
 			onAfterMove(source, target, move) {
-				if (['bulldoze', 'fissure', 'earthquake', 'explosion', 'magnitude', 'selfdestruct', 'superumdmove', 'tectonicrage'].includes(move.id)) {
+				if (['bulldoze', 'fissure', 'earthquake', 'explosion', 'magnitude', 'selfdestruct', 'tectonicrage'].includes(move.id) ||
+					(move.id === 'superumdmove' && move.category === 'Physical')) {
 					this.hint('The field was broken!');
 					this.field.setBattlefield('shortcircuitfield');
 				}
@@ -9082,8 +9109,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onSwitchIn(pokemon) {
-				if (pokemon.hasAbility('heavymetal')) this.hint(`${pokemon.name}'s heavy body is sturdy and unmoving!`) ;this.boost({def: 1, spe: -1});
-				if (pokemon.hasAbility('lightmetal')) this.hint(`${pokemon.name}'s light body makes it nimble!`) ;this.boost({spe: 1});
+				if (pokemon.hasAbility('heavymetal')) {
+					this.hint(`${pokemon.name}'s heavy body is sturdy and unmoving!`);
+					this.boost({def: 1, spe: -1}, pokemon);
+				}
+				if (pokemon.hasAbility('lightmetal')) {
+					this.hint(`${pokemon.name}'s light body makes it nimble!`);
+					this.boost({spe: 1}, pokemon);
+				}
 			},
 			onFieldResidualOrder: 27,
 			onFieldResidualSubOrder: 7,
@@ -9299,6 +9332,62 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.add('-start', pokemon, 'typechange', '???');
 				},
 			},
+			fieldItems: {
+				dousedrive: {
+					onTryHit(target, source, move) {
+						if (target.species.baseSpecies === 'Genesect' && target !== source && move.type === 'Water') {
+							if (!this.heal(target.baseMaxhp / 4)) {
+								this.add('-immune', target, '[from] item: Douse Drive');
+							}
+							return null;
+						}
+					},
+				},
+				chilldrive: {
+					onTryHit(target, source, move) {
+						if (target.species.baseSpecies === 'Genesect' && target !== source && move.type === 'Ice') {
+							if (!this.heal(target.baseMaxhp / 4)) {
+								this.add('-immune', target, '[from] item: Chill Drive');
+							}
+							return null;
+						}
+					},
+				},
+				shockdrive: {
+					onTryHit(target, source, move) {
+						if (target.species.baseSpecies === 'Genesect' && target !== source && move.type === 'Electric') {
+							if (!this.boost({ spe: 1 })) {
+								this.add('-immune', target, '[from] item: Shock Drive');
+							}
+							return null;
+						}
+					},
+				},
+				burndrive: {
+					onTryHit(target, source, move) {
+						if (target.species.baseSpecies === 'Genesect' && target !== source && move.type === 'Fire') {
+							move.accuracy = true;
+							if (target.itemState.flashFire) {
+								this.add('-immune', target, '[from] item: Burn Drive');
+							} else {
+								target.itemState.flashFire = true;
+								this.add('-start', target, 'ability: Flash Fire', '[from] item: Burn Drive');
+							}
+							return null;
+						}
+					},
+					onModifyAtk(atk, pokemon, target, move) {
+						if (pokemon.itemState.flashFire && pokemon.species.baseSpecies === 'Genesect' && move?.type === 'Fire' && !pokemon.volatiles['flashfire']) {
+							return this.chainModify(1.5);
+						}
+					},
+					onModifySpA(spa, pokemon, target, move) {
+						if (pokemon.itemState.flashFire && pokemon.species.baseSpecies === 'Genesect' && move?.type === 'Fire' && !pokemon.volatiles['flashfire']) {
+							return this.chainModify(1.5);
+						}
+					},
+				},
+			},
 			fieldAbilities: {
 				quarkdrive: {
 					onTerrainChange(pokemon, source, effect) {
@@ -9503,6 +9592,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onFieldResidualOrder: 27,
 			onFieldResidualSubOrder: 7,
 			onFieldEnd() {
+				for (const pokemon of this.getAllActive()) {
+					if (pokemon.itemState.flashFire) {
+						delete pokemon.itemState.flashFire;
+						this.add('-end', pokemon, 'ability: Flash Fire', '[silent]');
+					}
+				}
 				this.add('-fieldend', 'move: Glitch Field');
 			},
 		},
