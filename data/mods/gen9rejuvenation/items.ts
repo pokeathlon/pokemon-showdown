@@ -115,7 +115,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	everstone: {
 		name: "Everstone",
-		spritenum: 0,
+		spritenum: -7,
 		fling: {basePower: 30},
 		num: 229,
 		gen: 2,
@@ -123,7 +123,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	blackprism: {
 		name: "Black Prism",
-		spritenum: 0,
+		spritenum: -7,
 		onTakeItem: false,
 		num: 0,
 		desc: "Cannot be removed from its holder in battle.",
@@ -3380,7 +3380,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	soulstone: {
 		name: "Soul Stone",
-		spritenum: 0,
+		spritenum: -7,
 		fling: {basePower: 30},
 		onBasePower(basePower, pokemon, target, move) {
 			if (pokemon.species.baseSpecies === 'Yveltal' && ['Dark', 'Flying'].includes(move.type)) return this.chainModify(1.2);
@@ -3393,7 +3393,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	interceptiumzparagon: {
 		name: "Interceptium Z (Paragon)",
-		spritenum: 0,
+		spritenum: -7,
 		onTakeItem: false,
 		zMove: true,
 		num: 0,
@@ -3401,7 +3401,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	interceptiumzrenegade: {
 		name: "Interceptium Z (Renegade)",
-		spritenum: 0,
+		spritenum: -7,
 		onTakeItem: false,
 		zMove: true,
 		num: 0,
