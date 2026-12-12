@@ -3357,47 +3357,13 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		num: 0,
 		desc: "If held by Clefable, this item allows it to Mega Evolve in battle.",
 	},
-	blacklantern: {
-		name: "Black Lantern",
-		spritenum: 0,
-		onFoeRedirectTargetPriority: 1,
-		onFoeRedirectTarget(target, source, source2, move) {
-			const holder = this.effectState.target;
-			if (holder.m.blackLantern || holder.isSkyDropped() || !this.validTarget(holder, source, move.target)) return;
-			if (!moths.includes(source.species.baseSpecies.replace('-Aevian', ''))) return;
-			holder.m.blackLantern = true;
-			if (move.smartTarget) move.smartTarget = false;
-			return holder;
-		},
-		onResidualOrder: 28,
-		onResidual(pokemon) {
-			if (moths.includes(pokemon.species.baseSpecies.replace('-Aevian', ''))) {
-				this.damage(pokemon.baseMaxhp / 8);
-			}
-		},
-		num: 0,
-		desc: "Draws a moth Pokémon's attack once per battle. A moth holding it loses 1/8 of its max HP each turn.",
-	},
-	soulstone: {
-		name: "Soul Stone",
-		spritenum: -7,
-		fling: {basePower: 30},
-		onBasePower(basePower, pokemon, target, move) {
-			if (pokemon.species.baseSpecies === 'Yveltal' && ['Dark', 'Flying'].includes(move.type)) return this.chainModify(1.2);
-		},
-		onAfterMove(pokemon, target, move) {
-			if (move.totalDamage) this.heal(move.totalDamage / 4, pokemon);
-		},
-		num: 0,
-		desc: "Restores 1/4 of damage dealt. Yveltal's Dark- and Flying-type moves gain 20% power.",
-	},
 	interceptiumzparagon: {
 		name: "Interceptium Z (Paragon)",
 		spritenum: -7,
 		onTakeItem: false,
 		zMove: true,
 		num: 0,
-		desc: "Allows for Paragon-route Interceptium Z moves.",
+		desc: "Paragon Interceptium Z moves.",
 	},
 	interceptiumzrenegade: {
 		name: "Interceptium Z (Renegade)",
@@ -3405,7 +3371,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onTakeItem: false,
 		zMove: true,
 		num: 0,
-		desc: "Allows for Renegade-route Interceptium Z moves.",
+		desc: "Renegade Interceptium Z moves.",
 	},
 };
 
