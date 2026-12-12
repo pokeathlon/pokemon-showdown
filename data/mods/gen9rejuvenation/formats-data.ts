@@ -402,13 +402,6 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		doublesTier: "DOU",
 		natDexTier: "OU",
 	},
-	excadrillmega: {
-		inherit: true,
-		isNonstandard: null,
-		tier: "OU",
-		doublesTier: "DOU",
-		natDexTier: "OU",
-	},
 	scolipede: {
 		inherit: true,
 		isNonstandard: null,
@@ -634,13 +627,6 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		isNonstandard: null,
 	},
 	magearnamega: {
-		inherit: true,
-		isNonstandard: null,
-		tier: "OU",
-		doublesTier: "DOU",
-		natDexTier: "OU",
-	},
-	magearnaoriginalmega: {
 		inherit: true,
 		isNonstandard: null,
 		tier: "OU",

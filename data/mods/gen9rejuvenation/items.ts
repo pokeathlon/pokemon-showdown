@@ -3183,10 +3183,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	excadrite: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	scolipite: {
 		inherit: true,
 		isNonstandard: null,
@@ -3274,6 +3270,8 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	magearnite: {
 		inherit: true,
 		isNonstandard: null,
+		megaStone: { "Magearna": "Magearna-Mega" },
+		itemUser: ["Magearna"],
 	},
 	lucarionitez: {
 		inherit: true,
