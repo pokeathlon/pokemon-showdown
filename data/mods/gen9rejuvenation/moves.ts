@@ -2554,16 +2554,27 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 5,
 		priority: 0,
 		flags: {protect: 1, mirror: 1},
-		onHit(target, source, move) {
-			target.addVolatile('trapped', source, move, 'trapper');
+		volatileStatus: 'quicksilverspear',
+		condition: {
+			noCopy: true,
+			onStart(pokemon) {
+				this.add('-start', pokemon, 'move: Quicksilver Spear');
+			},
+			onResidualOrder: 13,
+			onResidual(pokemon) {
+				this.damage(pokemon.baseMaxhp / 16);
+			},
+			onEnd(pokemon) {
+				this.add('-end', pokemon, 'move: Quicksilver Spear');
+			},
 		},
 		secondary: {
 			boosts: {
 				spe: -1,
 			},
 		},
-		desc: "Lowers target's Speed by 1 stage. Prevents the target from switching out. The target can still switch out if it is holding Shed Shell or uses Baton Pass, Flip Turn, Parting Shot, Teleport, U-turn, or Volt Switch. The effect ends if either the user or the target leaves the field.",
-		shortDesc: "Lowers target's Speed by 1 stage. Prevents target from switching out.",
+		desc: "Lowers the target's Speed by 1 stage. The target loses 1/16 of its maximum HP at the end of each turn until it switches out.",
+		shortDesc: "Lowers Speed by 1. Target loses 1/16 max HP each turn.",
 		target: "normal",
 		type: "Steel",
 		contestType: "Cool",
