@@ -79,6 +79,11 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		otherFormes: ["Gourgeist-Small"],
 		formeOrder: ["Gourgeist", "Gourgeist-Small"],
 	},
+	zygarde10: {
+		inherit: true,
+		abilities: {0: "Aura Break"},
+		changesFrom: undefined,
+	},
 	magearna: {
 		inherit: true,
 		otherFormes: ["Magearna-Mega"],
@@ -2352,6 +2357,8 @@ export const RejuvDex: {[k: string]: number} = {
 	"bastiodon": 411,
 	"burmy": 412,
 	"wormadam": 413,
+	"wormadamsandy": 413,
+	"wormadamtrash": 413,
 	"mothim": 414,
 	"combee": 415,
 	"vespiquen": 416,
@@ -2743,6 +2750,7 @@ export const RejuvDex: {[k: string]: number} = {
 	"xerneasrift": 716,
 	"yveltal": 717,
 	"zygarde": 718,
+	"zygarde10": 718,
 	"diancie": 719,
 	"dianciemega": 719,
 	"hoopa": 720,

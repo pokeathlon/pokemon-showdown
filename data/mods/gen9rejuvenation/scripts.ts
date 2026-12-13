@@ -150,6 +150,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 	inherit: 'gen9',
 	init() {
 		if (this.currentMod === 'gen9rejuvenation') {
+			delete this.data.PokemonGoData.meltan;
 			this.modData('Rulesets', 'obtainableformes').onChangeSet = function (set: PokemonSet) {
 				if (set.species === 'Silvally-Unknown' && !set.teraType) set.teraType = 'Normal';
 			};

@@ -2090,6 +2090,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	pikachu: {
 		learnset: {
+			magmadrift: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -2201,6 +2202,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		discharge: ["9L34"],
 		slam: ["9L37"],
 		},
+		eventData: [
+			{generation: 9, level: 25, shiny: 1},
+		],
 	},
 	raichu: {
 		learnset: {
@@ -7430,6 +7434,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	abra: {
 		learnset: {
+			psybeam: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -7528,6 +7533,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		magicpowder: ["9M"],
 		snarl: ["9M"],
 		},
+		eventData: [
+			{generation: 9, level: 15, shiny: 1},
+		],
 	},
 	kadabra: {
 		learnset: {
@@ -15310,6 +15318,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	pinsir: {
 		learnset: {
+			stomp: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -15405,6 +15414,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		stormthrow: ["9L36"],
 		guillotine: ["9L50"],
 		},
+		eventData: [
+			{generation: 9, level: 75, shiny: 1, abilities: ["moxie"]},
+		],
 	},
 	tauros: {
 		learnset: {
@@ -15524,7 +15536,11 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		splash: ["9L1"],
 		tackle: ["9L15"],
 		flail: ["9L30"],
+		firefang: ["9S0"],
 		},
+		eventData: [
+			{generation: 9, level: 1, shiny: 1},
+		],
 	},
 	gyarados: {
 		learnset: {
@@ -15990,6 +16006,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	eevee: {
 		learnset: {
+			transform: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -16059,12 +16076,15 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		tackle: ["9L1"],
 		tailwhip: ["9L1"],
 		sandattack: ["9L5"],
-		quickattack: ["9L13"],
+		quickattack: ["9L13", "9S0"],
 		bite: ["9L17"],
 		refresh: ["9L20"],
 		copycat: ["9L30"],
 		trumpcard: ["9L45"],
 		},
+		eventData: [
+			{generation: 9, level: 5, shiny: true},
+		],
 	},
 	vaporeon: {
 		learnset: {
@@ -16924,6 +16944,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	snorlax: {
 		learnset: {
+			moonlight: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -17065,6 +17086,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		bellydrum: ["9L44"],
 		hammerarm: ["9L44"],
 		},
+		eventData: [
+			{generation: 9, level: 55, shiny: 1},
+		],
 	},
 	articuno: {
 		learnset: {
@@ -25066,6 +25090,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	heracross: {
 		learnset: {
+			xscissor: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -25171,6 +25196,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		furyattack: ["9L25"],
 		thrash: ["9L45"],
 		},
+		eventData: [
+			{generation: 9, level: 75, shiny: 1, abilities: ["guts"]},
+		],
 	},
 	sneasel: {
 		learnset: {
@@ -27769,6 +27797,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	blissey: {
 		learnset: {
+			wish: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -27917,6 +27946,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		eggbomb: ["9L44"],
 		healingwish: ["9L57"],
 		},
+		eventData: [
+			{generation: 9, level: 90, shiny: 1, abilities: ["naturalcure"]},
+		],
 	},
 	raikou: {
 		learnset: {
@@ -31188,6 +31220,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	wingull: {
 		learnset: {
+			seedbomb: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -31267,6 +31300,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		quickattack: ["9L19"],
 		pursuit: ["9L26"],
 		},
+		eventData: [
+			{generation: 9, level: 35, shiny: 1},
+		],
 	},
 	pelipper: {
 		learnset: {
@@ -31966,6 +32002,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	shroomishaevian: {
 		learnset: {
+			zingzap: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -32040,6 +32077,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		nuzzle: ["9L33"],
 		spore: ["9L40"],
 		},
+		eventData: [
+			{generation: 9, level: 1, shiny: 1},
+		],
 	},
 	breloom: {
 		learnset: {
@@ -33791,6 +33831,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	mawile: {
 		learnset: {
+			metalclaw: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -33903,6 +33944,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		spitup: ["9L41"],
 		swallow: ["9L41"],
 		},
+		eventData: [
+			{generation: 9, level: 50, shiny: 1, abilities: ["intimidate"]},
+		],
 	},
 	aron: {
 		learnset: {
@@ -39571,6 +39615,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	absol: {
 		learnset: {
+			stompingtantrum: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -39690,6 +39735,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		detect: ["9L33"],
 		razorwind: ["9L49"],
 		},
+		eventData: [
+			{generation: 9, level: 65, shiny: 1},
+		],
 	},
 	wynaut: {
 		learnset: {
@@ -40610,6 +40658,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	bagon: {
 		learnset: {
+			wish: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -40682,6 +40731,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		bite: ["9L10"],
 		dragonbreath: ["9L13"],
 		},
+		eventData: [
+			{generation: 9, level: 1, gender: "F", shiny: 1},
+		],
 	},
 	shelgon: {
 		learnset: {
@@ -44529,6 +44581,141 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		growth: ["9L29"],
 		psybeam: ["9L32"],
 		flail: ["9L38"],
+		},
+	},
+	wormadamsandy: {
+		learnset: {
+			allyswitch: ["9M"],
+			attract: ["9M", "9L41"],
+			bugbite: ["9M", "9L1"],
+			bugbuzz: ["9M", "9L50"],
+			bulldoze: ["9M"],
+			captivate: ["9L1"],
+			confide: ["9M"],
+			confusion: ["9L23"],
+			dig: ["9M"],
+			doubleteam: ["9M"],
+			dreameater: ["9M"],
+			earthpower: ["9M"],
+			earthquake: ["9M"],
+			electroweb: ["9M"],
+			endeavor: ["9M"],
+			endure: ["9M"],
+			facade: ["9M"],
+			fissure: ["9L47"],
+			flail: ["9L38"],
+			flash: ["9M"],
+			frustration: ["9M"],
+			gigadrain: ["9M"],
+			gigaimpact: ["9M"],
+			harden: ["9L29"],
+			hiddenpower: ["9M"],
+			hyperbeam: ["9M"],
+			infestation: ["9M", "9L35"],
+			irritation: ["9M"],
+			mudbarrage: ["9M"],
+			protect: ["9M", "9L1"],
+			psybeam: ["9L32"],
+			psychic: ["9M", "9L44"],
+			psychup: ["9M"],
+			quiverdance: ["9L0"],
+			raindance: ["9M"],
+			rest: ["9M"],
+			return: ["9M"],
+			rockblast: ["9L26"],
+			rocktomb: ["9M"],
+			round: ["9M"],
+			safeguard: ["9M"],
+			sandstorm: ["9M"],
+			secretpower: ["9M"],
+			shadowball: ["9M"],
+			signalbeam: ["9M"],
+			skillswap: ["9M"],
+			sleeptalk: ["9M"],
+			snore: ["9M"],
+			solarbeam: ["9M"],
+			stealthrock: ["9M"],
+			stringshot: ["9L20"],
+			strugglebug: ["9M"],
+			substitute: ["9M"],
+			suckerpunch: ["9M", "9L1"],
+			sunnyday: ["9M"],
+			swagger: ["9M"],
+			tackle: ["9L1"],
+			telekinesis: ["9M"],
+			thief: ["9M"],
+			uproar: ["9M"],
+			venoshock: ["9M"],
+		},
+	},
+	wormadamtrash: {
+		learnset: {
+			allyswitch: ["9M"],
+			attract: ["9M", "9L41"],
+			bugbite: ["9M", "9L1"],
+			bugbuzz: ["9M", "9L50"],
+			bulldoze: ["9M"],
+			captivate: ["9L1"],
+			confide: ["9M"],
+			confusion: ["9L23"],
+			dig: ["9M"],
+			doubleteam: ["9M"],
+			dreameater: ["9M"],
+			earthquake: ["9M"],
+			electroweb: ["9M"],
+			endeavor: ["9M"],
+			endure: ["9M"],
+			facade: ["9M"],
+			flail: ["9L38"],
+			flash: ["9M"],
+			flashcannon: ["9M"],
+			frustration: ["9M"],
+			gigadrain: ["9M"],
+			gigaimpact: ["9M"],
+			gunkshot: ["9M"],
+			gyroball: ["9M"],
+			hiddenpower: ["9M"],
+			hyperbeam: ["9M"],
+			infestation: ["9M", "9L35"],
+			irondefense: ["9M"],
+			ironhead: ["9M", "9L47"],
+			irritation: ["9M"],
+			magnetrise: ["9M"],
+			metalburst: ["9L1"],
+			metalsound: ["9L29"],
+			mirrorshot: ["9L1"],
+			protect: ["9M", "9L1"],
+			psybeam: ["9L32"],
+			psychic: ["9M", "9L44"],
+			psychup: ["9M"],
+			quicksilverspear: ["9M"],
+			quiverdance: ["9L0"],
+			raindance: ["9M"],
+			rest: ["9M"],
+			return: ["9M"],
+			rocktomb: ["9M"],
+			round: ["9M"],
+			safeguard: ["9M"],
+			sandstorm: ["9M"],
+			secretpower: ["9M"],
+			shadowball: ["9M"],
+			signalbeam: ["9M"],
+			skillswap: ["9M"],
+			sleeptalk: ["9M"],
+			snore: ["9M"],
+			solarbeam: ["9M"],
+			stealthrock: ["9M"],
+			stringshot: ["9L20"],
+			strugglebug: ["9M"],
+			substitute: ["9M"],
+			suckerpunch: ["9M", "9L1"],
+			sunnyday: ["9M"],
+			swagger: ["9M"],
+			tackle: ["9L1"],
+			telekinesis: ["9M"],
+			thief: ["9M"],
+			uproar: ["9M"],
+			venoshock: ["9M"],
 		},
 	},
 	mothim: {
@@ -72680,6 +72867,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	goodra: {
 		learnset: {
+			thunderwave: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -72775,6 +72963,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		dragonbreath: ["9L18"],
 		flail: ["9L28"],
 		},
+		eventData: [
+			{generation: 9, level: 75, shiny: 1, abilities: ["gooey"]},
+		],
 	},
 	goodrahisui: {
 		learnset: {
@@ -73960,6 +74151,86 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		haze: ["9L44"],
 		camouflage: ["9L59"],
 		coil: ["9L72"],
+		thousandarrows: ["9S0"],
+		thousandwaves: ["9S0"],
+		extremespeed: ["9S0"],
+		},
+		eventData: [
+			{generation: 9, level: 100, abilities: ["aurabreak"]},
+		],
+	},
+	zygarde10: {
+		learnset: {
+			arenitewall: ["9M"],
+			bind: ["9M", "9L1"],
+			bite: ["9L1"],
+			block: ["9M"],
+			bodyslam: ["9M"],
+			breakingswipe: ["9M"],
+			brickbreak: ["9M"],
+			bulldoze: ["9M", "9L1"],
+			camouflage: ["9L1"],
+			coil: ["9L72"],
+			confide: ["9M"],
+			coreenforcer: ["9L1"],
+			crunch: ["9M", "9L32"],
+			dig: ["9M", "9L16"],
+			doubleteam: ["9M"],
+			dracometeor: ["9M"],
+			dragonbreath: ["9L1"],
+			dragondance: ["9M"],
+			dragonpulse: ["9M", "9L40"],
+			dragontail: ["9M"],
+			earthpower: ["9M"],
+			earthquake: ["9M", "9L80"],
+			endure: ["9M"],
+			facade: ["9M"],
+			focusblast: ["9M"],
+			frustration: ["9M"],
+			gigaimpact: ["9M"],
+			glare: ["9L56"],
+			grassknot: ["9M"],
+			haze: ["9L8"],
+			hiddenpower: ["9M"],
+			highhorsepower: ["9M"],
+			hyperbeam: ["9M"],
+			hypervoice: ["9M"],
+			irontail: ["9M"],
+			irritation: ["9M"],
+			landswrath: ["9L48"],
+			magmadrift: ["9M"],
+			mudbarrage: ["9M"],
+			outrage: ["9M", "9L88"],
+			painsplit: ["9M"],
+			payback: ["9M"],
+			protect: ["9M"],
+			rest: ["9M"],
+			retaliate: ["9M"],
+			return: ["9M"],
+			reversal: ["9M"],
+			rockslide: ["9M"],
+			rocksmash: ["9M"],
+			round: ["9M"],
+			safeguard: ["9M", "9L24"],
+			sandstorm: ["9M", "9L64"],
+			scaleshot: ["9M"],
+			scorchingsands: ["9M"],
+			secretpower: ["9M"],
+			shockwave: ["9M"],
+			skittersmack: ["9M"],
+			sleeptalk: ["9M"],
+			sludgewave: ["9M"],
+			snore: ["9M"],
+			spite: ["9M"],
+			stompingtantrum: ["9M"],
+			stoneedge: ["9M"],
+			strength: ["9M"],
+			substitute: ["9M"],
+			sunnyday: ["9M"],
+			superpower: ["9M"],
+			swagger: ["9M"],
+			swift: ["9M"],
+			zenheadbutt: ["9M"],
 		},
 	},
 	diancie: {
@@ -74487,6 +74758,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	decidueye: {
 		learnset: {
+			leechseed: ["9S0"],
 			lastrespects: ["9T"],
 			attract: ["9M"],
 			captivate: ["9M"],
@@ -74586,6 +74858,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		furyattack: ["9L33"],
 		featherdance: ["9L49"],
 		},
+		eventData: [
+			{generation: 9, level: 75, shiny: 1, abilities: ["overgrow"]},
+		],
 	},
 	decidueyehisui: {
 		learnset: {
@@ -77737,6 +78012,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	tsareena: {
 		learnset: {
+			leechseed: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -77820,6 +78096,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		aromatherapy: ["9L41"],
 		highjumpkick: ["9L49"],
 		},
+		eventData: [
+			{generation: 9, level: 75, shiny: 1, abilities: ["queenlymajesty"]},
+		],
 	},
 	comfey: {
 		learnset: {
@@ -78158,6 +78437,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	wimpodaevian: {
 		learnset: {
+			swordsdance: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -78209,6 +78489,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		sandattack: ["9L1"],
 		camouflage: ["9L1"],
 		},
+		eventData: [
+			{generation: 9, level: 1, shiny: 1},
+		],
 	},
 	golisopod: {
 		learnset: {
@@ -82179,6 +82462,8 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	meltan: {
 		learnset: {
+			ironhead: ["9S0"],
+			selfdestruct: ["9S0"],
 			confide: ["9M"],
 			doubleteam: ["9M"],
 			endure: ["9M"],
@@ -82209,6 +82494,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		thundershock: ["9L27"],
 		acidarmor: ["9L36"],
 		},
+		eventData: [
+			{generation: 9, level: 50, shiny: 1},
+		],
 	},
 	melmetal: {
 		learnset: {
@@ -83276,7 +83564,11 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		stickyweb: ["9E"],
 		recover: ["9E"],
 		strugglebug: ["9L1"],
+		expandingforce: ["9S0"],
 		},
+		eventData: [
+			{generation: 9, level: 1, shiny: 1},
+		],
 	},
 	dottler: {
 		learnset: {
@@ -83454,6 +83746,8 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	thievul: {
 		learnset: {
+			hypervoice: ["9S0"],
+			yawn: ["9S1"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -83514,8 +83808,13 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		honeclaws: ["9L8"],
 		suckerpunch: ["9L28"],
 		nightslash: ["9L34"],
-		partingshot: ["9L52"],
+		partingshot: ["9L52", "9S2"],
 		},
+		eventData: [
+			{generation: 9, level: 50, shiny: 1, abilities: ["unburden"]},
+			{generation: 9, level: 50, shiny: 1, abilities: ["runaway"]},
+			{generation: 9, level: 50, shiny: 1, abilities: ["unburden"]},
+		],
 	},
 	gossifleur: {
 		learnset: {
@@ -84207,6 +84506,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	flapple: {
 		learnset: {
+			gunkshot: ["9S0"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -84270,6 +84570,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		gravapple: ["9L32"],
 		dragonrush: ["9L44"],
 		},
+		eventData: [
+			{generation: 9, level: 50, shiny: 1, abilities: ["ripen"]},
+		],
 	},
 	appletun: {
 		learnset: {
@@ -85643,6 +85946,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	morgrem: {
 		learnset: {
+			spiritbreak: ["9S0", "9S1"],
+			encore: ["9S0"],
+			charm: ["9S1"],
 			attract: ["9M"],
 			captivate: ["9M"],
 			confide: ["9M"],
@@ -85704,6 +86010,10 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		suckerpunch: ["9L24"],
 		torment: ["9L28"],
 		},
+		eventData: [
+			{generation: 9, level: 50, shiny: 1, abilities: ["prankster"]},
+			{generation: 9, level: 50, shiny: 1, abilities: ["prankster"]},
+		],
 	},
 	grimmsnarl: {
 		learnset: {
@@ -86542,6 +86852,7 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 	},
 	falinks: {
 		learnset: {
+			stompingtantrum: ["9S0"],
 			confide: ["9M"],
 			doubleteam: ["9M"],
 			endure: ["9M"],
@@ -86612,6 +86923,9 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 		noretreat: ["9L40"],
 		counter: ["9L60"],
 		},
+		eventData: [
+			{generation: 9, level: 65, shiny: 1},
+		],
 	},
 	pincurchin: {
 		learnset: {
@@ -92612,7 +92926,11 @@ export const ModLearnsets: import('../../../sim/dex-species').ModdedLearnsetData
 			thunderpunch: ["9M"],
 			wideguard: ["9L1"],
 			zenheadbutt: ["9M"],
+			toxic: ["9S0"],
 		},
+		eventData: [
+			{generation: 9, level: 90, shiny: 1, abilities: ["purifyingsalt"]},
+		],
 	},
 	charcadet: {
 		learnset: {

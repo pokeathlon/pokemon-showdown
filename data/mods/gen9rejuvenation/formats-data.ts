@@ -656,6 +656,11 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		isNonstandard: null,
 		tier: "Uber",
 	},
+	zygarde10: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
 	zygardemega: {
 		inherit: true,
 		isNonstandard: null,
@@ -1628,6 +1633,16 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "LC",
 	},
 	wormadam: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	wormadamsandy: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	wormadamtrash: {
 		inherit: true,
 		isNonstandard: null,
 		tier: "RU",
