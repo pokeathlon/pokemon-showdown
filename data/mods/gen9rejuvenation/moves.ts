@@ -4647,7 +4647,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 					this.hint('The water strengthened the attack!')
 				}
-				if (move.type != 'Water' && !source.hasType('Water') && move.category === 'Physical' && !source.hasAbility(['swiftswim', 'steelworker'])) {
+				if (move.type != 'Water' && !source.hasType('Water') && move.category === 'Physical' && !source.hasAbility(['eelevate', 'steelworker', 'swiftswim'])) {
 					this.chainModify(0.5)
 				}
 				if (source.hasAbility('propellertail') && move.priority > 0) this.chainModify(1.5)
@@ -4667,7 +4667,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifySpe(spe, pokemon) {
-				if (!pokemon.hasType('Water') && !pokemon.hasAbility(['swiftswim', 'steelworker'])) this.chainModify(0.5);
+				if (!pokemon.hasType('Water') && !pokemon.hasAbility(['eelevate', 'steelworker', 'swiftswim'])) this.chainModify(0.5);
 			},
 			onModifyMove(move, pokemon, target) {
 				if (move.id === 'takeheart') move.onHit = function (pokemon) {
@@ -5605,7 +5605,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.field.clearWeather()
 					this.hint(`${pokemon.name}'s Cloud Nine removed all weather effects!`)
 				} 
-				if (pokemon.hasAbility(['levitate', 'lunaridol', 'solaridol'])){
+				if (pokemon.hasAbility(['eelevate', 'levitate', 'lunaridol', 'solaridol'])){
 					this.boost({spe: 1})
 					this.hint(`${pokemon.name}'s ${pokemon.ability} made it go faster in the open skies!`)
 				} 
@@ -5674,6 +5674,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				firemane: {
+					onModifyAtk(stat, attacker, defender, move) {
+						if (move.type === 'Fire') return this.chainModify(2);
+					},
+					onModifySpA(stat, attacker, defender, move) {
+						if (move.type === 'Fire') return this.chainModify(2);
+					},
+				},
 				pastelveil: {
 					onAnyModifyDamage: null,
 					onStart: null,
@@ -5946,19 +5954,17 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			fieldAbilities: {
 				prismarmor: {
-					onSourceModifyDamage(damage, source, target, move) {
-						return this.chainModify(0.75);
+					onModifyDef() {
+						return this.chainModify(1.33);
+					},
+					onModifySpD() {
+						return this.chainModify(1.33);
 					},
 				},
 				shadowshield: {
 					onSourceModifyDamage(damage, source, target, move) {
-						const fieldMod = 0.75;
-						if (target.hp >= target.maxhp) {
-							this.debug('Shadow Shield weaken');
-							return this.chainModify(0.5*fieldMod);
-						}
-						this.debug('Field weaken')
-						return this.chainModify(fieldMod)
+						if (target.hp >= target.maxhp) this.chainModify(0.5);
+						if (target.getMoveHitData(move).typeMod > 0) this.chainModify(0.75);
 					},
 				},
 			},
@@ -6178,8 +6184,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			fieldAbilities: {
 				prismarmor: {
-					onSourceModifyDamage(damage, source, target, move) {
-						return this.chainModify(0.75);
+					onModifyDef() {
+						return this.chainModify(1.33);
+					},
+					onModifySpD() {
+						return this.chainModify(1.33);
 					},
 				},
 				marvelscale: {
@@ -6932,13 +6941,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				shadowshield: {
 					onSourceModifyDamage(damage, source, target, move) {
-						const fieldMod = 0.75;
-						if (target.hp >= target.maxhp) {
-							this.debug('Shadow Shield weaken');
-							return this.chainModify(0.5*fieldMod);
-						}
-						this.debug('Field weaken')
-						return this.chainModify(fieldMod)
+						if (target.hp >= target.maxhp) this.chainModify(0.5);
+						if (target.getMoveHitData(move).typeMod > 0) this.chainModify(0.75);
 					},
 				},
 				mirrorarmor: {
@@ -7195,13 +7199,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			fieldAbilities: {
 				shadowshield: {
 					onSourceModifyDamage(damage, source, target, move) {
-						const fieldMod = 1;
-						if (target.hp >= target.maxhp) {
-							this.debug('Shadow Shield weaken');
-							return this.chainModify(0.5*fieldMod);
-						}
-						this.debug('Field weaken')
-						return this.chainModify(fieldMod)
+						if (target.hp >= target.maxhp) this.chainModify(0.5);
+						if (target.getMoveHitData(move).typeMod > 0) this.chainModify(0.75);
 					},
 				},
 				victorystar: {
