@@ -719,7 +719,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	starmiemega: {
 		inherit: true,
 		isNonstandard: null,
-		tier: "OU",
+		tier: "Uber",
 	},
 	dragonitemega: {
 		inherit: true,
@@ -809,7 +809,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	scovillainmega: {
 		inherit: true,
 		isNonstandard: null,
-		tier: "UU",
+		tier: "Uber",
 	},
 	glimmoramega: {
 		inherit: true,
@@ -869,12 +869,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	raichumegay: {
 		inherit: true,
 		isNonstandard: null,
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	staraptormega: {
 		inherit: true,
 		isNonstandard: null,
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	meowsticmmega: {
 		inherit: true,
