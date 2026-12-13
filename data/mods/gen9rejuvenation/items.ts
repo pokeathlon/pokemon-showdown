@@ -64,6 +64,10 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			return this.chainModify(0.5);
 		},
 	},
+	flowersweet: {
+		inherit: true,
+		fling: {basePower: 10},
+	},
 
 	// Additions
 	magicalseed: {
@@ -143,6 +147,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	souldew: {
 		inherit: true,
+		onEffectivenessPriority: 1,
 		onBasePower(basePower, source, target, move) {
 			if (!['Latios', 'Latias'].includes(source.species.baseSpecies)) return;
 			if (['Dragon', 'Psychic'].includes(move.type)) return this.chainModify([4915, 4096]);
@@ -151,6 +156,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 	amuletcoin: {
 		name: "Amulet Coin",
 		spritenum: -7,
+		fling: {basePower: 30},
 		num: 0,
 		desc: "Prevents status in Dragon's Den Field. Negates extra critical hit damage for the user's side in Dimensional, Frozen Dimensional, Infernal, and Deux Finalis Fields.",
 	},
@@ -162,7 +168,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onBasePower(basePower, source, target, move) {
 			if (source.species.id !== 'ampharosaevian') return;
 			if (move.id === source.moveSlots[0].id){
-				return this.chainModify(['Electric', 'Ice'].includes(move.type) ? 1.2 : 1.5);
+				return this.chainModify(source.hasType(move.type) ? 1.2 : 1.5);
 			}
 		},
 		onSourceModifyDamage(damage, source, target, move) {
@@ -181,7 +187,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Ampharos-Aevian"],
 		num: 0,
-		desc: "If held by an Ampharos-Aevian, the move in its first moveslot will be boosted by x1.2 if Electric or Ice-type, x1.5 otherwise. Reduces damage taken from Super-effective attacks by 30%.",
+		desc: "Aevian Ampharos's first move gains 20% power if it matches its type, 50% otherwise. Takes 30% less damage from super effective attacks.",
 	},
 	ariadoscrest: {
 		name: "Ariados Crest",
@@ -205,14 +211,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			}
 		},
 		onTryBoost(boost, target, source) {
-			if (target.species.id === 'ariados' && target !== source && boost.spe && boost.spe < 0) delete boost.spe;
+			if (target.species.id === 'ariados' && boost.spe && boost.spe < 0) delete boost.spe;
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
 		},
 		itemUser: ["Ariados"],
 		num: 0,
-		desc: "If held by an Ariados, x1.5 speed. Always lands critical hits against slowed or poisoned foes.",
+		desc: "If held by an Ariados, x1.5 Speed. Speed cannot be lowered. Always lands critical hits against slowed or poisoned foes.",
 	},
 	bastiodoncrest: {
 		name: "Bastiodon Crest",
@@ -251,7 +257,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (target.species.id !== 'beheeyem') return;
-			if (source.getStat('spe') > target.getStat('spe')) {
+			if (!target.moveThisTurn) {
 				this.debug('Crest neutralize');
 				return this.chainModify(0.67);
 			}
@@ -273,7 +279,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onBasePowerPriority: 19,
 		onBasePower(basePower, attacker, defender, move) {
 			if (attacker.species.id !== 'boltund') return;
-			if (move.flags['bite'] && this.queue.willMove(defender)) {
+			if (move.flags['bite'] && !defender.moveThisTurn) {
 				return this.chainModify(1.5);
 			}
 		},
@@ -290,8 +296,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
 			if (pokemon.baseSpecies.baseSpecies !== 'Castform') return;
 			for (const moveSlot of pokemon.moveSlots) {
 				if (this.dex.moves.get(moveSlot.move).weather) {
@@ -350,7 +354,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Cherrim", "Cherrim-Sunshine"],
 		num: 0,
-		desc: "If held by a Cherrim, forces Cherrim into Sunshine form.",
+		desc: "Cherrim's Flower Gift is always active and also boosts Defense and Sp. Atk.",
 	},
 	cinccinocrest: {
 		name: "Cinccino Crest",
@@ -362,8 +366,11 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onModifyMovePriority: 1,
 		onModifyMove(move, pokemon, target) {
 			if (pokemon.species.id !== 'cinccino') return;
-			if (move.multihit || move.category === 'Status') return;
-			move.multihit = [2, 5];
+			if (move.multihit || move.category === 'Status' || move.isZ || move.ohko || move.flags.charge ||
+				['finalgambit', 'explosion', 'selfdestruct', 'rollout', 'iceball', 'uproar', 'fling', 'endeavor', 'beatup'].includes(move.id)) return;
+			if (move.target === 'allAdjacent' && pokemon.adjacentAllies().length) return;
+			if (['allAdjacent', 'allAdjacentFoes'].includes(move.target) && pokemon.adjacentFoes().length > 1) return;
+			move.multihit = pokemon.hasAbility('skilllink') ? 5 : [2, 5];
 		},
 		onBasePowerPriority: 31,
 		onBasePower(basePower, pokemon, target, move) {
@@ -389,6 +396,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
+			if (pokemon.species.id === 'claydol') pokemon.storedStats.spa = pokemon.storedStats.def;
 		},
 		onBasePower(basePower, pokemon, target, move) {
 			if (pokemon.species.id !== 'claydol') return;
@@ -409,6 +417,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 				return;
 			}
 		},
+		onModifyMovePriority: -1,
 		onModifyMove(move, pokemon, target) {
 			if (pokemon.species.id !== 'claydol') return;
 			if (move.category != 'Special') return;
@@ -545,22 +554,21 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
+			if (pokemon.species.id === 'dedenne') pokemon.storedStats.atk = pokemon.storedStats.spa = pokemon.storedStats.spe;
 		},
+		onModifyMovePriority: -1,
 		onModifyMove(move, pokemon, target) {
 			if (pokemon.species.id !== 'dedenne') return;
 			if (move.category === 'Physical') {
 				move.overrideOffensiveStat = 'spe';
 			}
 		},
-		onModifySpA(spa, pokemon) {
-			if (pokemon.species.id === 'dedenne') return this.chainModify([pokemon.storedStats.spe, pokemon.storedStats.spa]);
-		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
 		},
 		itemUser: ["Dedenne"],
 		num: 0,
-		desc: "If held by a Dedenne, uses Speed instead of Attack in damage calculation.",
+		desc: "If held by a Dedenne, uses Speed instead of Attack and Sp. Atk in damage calculation.",
 	},
 	delcattycrest: {
 		name: "Delcatty Crest",
@@ -568,56 +576,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) { // Initialize states
 			if (pokemon.species.id !== 'delcatty') return;
-			this.effectState.delcattyCrestAtk = 0;
-			this.effectState.delcattyCrestDef = 0;
-			this.effectState.delcattyCrestSpA = 0;
-			this.effectState.delcattyCrestSpD = 0;
-			this.effectState.delcattyCrestSpe = 0;
-			for (const ally of pokemon.side.pokemon) {
-				if (!ally.fainted && ally != pokemon) {
-					this.effectState.delcattyCrestAtk += Math.floor(ally.storedStats.atk*0.1);
-					this.effectState.delcattyCrestDef += Math.floor(ally.storedStats.def*0.1);
-					this.effectState.delcattyCrestSpA += Math.floor(ally.storedStats.spa*0.1);
-					this.effectState.delcattyCrestSpD += Math.floor(ally.storedStats.spd*0.1);
-					this.effectState.delcattyCrestSpe += Math.floor(ally.storedStats.spe*0.1);
+			for (const stat of ['atk', 'def', 'spa', 'spd', 'spe'] as const) {
+				let total = 0;
+				for (const ally of pokemon.side.pokemon) {
+					if (!ally.fainted && ally !== pokemon) total += ally.baseStoredStats[stat];
 				}
+				pokemon.storedStats[stat] = pokemon.baseStoredStats[stat] + Math.floor(total / 10);
 			}
-		},
-		onModifyAtkPriority: 5,
-		onModifyAtk(atk, pokemon) {
-			if (pokemon.species.id !== 'delcatty') return;
-			return atk + this.effectState.delcattyCrestAtk;
-		},
-		onModifyDefPriority: 5,
-		onModifyDef(def, pokemon) {
-			if (pokemon.species.id !== 'delcatty') return;
-			return def + this.effectState.delcattyCrestDef;
-		},
-		onModifySpAPriority: 5,
-		onModifySpA(spa, pokemon) {
-			if (pokemon.species.id !== 'delcatty') return;
-			return spa + this.effectState.delcattyCrestSpA;
-		},
-		onModifySpDPriority: 5,
-		onModifySpD(spd, pokemon) {
-			if (pokemon.species.id !== 'delcatty') return;
-			return spd + this.effectState.delcattyCrestSpD;
-		},
-		onModifySpePriority: 5,
-		onModifySpe(spe, pokemon) {
-			if (pokemon.species.id !== 'delcatty') return;
-			return spe + this.effectState.delcattyCrestSpe;
-		},
-		onSwitchOut(pokemon) { //reset the sums
-			if (pokemon.species.id !== 'delcatty') return;
-			this.effectState.delcattyCrestAtk = 0;
-			this.effectState.delcattyCrestDef = 0;
-			this.effectState.delcattyCrestSpA = 0;
-			this.effectState.delcattyCrestSpD = 0;
-			this.effectState.delcattyCrestSpe = 0;
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
@@ -642,7 +608,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		onTryHit(target, source, move) {
 			if (target.species.id !== 'druddigon') return;
-			if (target !== source && move.type === 'Fire' && move.category !== 'Status' && !this.suppressingAbility(target)) {
+			if (target !== source && move.type === 'Fire' && move.category !== 'Status') {
 				if (!this.heal(target.baseMaxhp / 4)) {
 					this.add('-immune', target, '[from] item: Druddigon Crest');
 				}
@@ -677,19 +643,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onBasePowerPriority: 30,
 		onBasePower(basePower, attacker, defender, move) {
 			if (attacker.species.id !== 'dusknoir') return;
-			const basePowerAfterMultiplier = this.modify(basePower, this.event.modifier);
-			this.debug('Base Power: ' + basePowerAfterMultiplier);
-			if (basePowerAfterMultiplier <= 60) {
-				this.debug('Dusknoir Crest boost');
-				return this.chainModify(1.5);
-			}
+			if (basePower <= 60) return this.chainModify(1.5);
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
 		},
 		itemUser: ["Dusknoir"],
 		num: 0,
-		desc: "If held by a Dusknoir, x1.5 attack, x1.5 power to moves under 60 BP.",
+		desc: "If held by a Dusknoir, x1.5 attack, x1.5 power to moves of 60 BP or less, or 80 BP or less on Factory Field and Concert Venue.",
 	},
 	electrodecrest: {
 		name: "Electrode Crest",
@@ -715,7 +676,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Electrode"],
 		num: 0,
-		desc: "If held by an Electrode, halves foe's defense.",
+		desc: "If held by an Electrode, halves the foe's Defense. Adds 10% of Speed to Def, Sp. Atk and Sp. Def.",
 	},
 	empoleoncrest: {
 		name: "Empoleon Crest",
@@ -754,7 +715,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onBasePowerPriority: 19,
 		onBasePower(basePower, attacker, defender, move) {
 			if (attacker.species.id !== 'fearow') return;
-			const stabbing = ['hornattack', 'furyattack', 'poisonsting', 'twineedle', 'pinmissile', 'peck', 'drillpeck', 'megahorn', 'poisonjab', 'needlearm', 'pluck', 'drillrun', 'hornleech', 'fellstinger', 'smartstrike', 'branchpoke', 'glaciallance', 'gildedarrow', 'gildedhelix', 'quicksilverspear']
+			const stabbing = ['hornattack', 'furyattack', 'poisonsting', 'twineedle', 'pinmissile', 'peck', 'drillpeck', 'megahorn', 'poisonjab', 'needlearm', 'pluck', 'drillrun', 'hornleech', 'fellstinger', 'smartstrike', 'branchpoke', 'falsesurrender', 'glaciallance', 'gildedarrow', 'gildedhelix', 'quicksilverspear']
 			if (stabbing.includes(move.id)) {
 				return this.chainModify(1.5);
 			}
@@ -786,8 +747,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
 			if (pokemon.species.id !== 'furret') return;
 				this.actions.useMove(this.dex.moves.get('substitute'), pokemon, {target: pokemon});
 		},
@@ -814,14 +773,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		onModifyPriority(priority, pokemon, target, move) {
 			if (pokemon.species.id !== 'feraligatr') return;
-			if (pokemon.activeTurns <= 1 && move.category != 'Status') return priority + 2;
+			if (pokemon.activeTurns <= 1 && move.category != 'Status') return priority + 1;
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
 		},
 		itemUser: ["Feraligatr"],
 		num: 0,
-		desc: "If held by a Feraligatr, +2 prio on first turn out. x1.5 power to biting moves.",
+		desc: "Feraligatr's damaging moves gain +1 priority on its first turn. Biting moves have 1.5x power.",
 	},
 	glaceoncrest: {
 		name: "Glaceon Crest",
@@ -830,10 +789,10 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
 		},
-		onEffectivenessPriority: 1,
+		onEffectivenessPriority: 2,
 		onEffectiveness(typeMod, target, type, move) {
 			if (target?.species.id !== 'glaceon') return;
-			if (['Fighting', 'Rock'].includes(move.type)) return -1;
+			if (['Fighting', 'Rock'].includes(move.type)) return this.field.isBattlefield('inversefield') ? 1 : -1;
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
@@ -873,7 +832,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Gothitelle"],
 		num: 0,
-		desc: "If held by a Gothitelle, swaps between Dark and Psychic-type depending on move used. Heals 1/16th at end of turn.",
+		desc: "If held by a Gothitelle, swaps between Dark and Psychic-type depending on move used. Heals 1/16 max HP each turn while Psychic-type. 1.25x Sp. Atk.",
 	},
 	hypnocrest: {
 		name: "Hypno Crest",
@@ -907,13 +866,10 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) { //acts like IF stance change on switch in
+
 			if (pokemon.species.id !== 'infernape') return;
-			const stats = pokemon.storedStats;
-			stats.atk = stats.def = Math.max(stats.atk, stats.def);
-			stats.spa = stats.spd = Math.max(stats.spa, stats.spd);
-			pokemon.storedStats = stats;
+			pokemon.storedStats.def = pokemon.storedStats.atk;
+			pokemon.storedStats.spd = pokemon.storedStats.spa;
 		},
 		onResidualOrder: 5,
 		onResidualSubOrder: 4,
@@ -926,7 +882,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Infernape"],
 		num: 0,
-		desc: "If held by an Infernape, recovers 1/16 Max HP at end of turn. Equalizes offenses and defenses.",
+		desc: "If held by an Infernape, recovers 1/16 Max HP at end of turn. Defense and Sp. Def match Attack and Sp. Atk, respectively.",
 	},
 	leafeoncrest: {
 		name: "Leafeon Crest",
@@ -935,10 +891,10 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
 		},
-		onEffectivenessPriority: 1,
+		onEffectivenessPriority: 2,
 		onEffectiveness(typeMod, target, type, move) {
 			if (target?.species.id !== 'leafeon') return;
-			if (['Fire', 'Flying'].includes(move.type)) return -1;
+			if (['Fire', 'Flying'].includes(move.type)) return this.field.isBattlefield('inversefield') ? 1 : -1;
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
@@ -1005,16 +961,18 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 				move.forceSTAB = true;
 			}
 		},
-		onSourceModifyDamage(damage, source, target, move) {
-			if (target.species.id !== 'luxray') return;
-			if (move.type === 'Dark' || move.type === 'Ghost') {
-				this.debug('Luxray Crest weaken');
-				return this.chainModify(0.5);
+		onEffectivenessPriority: -2,
+		onEffectiveness(typeMod, target, type, move) {
+			if (target?.species.id !== 'luxray' || type !== target.getTypes()[0]) return;
+			for (const attackType of [move.type, move.fieldType, move.terrainType]) {
+				if (!attackType) continue;
+				if (this.dex.getEffectiveness(attackType, 'Dark') === (this.field.isBattlefield('inversefield') ? 1 : -1)) typeMod--;
 			}
+			return typeMod;
 		},
 		onTryHit(target, source, move) {
 			if (target.species.id !== 'luxray') return;
-			if (target !== source && move.type === 'Psychic') {
+			if (target !== source && !this.field.isBattlefield('inversefield') && [move.type, move.fieldType, move.terrainType].includes('Psychic')) {
 				this.add('-immune', target, '[from] item: Luxray Crest');
 				return null;
 			}
@@ -1049,8 +1007,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
 			if (pokemon.species.id !== 'magcargo') return;
 			const stats = pokemon.storedStats;
 			[stats.def, stats.spe] = [stats.spe, stats.def];
@@ -1059,14 +1015,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onModifySpAPriority: 5,
 		onModifySpA(spa, source, target, move) {
 			if (source.species.id !== 'magcargo') return;
-			return this.chainModify(1.1);
+			return this.chainModify(1.2);
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
 		},
 		itemUser: ["Magcargo"],
 		num: 0,
-		desc: "If held by a Magcargo, swaps Def. and Speed. x1.1 Sp.Atk.",
+		desc: "If held by a Magcargo, swaps Def. and Speed. x1.2 Sp.Atk.",
 	},
 	meganiumcrest: {
 		name: "Meganium Crest",
@@ -1162,6 +1118,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		onSwitchIn(pokemon) {
 			if (pokemon.species.id !== 'phione') return;
+			this.add('-item', pokemon, pokemon.getItem().name);
 				this.actions.useMove(this.dex.moves.get('aquaring'), pokemon, {target: pokemon});
 		},
 		onTakeItem(item, pokemon) {
@@ -1251,15 +1208,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
 			if (pokemon.species.id !== 'reuniclus') return;
 			pokemon.itemState.baseSpA = this.modify(pokemon.storedStats.spa, 1.25);
 			pokemon.itemState.baseAtk = pokemon.storedStats.atk;
 			pokemon.storedStats.spa = pokemon.itemState.baseSpA;
 			const move = this.dex.moves.get(pokemon.moveSlots[0].id);
 			if (move.category === 'Status') return;
-			const physical = move.category === 'Physical';
+			const physical = this.field.isBattlefield('glitchfield') ?
+				!this.field.getBattlefield().specialTypes!.includes(move.type) : move.category === 'Physical';
 			const type = physical ? 'Fighting' : 'Psychic';
 			pokemon.storedStats.atk = physical ? pokemon.itemState.baseSpA : pokemon.itemState.baseAtk;
 			pokemon.storedStats.spa = physical ? pokemon.itemState.baseAtk : pokemon.itemState.baseSpA;
@@ -1275,7 +1231,8 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			}
 			const move = action.move;
 			if (move.category === 'Status') return;
-			const physical = move.category === 'Physical';
+			const physical = this.field.isBattlefield('glitchfield') ?
+				!this.field.getBattlefield().specialTypes!.includes(move.type) : move.category === 'Physical';
 			const type = physical ? 'Fighting' : 'Psychic';
 			pokemon.storedStats.atk = physical ? pokemon.itemState.baseSpA : pokemon.itemState.baseAtk;
 			pokemon.storedStats.spa = physical ? pokemon.itemState.baseAtk : pokemon.itemState.baseSpA;
@@ -1304,19 +1261,21 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 				move.willCrit = true;
 			}
 		},
-		onSourceModifyDamage(damage, source, target, move) {
-			if (target.species.id !== 'samurott') return;
-			if (move.type === 'Dark' || move.type === 'Bug' || move.type === 'Rock') {
-				this.debug('Samurott Crest weaken');
-				return this.chainModify(0.5);
+		onEffectivenessPriority: -2,
+		onEffectiveness(typeMod, target, type, move) {
+			if (target?.species.id !== 'samurott' || type !== target.getTypes()[0]) return;
+			for (const attackType of [move.type, move.fieldType, move.terrainType]) {
+				if (!attackType) continue;
+				if (this.dex.getEffectiveness(attackType, 'Fighting') === (this.field.isBattlefield('inversefield') ? 1 : -1)) typeMod--;
 			}
+			return typeMod;
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
 		},
 		itemUser: ["Samurott"],
 		num: 0,
-		desc: "If held by a Samurott, gains Fighting-type STAB, resistances, and immunities. Slicing moves will always land a critical hit.",
+		desc: "If held by a Samurott, gains Fighting-type STAB and resistances. Slicing moves will always land a critical hit.",
 	},
 	sawsbuckcrest: {
 		name: "Sawsbuck Crest",
@@ -1324,8 +1283,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
 			if (pokemon.species.baseSpecies !== 'Sawsbuck') return;
 			switch (pokemon.species.name) {
 				case 'Sawsbuck-Summer':
@@ -1341,7 +1298,9 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 					pokemon.itemState.type = 'Water'
 					break;
 				}
-			pokemon.setType([pokemon.itemState.type, 'Grass'])
+			if (pokemon.setType([pokemon.itemState.type, 'Grass'])) {
+				this.add('-start', pokemon, 'typechange', pokemon.getTypes().join('/'), '[from] item: Sawsbuck Crest');
+			}
 		},
 		onBasePower(basePower, source, target, move) {
 			if (source.species.baseSpecies !== 'Sawsbuck') return;
@@ -1360,7 +1319,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Sawsbuck", "Sawsbuck-Summer", "Sawsbuck-Autumn", "Sawsbuck-Winter"],
 		num: 0,
-		desc: "If held by a Sawsbuck, changes type depending on form.",
+		desc: "Sawsbuck's Normal type and Normal moves become Water, Fire, Ground or Ice by season. Converted moves gain 20% power.",
 	},
 	sevipercrest: {
 		name: "Seviper Crest",
@@ -1392,6 +1351,10 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
 		},
+		onModifySpDPriority: 5,
+		onModifySpD(spd, pokemon) {
+			if (pokemon.species.id === 'shiinotic') return this.chainModify(1.3);
+		},
 		onResidualOrder: 8,
 		onResidual(pokemon) {
 			if (pokemon.species.id !== 'shiinotic') return;
@@ -1409,6 +1372,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		onSwitchIn(pokemon) {
 			if (pokemon.species.id !== 'shiinotic') return;
+			this.add('-item', pokemon, pokemon.getItem().name);
 			for (const ally of pokemon.adjacentAllies()) ally.addVolatile('spotlight', pokemon);
 		},
 		onTakeItem(item, pokemon) {
@@ -1416,7 +1380,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Shiinotic"],
 		num: 0,
-		desc: "If held by a Shiinotic, drains health from status'd foes.",
+		desc: "Shiinotic gains 30% Sp. Def and drain recovery, drains statused foes and draws attacks to its ally on entry.",
 	},
 	simipourcrest: {
 		name: "Simipour Crest",
@@ -1431,12 +1395,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 				move.forceSTAB = true;
 			}
 		},
-		onSourceModifyDamage(damage, source, target, move) {
-			if (target.species.id !== 'simipour') return;
-			if (move.type === 'Grass' || move.type === 'Water' || move.type === 'Electric' || move.type === 'Ground') {
-				this.debug('Simipour Crest weaken');
-				return this.chainModify(0.5);
+		onEffectivenessPriority: -2,
+		onEffectiveness(typeMod, target, type, move) {
+			if (target?.species.id !== 'simipour' || type !== target.getTypes()[0]) return;
+			for (const attackType of [move.type, move.fieldType, move.terrainType]) {
+				if (!attackType) continue;
+				if (this.dex.getEffectiveness(attackType, 'Grass') === (this.field.isBattlefield('inversefield') ? 1 : -1)) typeMod--;
 			}
+			return typeMod;
 		},
 		onModifyTypePriority: -1,
 		onModifyType(move, pokemon) {
@@ -1479,12 +1445,15 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 				move.forceSTAB = true;
 			}
 		},
-		onSourceModifyDamage(damage, source, target, move) {
-			if (target.species.id !== 'simisage') return;
-			if (move.type === 'Fire' || move.type === 'Grass' || move.type === 'Bug' || move.type === 'Steel' || move.type === 'Fairy' || move.type === 'Ice') {
-				this.debug('Simisage Crest weaken');
-				return this.chainModify(0.5);
+		onEffectivenessPriority: -2,
+		onEffectiveness(typeMod, target, type, move) {
+			if (target?.species.id !== 'simisage' || type !== target.getTypes()[0]) return;
+			for (const attackType of [move.type, move.fieldType, move.terrainType]) {
+				if (!attackType) continue;
+				if (attackType === 'Ice' && this.field.isBattlefield('glitchfield')) continue;
+				if (this.dex.getEffectiveness(attackType, 'Fire') === (this.field.isBattlefield('inversefield') ? 1 : -1)) typeMod--;
 			}
+			return typeMod;
 		},
 		onModifyTypePriority: -1,
 		onModifyType(move, pokemon) {
@@ -1527,12 +1496,15 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 				move.forceSTAB = true;
 			}
 		},
-		onSourceModifyDamage(damage, source, target, move) {
-			if (target.species.id !== 'simisear') return;
-			if (move.type === 'Water' || move.type === 'Ice' || move.type === 'Fire' || move.type === 'Steel') {
-				this.debug('Simisear Crest weaken');
-				return this.chainModify(0.5);
+		onEffectivenessPriority: -2,
+		onEffectiveness(typeMod, target, type, move) {
+			if (target?.species.id !== 'simisear' || type !== target.getTypes()[0]) return;
+			for (const attackType of [move.type, move.fieldType, move.terrainType]) {
+				if (!attackType) continue;
+				if (attackType === 'Water' && this.field.isBattlefield('underwaterfield')) continue;
+				if (this.dex.getEffectiveness(attackType, 'Water') === (this.field.isBattlefield('inversefield') ? 1 : -1)) typeMod--;
 			}
+			return typeMod;
 		},
 		onModifyTypePriority: -1,
 		onModifyType(move, pokemon) {
@@ -1572,7 +1544,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onTryHitPriority: 1,
 		onTryHit(target, source, move) {
 			if (target.species.id !== 'skuntank') return;
-			if (target !== source && move.type === 'Ground' && !this.suppressingAbility(target)) {
+			if (target !== source && move.type === 'Ground') {
 				if (!this.boost({atk: 1})) {
 					this.add('-immune', target, '[from] item: Skuntank Crest');
 				}
@@ -1658,7 +1630,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onAfterMove(source, target, move) {
 			if (source.species.id !== 'swalot') return;
 			if (source.volatiles['stockpile']?.layers >= 3) return;
-			if (['spitup', 'swallow', 'stockpile', 'belch'].includes(move.id)) return;
+			if (['spitup', 'swallow', 'stockpile'].includes(move.id)) return;
 			this.actions.useMove(this.dex.moves.get('stockpile'), source, {target: source});
 		},
 		onTakeItem(item, pokemon) {
@@ -1666,7 +1638,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Swalot"],
 		num: 0,
-		desc: "If held by a Swalot, will attempt to use Stockpile after moving.",
+		desc: "Swalot gains a Stockpile after moving, except on Stockpile, Swallow or Spit Up. Belch is usable and followed by Spit Up.",
 	},
 	thievulcrest: {
 		name: "Thievul Crest",
@@ -1674,15 +1646,9 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
+
 			if (pokemon.species.id !== 'thievul') return;
-			let activated = false;
 			for (const target of pokemon.adjacentFoes()) {
-				if (!activated) {
-					this.add('-item', pokemon, 'Thievul Crest', 'boost');
-					activated = true;
-				}
 				if (target.volatiles['substitute']) {
 					this.add('-immune', target);
 				} else {
@@ -1705,14 +1671,9 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
 		},
-		onEffectivenessPriority: 1, //taken from Inverse Mod
+		onEffectivenessPriority: -1,
 		onEffectiveness(typeMod, target, type, move) {
 			if (target?.species.id !== 'torterra') return;
-			// The effectiveness of Freeze Dry on Water isn't reverted
-			if (move && move.id === 'freezedry' && type === 'Water') return;
-			if (!target.runImmunity(move.type)) return;
-			if (move && !this.dex.getImmunity(move, type)) return 1;
-			// Ignore normal effectiveness, prevents bug with Tera Shell
 			if (typeMod) return -typeMod;
 		},
 		onAfterMoveSecondarySelfPriority: -1,
@@ -1735,13 +1696,13 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
+			if (pokemon.species.id === 'typhlosion') pokemon.storedStats.atk = pokemon.storedStats.spa;
 		},
 		onModifyMove(move, pokemon, target) {
 			if (pokemon.species.id !== 'typhlosion') return;
-			if (move.category === 'Physical') {
-				move.overrideOffensiveStat = 'spa';
-			}
-			if (move.flags.contact && !move.multihit && move.category !== 'Status') {
+			if (move.target === 'allAdjacent' && pokemon.adjacentAllies().length) return;
+			if (['allAdjacent', 'allAdjacentFoes'].includes(move.target) && pokemon.adjacentFoes().length > 1) return;
+			if (move.flags.contact && !move.multihit && !move.flags.charge && !move.isZ && move.category !== 'Status') {
 				move.multihit = 2;
 			}
 		},
@@ -1762,15 +1723,13 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
 			if (pokemon.species.id !== 'vespiquen') return;
 			this.boost({atk: 1, spa: 1}, pokemon)
 			pokemon.itemState.stance = 'attack';
 		},
 		onBeforeMove(source, target, move) {
 			if (source.species.id !== 'vespiquen') return;
-			if (['defendorder', 'healorder'].includes(move.id) && source.itemState.stance === 'attack') {
+			if (move.category === 'Status' && source.itemState.stance === 'attack') {
 				this.debug('Enter defense stance')
 				this.boost({def: 1, spd: 1, atk: -1, spa: -1}, source)
 				source.itemState.stance = 'defense';
@@ -1799,7 +1758,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Vespiquen"],
 		num: 0,
-		desc: "If held by a Vespiquen, will swap stance when using Heal Order or Defend Order and attacking moves.",
+		desc: "Vespiquen switches to Defense Stance on status moves and Attack Stance on damaging moves. Attack Order traps the target.",
 	},
 	whiscashcrest: {
 		name: "Whiscash Crest",
@@ -1811,7 +1770,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onTryHitPriority: 1,
 		onTryHit(target, source, move) {
 			if (target.species.id !== 'whiscash') return;
-			if (target !== source && move.type === 'Grass' && !this.suppressingAbility(target)) {
+			if (target !== source && move.type === 'Grass') {
 				if (!this.boost({atk: 1})) {
 					this.add('-immune', target, '[from] item: Whiscash Crest');
 				}
@@ -1864,7 +1823,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Zangoose"],
 		num: 0,
-		desc: "If held by a Zangoose, poisons user and restors HP if user is poisoned.",
+		desc: "If held by a Zangoose, poisons user and restores HP if user is poisoned.",
 	},
 	zoroarkcrest: {
 		name: "Zoroark Crest",
@@ -1924,19 +1883,19 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			move.target = 'allAdjacentFoes';
 			if (move.id === 'sacredfire' && pokemon.adjacentFoes().length > 1) {
 				for (const secondary of move.secondaries || []) {
-					if (secondary.status === 'brn') secondary.chance = 25;
+					if (secondary.status === 'brn') secondary.chance = 30;
 				}
 			}
 		},
 		onBasePower(basePower, source) {
-			if (source.species.id === 'entei') return this.chainModify([1000 + this.clampIntRange(source.hp, 300, 500), 1000]);
+			if (source.species.id === 'entei') return this.chainModify([1000 + this.clampIntRange(source.baseMaxhp, 300, 500), 1000]);
 		},
 		onTakeItem(item, pokemon) {
 			return !item.itemUser?.includes(pokemon.species.name);
 		},
 		itemUser: ["Entei"],
 		num: 0,
-		desc: "Entei boosts its moves by 30–50% based on current HP. Its Fire attacks hit adjacent foes.",
+		desc: "Entei boosts its moves by 30–50% based on maximum HP. Its Fire attacks hit adjacent foes.",
 	},
 	flygoncrest: {
 		name: "Flygon Crest",
@@ -1977,7 +1936,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Minun"],
 		num: 0,
-		desc: "Activates Minus and modifies physical damage for the holder and its allies.",
+		desc: "Activates Minus. Minun and its allies take 33% less damage from physical moves.",
 	},
 	pluslecrest: {
 		name: "Plusle Crest",
@@ -1995,35 +1954,21 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Plusle"],
 		num: 0,
-		desc: "Activates Plus and modifies physical damage for the holder and its allies.",
+		desc: "Activates Plus. Physical moves used by Plusle and its allies gain 33% power.",
 	},
 	raikoucrest: {
 		name: "Raikou Crest",
 		spritenum: -7,
 		onStart(pokemon) {
-			const item = pokemon.getItem();
-			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
+			if (pokemon.species.id !== 'raikou') return;
+			this.add('-item', pokemon, pokemon.getItem().name);
+			if (this.field.setTerrain('electricterrain', pokemon)) this.field.terrainState.raikou = true;
 		},
-		onAllySetStatus(status, target) {
-			if (this.effectState.target.species.id === 'raikou' && status.id === 'slp' && target.isGrounded()) return false;
+		onSwitchOut(pokemon) {
+			if (this.field.terrainState.source === pokemon && this.field.terrainState.raikou) this.field.clearTerrain();
 		},
-		onAllyBasePower(basePower, source, target, move) {
-			if (this.effectState.target.species.id !== 'raikou' || this.field.terrain === 'electricterrain') return;
-			const terrain = this.dex.moves.get('electricterrain').condition;
-			return terrain?.onBasePower?.call(this, basePower, source, target, move);
-		},
-		onAnyTryHit(target, source, move) {
-			const holder = this.effectState.target;
-			if (holder.species.id !== 'raikou' || this.field.terrain === 'electricterrain' || !source.isAlly(holder)) return;
-			const onTryHit = this.dex.moves.get('electricterrain').condition?.onTryHit;
-			if (typeof onTryHit === 'function') return onTryHit.call(this, target, source, move);
-		},
-		onAllyModifyMove(move, pokemon, target) {
-			if (this.effectState.target.species.id !== 'raikou' || this.field.terrain === 'electricterrain') return;
-			this.dex.moves.get('electricterrain').condition?.onModifyMove?.call(this, move, pokemon, target);
-		},
-		onAllyTryAddVolatile(status, target) {
-			if (this.effectState.target.species.id === 'raikou' && status.id === 'yawn' && target.isGrounded()) return false;
+		onFaint(pokemon) {
+			if (this.field.terrainState.source === pokemon && this.field.terrainState.raikou) this.field.clearTerrain();
 		},
 		onResidualOrder: 1,
 		onResidual(pokemon) {
@@ -2039,7 +1984,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		itemUser: ["Raikou"],
 		num: 0,
-		desc: "Raikou and its allies act as if rain and Electric Terrain are active.",
+		desc: "Raikou sets Electric Terrain for 5 turns or until it leaves. Raikou and its allies act as if rain is active.",
 	},
 	suicunecrest: {
 		name: "Suicune Crest",
@@ -2047,8 +1992,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			const item = pokemon.getItem();
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
-		},
-		onSwitchIn(pokemon) {
 			if (pokemon.species.id === 'suicune' && pokemon.side.addSideCondition('tailwind', pokemon)) {
 				pokemon.side.sideConditions['tailwind'].duration = 1;
 			}
@@ -2086,6 +2029,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			if (item.itemUser?.includes(pokemon.species.name)) this.add('-item', pokemon, item.name);
 		},
 		onSwitchIn(pokemon) {
+			if (pokemon.species.id === 'pangoro') this.add('-item', pokemon, pokemon.getItem().name);
 			if (pokemon.species.baseSpecies !== 'Zorua') return;
 			const evolution = this.dex.species.get(pokemon.species.id === 'zoruahisui' ? 'Zoroark-Hisui' : 'Zoroark');
 			const stats = this.spreadModify(evolution.baseStats, pokemon.set);
@@ -2920,10 +2864,6 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	pikashuniumz: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	poisoniumz: {
 		inherit: true,
 		isNonstandard: null,
@@ -3355,7 +3295,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onTakeItem: false,
 		zMove: true,
 		num: 0,
-		desc: "Paragon Interceptium Z moves.",
+		desc: "Grants Unleashed Power, Blinding Speed, Elysian Shield and Domain Shift.",
 	},
 	interceptiumzrenegade: {
 		name: "Interceptium Z (Renegade)",
@@ -3363,7 +3303,7 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onTakeItem: false,
 		zMove: true,
 		num: 0,
-		desc: "Renegade Interceptium Z moves.",
+		desc: "Grants Unleashed Power, Blinding Speed, Chthonic Malady and Domain Shift.",
 	},
 };
 

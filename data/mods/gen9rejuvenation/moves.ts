@@ -485,8 +485,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			return source.ateBerry || (source.species.id === 'swalot' && source.hasItem('swalotcrest'));
 		},
 		onAfterMove(source, target) {
-			if (source.species.id !== 'swalot' || !source.hasItem('swalotcrest') || !target?.hp) return;
-			if (this.actions.useMove('spitup', source, { target })) source.removeVolatile('stockpile');
+			if (source.species.id !== 'swalot' || !source.hasItem('swalotcrest') || !source.moveThisTurnResult) return;
+			if (!target?.hp) target = source.adjacentFoes()[0];
+			if (target && this.actions.useMove('spitup', source, {target})) source.removeVolatile('stockpile');
 		},
 	},
 	defog: {
@@ -2994,7 +2995,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			fieldItems: {
 				cellbattery: {
 					onSwitchIn(pokemon) {
-						if ((!this.field.battlefield)) pokemon.useItem();
+						if (!this.field.battlefield && pokemon.boosts.atk < 6) pokemon.useItem();
+					},
+					onTerrainChange(pokemon) {
+						if (!this.field.battlefield && pokemon.boosts.atk < 6) pokemon.useItem();
+					},
+					onBattlefieldChange(pokemon) {
+						if (!this.field.battlefield && pokemon.boosts.atk < 6) pokemon.useItem();
 					},
 				},
 			},
@@ -3894,8 +3901,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onTryAddVolatile(status, target, source, effect) {
 				if (effect?.id === 'ragingfury' && status.id === 'confusion') {
 					this.add('-activate', target, 'field: Volcanic Field');
+					return false;
 				}
-				return false;
 			},
 			onSetWeather(target, source, weather) {
 				if (['hail', 'snowscape'].includes(weather.id)) return false;
@@ -5228,6 +5235,30 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldItems: {
+				goldenapple: {
+					onAfterMoveSecondarySelf(pokemon, target, move) {
+						if (pokemon.species.id === 'pangoro' && move.totalDamage) this.heal(move.totalDamage / 4, pokemon);
+					},
+				},
+				souldew: {
+					onEffectiveness(typeMod, target, type, move) {
+						if (!target || !['Latios', 'Latias'].includes(target.species.baseSpecies)) return;
+						if (['Dark', 'Ghost'].includes(move.type)) return type === target.getTypes()[0] ? -1 : 0;
+					},
+					onBasePower(basePower, source, target, move) {
+						if (!['Latios', 'Latias'].includes(source.species.baseSpecies)) return;
+						if (['Dragon', 'Psychic'].includes(move.type)) return this.chainModify([4915, 4096]);
+						if (move.type === 'Dark') return this.chainModify(1.5);
+					},
+				},
+				nevermeltice: {
+					onSourceModifyAtk(atk, source, target, move) {
+						if (move?.type === 'Fire') return this.chainModify(0.66);
+					},
+					onSourceModifySpA(spa, source, target, move) {
+						if (move?.type === 'Fire') return this.chainModify(0.66);
+					},
+				},
 				empoleoncrest: {
 					onModifySpe(spe, pokemon) {
 						if (pokemon.species.id !== 'empoleon') return;
@@ -5699,10 +5730,21 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldItems: {
+				souldew: {
+					onEffectiveness(typeMod, target, type, move) {
+						if (!target || !['Latios', 'Latias'].includes(target.species.baseSpecies)) return;
+						if (['Dark', 'Ghost'].includes(move.type)) return type === target.getTypes()[0] ? -1 : 0;
+					},
+					onBasePower(basePower, source, target, move) {
+						if (!['Latios', 'Latias'].includes(source.species.baseSpecies)) return;
+						if (['Dragon', 'Psychic'].includes(move.type)) return this.chainModify([4915, 4096]);
+						if (move.type === 'Dark') return this.chainModify(1.5);
+					},
+				},
 				druddigoncrest: {
 					onTryHit(target, source, move) {
 						if (target.species.id !== 'druddigon' || source.hasAbility('wildfire')) return;
-						if (target !== source && move.type === 'Fire' && move.category !== 'Status' && !this.suppressingAbility(target)) {
+						if (target !== source && move.type === 'Fire' && move.category !== 'Status') {
 							if (!this.heal(target.baseMaxhp / 4)) {
 								this.add('-immune', target, '[from] item: Druddigon Crest');
 							}
@@ -7413,12 +7455,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				return 5;
 			},
-			onNegateImmunity(pokemon) {
-				if (pokemon.species.id !== 'torterra' || !pokemon.hasItem('torterracrest')) return false;
+			onNegateImmunity() {
+				return false;
 			},
 			onEffectivenessPriority: 1, // As taken from the inverse mod ruleset
 			onEffectiveness(typeMod, target, type, move) {
-				if (target?.species.id === 'torterra' && target.hasItem('torterracrest')) return;
 				// The effectiveness of Freeze Dry on Water isn't reverted
 				if ((move.id === 'freezedry' && type === 'Water') || (move.id === 'venamskiss' && type === 'Steel')) return;
 				if (move && !this.dex.getImmunity(move, type) && !target?.hasItem('ringtarget')) typeMod--;
@@ -7672,10 +7713,20 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldItems: {
+				goldenapple: {
+					onAfterMoveSecondarySelf(pokemon, target, move) {
+						if (pokemon.species.id === 'pangoro' && move.totalDamage) this.heal(move.totalDamage / 4, pokemon);
+					},
+				},
 				souldew: {
-					onSourceModifyDamage(damage, source, target, move) {
-						if (['Latios', 'Latias'].includes(target.species.baseSpecies) &&
-							['Dark', 'Ghost'].includes(move.type)) return this.chainModify(0.5);
+					onEffectiveness(typeMod, target, type, move) {
+						if (!target || !['Latios', 'Latias'].includes(target.species.baseSpecies)) return;
+						if (['Dark', 'Ghost'].includes(move.type)) return type === target.getTypes()[0] ? -1 : 0;
+					},
+					onBasePower(basePower, source, target, move) {
+						if (!['Latios', 'Latias'].includes(source.species.baseSpecies)) return;
+						if (['Dragon', 'Psychic'].includes(move.type)) return this.chainModify([4915, 4096]);
+						if (move.type === 'Dark') return this.chainModify(1.5);
 					},
 				},
 			},
@@ -8401,9 +8452,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			fieldItems: {
 				souldew: {
-					onSourceModifyDamage(damage, source, target, move) {
-						if (['Latios', 'Latias'].includes(target.species.baseSpecies) &&
-							['Dark', 'Ghost'].includes(move.type)) return this.chainModify(0.5);
+					onEffectiveness(typeMod, target, type, move) {
+						if (!target || !['Latios', 'Latias'].includes(target.species.baseSpecies)) return;
+						if (['Dark', 'Ghost'].includes(move.type)) return type === target.getTypes()[0] ? -1 : 0;
 					},
 					onBasePower(basePower, source, target, move) {
 						if (!['Latios', 'Latias'].includes(source.species.baseSpecies)) return;
@@ -8567,7 +8618,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (source.hasAbility('swordofruin') || ['bitterblade', 'bittermalice', 'freezingglare', 'oblivionwing', 'ruination'].includes(move.id)) {
 					target.trySetStatus('ptr', source, move);
 				}
-				if (source.hasAbility('darkaura')) this.heal(damage / 3, source, target, 'drain');
+				if (source.hasAbility('darkaura') || (source.species.id === 'pangoro' && source.hasItem('goldenapple'))) this.heal(damage / 3, source, target, 'drain');
 			},
 			onModifyCritRatio(ratio, source) {
 				if (source.volatiles['dragoncheer']) return ratio + 1;
@@ -9021,6 +9072,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						}
 						attacker.addVolatile('twoturnmove', defender);
 						return null;
+					},
+				},
+			},
+			fieldItems: {
+				dusknoircrest: {
+					onBasePower(basePower, pokemon) {
+						if (pokemon.species.id === 'dusknoir' && basePower <= 80) return this.chainModify(1.5);
 					},
 				},
 			},
@@ -10001,6 +10059,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				swarm: {
 					onModifyAtk(atk, attacker, defender, move) {
+						if (move?.type !== 'Bug') return;
 						this.debug('Swarm boost');
 						let modifier = 1.5;
 						if (this.field.battlefieldState.growth >= 3) modifier = 1.8;
@@ -10008,6 +10067,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						return this.chainModify(modifier);
 					},
 					onModifySpA(atk, attacker, defender, move) {
+						if (move?.type !== 'Bug') return;
 						this.debug('Swarm boost');
 						let modifier = 1.5;
 						if (this.field.battlefieldState.growth >= 3) modifier = 1.8;
@@ -10629,6 +10689,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				onUseItem(item, pokemon) {
 					this.boost({spa: 1});
 					pokemon.addVolatile('helpinghand');
+				},
+			},
+			fieldItems: {
+				dusknoircrest: {
+					onBasePower(basePower, pokemon) {
+						if (pokemon.species.id === 'dusknoir' && basePower <= 80) return this.chainModify(1.5);
+					},
 				},
 			},
 			fieldConditions: {
@@ -12031,11 +12098,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				swarm: {
 					onModifyAtk(atk, attacker, defender, move) {
+						if (move?.type !== 'Bug') return;
 						this.debug('Swarm boost');
 						let modifier = 1.5;
 						return this.chainModify(modifier);
 					},
 					onModifySpA(atk, attacker, defender, move) {
+						if (move?.type !== 'Bug') return;
 						this.debug('Swarm boost');
 						let modifier = 1.5;
 						return this.chainModify(modifier);
@@ -12357,7 +12426,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				};
 			},
 			onTryAddVolatile(status, target, source, effect) {
-				if (effect.effectType === 'Move' && effect.id === 'ragingfury' && status.id === 'confusion') {
+				if (effect?.effectType === 'Move' && effect.id === 'ragingfury' && status.id === 'confusion') {
 					return null
 				}
 			},
@@ -12710,6 +12779,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldItems: {
+				torterracrest: {
+					onAfterMoveSecondarySelf(pokemon, target, move) {
+						if (pokemon.species.id === 'torterra' && move.totalDamage && !pokemon.forceSwitchFlag) {
+							this.heal(move.totalDamage / 4, pokemon);
+						}
+					},
+				},
 				shellbell: {
 					onAfterMoveSecondarySelf(pokemon, target, move) {
 						let modifier = 2;
@@ -13459,11 +13535,19 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			fieldItems: {
 				ironball: {
+					onBattlefieldChange(pokemon) {
+						this.boost({spe: -2}, pokemon);
+					},
 					onEffectiveness(typeMod, target, type, move) {
 						return;
 					},
 					onModifySpe(spe) {
 						return;
+					},
+				},
+				magnet: {
+					onBattlefieldChange(pokemon) {
+						this.boost({spa: 1, spe: -1}, pokemon);
 					},
 				},
 			},
@@ -13682,7 +13766,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'seismictoss') move.damage = Math.floor(pokemon.level * 1.5);
 			},
 			onModifySpe(spe, pokemon) {
-				if (pokemon.hasItem('floatstone')) return this.chainModify(2);
+				if (pokemon.hasItem('floatstone')) return this.chainModify(1.2);
 			},
 			onChargeMove(pokemon, target, move) {
 				if (move.id === 'geomancy') {
@@ -13840,6 +13924,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 150,
 		category: "Special",
 		name: "Unleashed Power",
+		shortDesc: "Uses the user's Hidden Power type. Breaks screens.",
 		pp: 1,
 		priority: 0,
 		flags: {},
@@ -13874,6 +13959,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 80,
 		category: "Physical",
 		name: "Blinding Speed",
+		shortDesc: "Uses the user's primary type. Its ally moves next.",
 		pp: 1,
 		priority: 2,
 		flags: {protect: 1},
@@ -13915,6 +14001,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 0,
 		category: "Status",
 		name: "Domain Shift",
+		shortDesc: "Sets a random field or terrain for 5 turns.",
 		pp: 1,
 		priority: 0,
 		flags: {},
@@ -13947,6 +14034,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 0,
 		category: "Status",
 		name: "Elysian Shield",
+		shortDesc: "Raises both defenses by 1. Sets Aurora Veil for 5 turns.",
 		pp: 1,
 		priority: 0,
 		flags: {},
@@ -13971,6 +14059,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 0,
 		category: "Status",
 		name: "Chthonic Malady",
+		shortDesc: "Lowers both offenses by 2. Petrifies and torments the target.",
 		pp: 1,
 		priority: 0,
 		flags: {},

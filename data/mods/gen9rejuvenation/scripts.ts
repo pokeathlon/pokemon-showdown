@@ -263,7 +263,9 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 							const result = this.singleEvent('TryHit', target.getAbility(), target.abilityState, target, source, {...move, type});
 							if (!result) return result;
 						}
-						if ((type === 'Fire' && target.hasItem('druddigoncrest')) || (type === 'Grass' && target.hasItem('whiscashcrest'))) {
+						if ((type === 'Fire' && target.hasItem('druddigoncrest')) || (type === 'Grass' && target.hasItem('whiscashcrest')) ||
+							(type === 'Ground' && target.hasItem('skuntankcrest')) || (target.species.baseSpecies === 'Genesect' &&
+							this.field.isBattlefield('glitchfield') && target.getItem().onDrive === type)) {
 							const result = this.singleEvent('TryHit', target.getItem(), target.itemState, target, source, {...move, type});
 							if (!result) return result;
 						}
@@ -297,7 +299,9 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 					if (!pokemon.ignoringItem() && active.seed?.item === pokemon.item) pokemon.useItem();
 				};
 				item.onBattlefieldChange = function (this: Battle, pokemon: Pokemon) {
-					if (this.field.battlefield && !pokemon.ignoringItem() && this.field.getBattlefield().seed?.item === pokemon.item) pokemon.useItem();
+					if (pokemon.ignoringItem()) return;
+					const active = this.field.battlefield ? this.field.getBattlefield() : this.dex.conditions.get(this.field.effectiveTerrain(pokemon));
+					if (active.seed?.item === pokemon.item) pokemon.useItem();
 				};
 				item.onTerrainChange = function (this: Battle, pokemon: Pokemon) {
 					if (!this.field.battlefield && !pokemon.ignoringItem() && this.dex.conditions.get(this.field.effectiveTerrain(pokemon)).seed?.item === pokemon.item) pokemon.useItem();
@@ -447,13 +451,6 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			if (cleared && this.battlefieldState.weatherRainbow) this.clearBattlefield();
 			return cleared;
 		},
-		effectiveTerrain(this: Field, target) {
-			target ||= this.battle.event?.target;
-			if (target instanceof Pokemon && target.alliesAndSelf().some(p => p.species.id === 'raikou' && p.hasItem('raikoucrest'))) {
-				return this.battle.runEvent('TryTerrain', target) ? 'electricterrain' as ID : '';
-			}
-			return Field.prototype.effectiveTerrain.call(this, target);
-		},
 	},
 	pokemon: {
 		deductPP(move, amount, target) {
@@ -463,9 +460,16 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		},
 		getSwitchRequestData(forAlly) {
 			const entry = Pokemon.prototype.getSwitchRequestData.call(this, forAlly);
+			if (this.isActive && !this.transformed && !this.volatiles['powertrick'] && this.hasItem([
+				'castformcrest', 'claydolcrest', 'dedennecrest', 'delcattycrest', 'infernapecrest', 'magcargocrest',
+				'reunicluscrest', 'typhlosioncrest', 'goldenapple',
+			])) entry.stats = {...this.storedStats};
 			const reflector = this.ability === 'reflector' ? this.abilityState : this.volatiles['ability:reflector'];
 			return {
 				...entry,
+				hpType: interceptiumMoves[this.item] ? this.hpType : undefined,
+				innates: this.ability === 'silvallycrest' || this.itemState.disguiseAbility ?
+					Object.keys(this.volatiles).filter(id => id.startsWith('ability:')).map(id => id.slice(8)) : undefined,
 				mirrorBeamTypes: reflector && this.hasAbility('reflector') ? [...(reflector.types || []), this.baseSpecies.types[0]] : undefined,
 				happiness: this.species.id === 'luvdisc' && this.item === 'luvdisccrest' ? this.happiness : undefined,
 			};
@@ -519,7 +523,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		if ('smackdown' in this.volatiles) return true;
 		if ('groundingstomp' in this.volatiles) return true;
 		const item = (this.ignoringItem() ? '' : this.item);
-		if (item === 'ironball') return true;
+		if (item === 'ironball' && !this.battle.field.isBattlefield('deepearthfield')) return true;
 		// If a Fire/Flying type uses Burn Up and Roost, it becomes ???/Flying-type, but it's still grounded.
 		if (!negateImmunity && this.hasType('Flying') && !(this.hasType('???') && 'roost' in this.volatiles)) return false;
 		if (this.hasAbility(['levitate', 'eelevate', 'solaridol', 'lunaridol', 'gravitycontrol']) && !this.battle.suppressingAbility(this)) return null;
