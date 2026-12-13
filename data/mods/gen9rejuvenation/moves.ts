@@ -9635,24 +9635,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifySpAPriority: -100,
-			onModifySpA(spa, source) {
-				if (this.effectState.comparingStats) return;
-				this.effectState.comparingStats = true;
-				try {
-					return Math.max(spa, source.getStat('spd'));
-				} finally {
-					delete this.effectState.comparingStats;
-				}
+			onModifySpA(spa, source, target, move) {
+				if (move?.effectType !== 'Move') return;
+				return Math.max(spa, source.getStat('spd'));
 			},
 			onModifySpDPriority: -100,
-			onModifySpD(spd, target) {
-				if (this.effectState.comparingStats) return;
-				this.effectState.comparingStats = true;
-				try {
-					return Math.max(spd, target.getStat('spa'));
-				} finally {
-					delete this.effectState.comparingStats;
-				}
+			onModifySpD(spd, target, source) {
+				if (!source) return;
+				const spa = target.calculateStat('spa', target.boosts.spa);
+				return Math.max(spd, this.runEvent('ModifySpA', target, source, this.effect, spa));
 			},
 			onModifyCritRatio(critRatio, source, target, move) {
 				if (source.baseStoredStats['spe'] > target.baseStoredStats['spe']) return critRatio + 1;
