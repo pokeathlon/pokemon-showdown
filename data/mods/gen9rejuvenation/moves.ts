@@ -4088,7 +4088,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				item: 'elementalseed',
 				onUseItem(item, pokemon) {
 					this.boost({spe: 2})
-					if (pokemon.isGrounded()) this.damage(pokemon.baseMaxhp / 8, pokemon);
+					if (pokemon.isGrounded()) this.damage(pokemon.baseMaxhp / [8, 8, 6, 4][pokemon.side.sideConditions['spikes']?.layers || 0], pokemon);
 				},
 			},
 			fieldItems: {
@@ -4756,7 +4756,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				onUseItem(item, pokemon) {
 					this.boost({spe: 1})
 					this.actions.useMove('aquaring', pokemon, {target: pokemon})
-					pokemon.trySetStatus('psn')
+					pokemon.trySetStatus('tox', pokemon);
 				},
 			},
 			fieldAbilities: {
@@ -6625,7 +6625,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			seed: {
 				item: 'magicalseed',
 				onUseItem(item, pokemon) {
-					this.actions.useMove('kingsshield', pokemon, {target: pokemon});
+					pokemon.addVolatile('kingsshield');
 				},
 			},
 			fieldConditions: {
@@ -8368,7 +8368,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				item: 'magicalseed',
 				onUseItem(item, pokemon) {
 					this.boost({def: 1, spd: 1, spe: 1});
-					pokemon.addVolatile('perishsong');
+					if (!pokemon.hasAbility(['goodasgold', 'soundproof'])) pokemon.addVolatile('perishsong');
 				},
 			},
 			fieldItems: {
@@ -9175,7 +9175,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				item: 'syntheticseed',
 				onUseItem(item, pokemon) {
 					this.boost({spd: 1});
-					pokemon.addVolatile('magnetrise');
+					if (pokemon.addVolatile('magnetrise')) pokemon.volatiles['magnetrise'].duration = 5;
 				},
 			},
 			fieldMoves: {
@@ -9358,7 +9358,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			seed: {
 				item: 'syntheticseed',
 				onUseItem(item, pokemon) {
-					this.boost({def: 1});
+					this.boost({def: 1, spd: 1});
 					pokemon.setType('???')
 					this.add('-start', pokemon, 'typechange', '???');
 				},
@@ -10363,8 +10363,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			seed: {
 				item: 'syntheticseed',
 				onUseItem(item, pokemon) {
-					this.boost({atk: 2});
-					pokemon.addVolatile('taunt');
+					this.boost({atk: 1});
+					if (pokemon.addVolatile('taunt')) pokemon.volatiles['taunt'].duration = 4;
 				},
 			},
 			fieldAbilities: {
@@ -11511,7 +11511,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			seed: {
 				item: 'telluricseed',
 				onUseItem(item, pokemon) {
-					this.actions.useMove('banefulbunker', pokemon, {target: pokemon});
+					pokemon.addVolatile('banefulbunker');
 				},
 			},
 			fieldConditions: {
@@ -11923,7 +11923,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			seed: {
 				item: 'telluricseed',
 				onUseItem(item, pokemon) {
-					this.actions.useMove('spikyshield', pokemon, {target: pokemon});
+					pokemon.addVolatile('spikyshield');
 				},
 			},
 			fieldMoves: {
@@ -12162,10 +12162,25 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				item: 'telluricseed',
 				onUseItem(item, pokemon) {
 					this.boost({def: 1});
-					this.actions.useMove('shelltrap', pokemon, {target: pokemon});
+					pokemon.addVolatile('shelltrap', pokemon, item);
 				},
 			},
 			fieldConditions: {
+				shelltrap: {
+					onHit(pokemon, source, move) {
+						if (pokemon.isAlly(source) || move.category !== 'Physical') return;
+						this.effectState.gotHit = true;
+						const action = this.queue.willMove(pokemon);
+						if (action?.move.id === 'shelltrap') this.queue.prioritizeAction(action);
+						else if (this.effectState.sourceEffect?.id === 'telluricseed') this.effectState.triggered = true;
+					},
+					onAnyAfterMove() {
+						const pokemon = this.effectState.target;
+						if (!this.effectState.triggered || !pokemon.hp) return;
+						this.actions.useMove('shelltrap', pokemon, {sourceEffect: this.effectState.sourceEffect});
+						pokemon.removeVolatile('shelltrap');
+					},
+				},
 				tailwind: {
 					durationCallback(target, source, effect) {
 						this.field.setWeather('deltastream');
@@ -12938,7 +12953,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				onUseItem(item, pokemon) {
 					this.boost({def: 2});
 					const typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('stealthrock')), -6, 6);
-					this.damage(pokemon.maxhp * (2 ** typeMod) / 8);
+					this.damage(pokemon.maxhp * (2 ** typeMod) / 4);
 				},
 			},
 			fieldAbilities: {
