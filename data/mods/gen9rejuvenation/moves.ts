@@ -922,7 +922,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			noCopy: true,
 			onStart(pokemon) {
-				if (pokemon.status !== 'slp' && !pokemon.hasAbility('comatose')) {
+				if (pokemon.status !== 'slp' && !pokemon.hasAbility('comatose') && !pokemon.foes().some(foe => foe.hasAbility('worldofnightmares'))) {
 					return false;
 				}
 				this.add('-start', pokemon, 'Nightmare');
@@ -3030,16 +3030,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					};
 					},
 				},
-				slowstart: {
-					onResidual(pokemon) {
-						if (!pokemon.activeTurns && this.effectState.duration) {
-							this.effectState.duration += 1;
-						}
-						if ((!this.field.battlefield) && this.effectState.duration) {
-							this.effectState.duration -= 1;
-						}
-					},
-				},
 			},
 			fieldMoves: {
 				dive: {
@@ -3110,6 +3100,17 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				slowstart: {
+					onResidual(pokemon) {
+						if (pokemon.activeTurns && this.effectState.counter) {
+							this.effectState.counter -= this.field.battlefield ? 1 : 2;
+							if (this.effectState.counter <= 0) {
+								this.add('-end', pokemon, 'Slow Start');
+								delete this.effectState.counter;
+							}
+						}
+					},
+				},
 				battery: {
 					onAllyBasePower(basePower, attacker, defender, move) {
 						if (attacker === this.effectState.target || move.category !== 'Special') return;
@@ -3175,11 +3176,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 				transistor: {
-					onSourceModifyDamage(damage, source, target, move) {
-						if ((!this.field.battlefield) && move.type === 'Ground') {
-							this.debug('Transistor weaken');
-							return this.chainModify(0.5);
-						}
+					onModifyAtk(atk, attacker, defender, move) {
+						if (move?.type === 'Electric') return this.chainModify(this.field.battlefield ? [5325, 4096] : 1.6);
+					},
+					onModifySpA(spa, attacker, defender, move) {
+						if (move?.type === 'Electric') return this.chainModify(this.field.battlefield ? [5325, 4096] : 1.6);
 					},
 				},
 				surgesurfer: {
@@ -3790,6 +3791,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						if (move.type === 'Fire') return this.chainModify(2);
 					},
 				},
+				flareboost: {
+					onBasePower(basePower, attacker, defender, move) {
+						if (move.category === 'Special') return this.chainModify(1.5);
+					},
+				},
 				blaze: {
 					onModifyAtk(atk, attacker, defender, move) {
 						if (move.type === 'Fire') {
@@ -4345,24 +4351,24 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 				surgesurfer: {
-					onModifySpe(spe) {
-						return this.chainModify(2);
+					onModifySpe(spe, pokemon) {
+						if (pokemon.isGrounded() || this.field.isTerrain('electricterrain')) return this.chainModify(2);
 					},
 				},
 				swiftswim: {
 					onModifySpe(spe, pokemon) {
-						return this.chainModify(2);
+						if (pokemon.isGrounded() || ['raindance', 'primordialsea'].includes(pokemon.effectiveWeather())) return this.chainModify(2);
 					},
 				},
 				torrent: {
 					onModifyAtk(atk, attacker, defender, move) {
-						if (move.type === 'Water') {
+						if (move.type === 'Water' && (attacker.isGrounded() || attacker.hp <= attacker.maxhp / 3)) {
 							this.debug('Torrent boost');
 							return this.chainModify(1.5);
 						}
 					},
 					onModifySpA(atk, attacker, defender, move) {
-						if (move.type === 'Water') {
+						if (move.type === 'Water' && (attacker.isGrounded() || attacker.hp <= attacker.maxhp / 3)) {
 							this.debug('Torrent boost');
 							return this.chainModify(1.5);
 						}
@@ -4480,7 +4486,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifySpe(spe, pokemon) {
-				if (!pokemon.hasType('Water') && !pokemon.hasAbility(['surgesurfer', 'swiftswim'])) {
+				if (pokemon.isGrounded() && !pokemon.hasType('Water') && !pokemon.hasAbility(['surgesurfer', 'swiftswim'])) {
 					return this.chainModify(0.75);
 				}
 			},
@@ -4607,11 +4613,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						if (pokemon.species.id === 'wishiwashi') {
 							pokemon.formeChange('Wishiwashi-School');
 						}
-					},
-				},
-				surgesurfer: {
-					onModifySpe(spe) {
-						return this.chainModify(2);
 					},
 				},
 				swiftswim: {
@@ -4805,7 +4806,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				toxicboost: {
 					onBasePower(basePower, attacker, defender, move) {
-						if (move.category === 'Physical') {
+						if (move.category === 'Physical' && (attacker.isGrounded() || attacker.status === 'psn' || attacker.status === 'tox')) {
 							return this.chainModify(1.5);
 						}
 					},
@@ -4828,13 +4829,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 				surgesurfer: {
-					onModifySpe(spe) {
-						return this.chainModify(2);
+					onModifySpe(spe, pokemon) {
+						if (pokemon.isGrounded() || this.field.isTerrain('electricterrain')) return this.chainModify(2);
 					},
 				},
 				swiftswim: {
 					onModifySpe(spe, pokemon) {
-						return this.chainModify(2);
+						if (pokemon.isGrounded() || ['raindance', 'primordialsea'].includes(pokemon.effectiveWeather())) return this.chainModify(2);
 					},
 				},
 				gooey: {
@@ -5597,7 +5598,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				galewings: {
 					onModifyPriority(priority, pokemon, target, move) {
-						return priority + 1;
+						if (move.type === 'Flying') return priority + 1;
 					},
 				},
 			},
@@ -5807,7 +5808,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				flareboost: {
 					onBasePower(basePower, attacker, defender, move) {
-						return this.chainModify(1.5);
+						if (move.category === 'Special') return this.chainModify(1.5);
 					},
 				},
 				flashfire: {
@@ -5897,10 +5898,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					onResidual(pokemon) {
 						for (const foe of pokemon.foes()) {
 							if (foe.hasType('Fire')) continue;
-							let divisor = (foe.status === 'brn' && !(foe.species.id === 'suicune' && foe.hasItem('suicunecrest'))) ||
-								pokemon.volatiles['partiallytrapped']?.sourceEffect?.id === 'firespin' ? 8 : 16;
-							divisor = 6;
-							this.damage(foe.baseMaxhp / divisor, foe, pokemon);
+							this.damage(foe.baseMaxhp / 6, foe, pokemon);
 						}
 					},
 				},
@@ -6297,9 +6295,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				wonderskin: {
 					onModifyAccuracy(accuracy, target, source, move) {
 						if (move.category === 'Status' && typeof accuracy === 'number') {
-							this.debug('Wonder Skin - modifying accuracy');
-							const val = 0;
-							return val
+							return 0;
 						}
 					},
 				},
@@ -6451,6 +6447,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				state.crystalIndex = (state.crystalIndex + 1) % state.crystalTypes.length;
 			},
 			effectType: "Battlefield",
+			fieldAbilities: {
+				terashell: {
+					onSourceModifyDamage(damage, source, target, move) {
+						if (target.abilityState.resisted) return this.chainModify(0.5);
+					},
+				},
+			},
 			duration: 5,
 			durationCallback(source, effect) {
 				if (source?.hasItem('amplifieldrock')) {
@@ -7212,18 +7215,25 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						return modifiedDuration;
 					},
 				},
-				worldofnightmares: {
-					onResidual(pokemon) {
-						let mod = 1;
-						mod = 2;
-						if (this.effectState.stage < 31) {
-							this.effectState.stage++;
-						}
-						this.damage(this.clampIntRange(pokemon.baseMaxhp * mod / 32, 1) * this.effectState.stage);
-					},
-				},
 			},
 			fieldAbilities: {
+				worldofnightmares: {
+					onResidual(pokemon) {
+						for (const foe of pokemon.foes()) {
+							this.damage(Math.floor(foe.baseMaxhp / 32) * Math.min(64, foe.activeTurns) * 2, foe, pokemon);
+						}
+					},
+				},
+				protosynthesis: {
+					onWeatherChange(pokemon) {
+						pokemon.addVolatile('protosynthesis');
+					},
+				},
+				quarkdrive: {
+					onTerrainChange(pokemon, source, effect) {
+						pokemon.addVolatile('quarkdrive');
+					},
+				},
 				hadronengine: {
 					onModifySpA() {
 						return this.chainModify([5461, 4096]);
@@ -7606,7 +7616,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onBasePowerPriority: 6,
 			onBasePower(basePower, attacker, defender, move) {
-				if (move.type === 'Psychic' && attacker.isGrounded() && !attacker.isSemiInvulnerable()) {
+				if (move.type === 'Psychic' && (attacker.isGrounded() || attacker.hasAbility(['solaridol', 'lunaridol'])) && !attacker.isSemiInvulnerable()) {
 					this.debug('psychic terrain boost');
 					this.hint("The Psychic Terrain strenghened the attack!")
 					if (this.field.isBattlefield(['blessedfield', 'glitchfield'])) this.chainModify(1.5 / 1.2);
@@ -7632,9 +7642,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onModifyAccuracyPriority: 10,
 			onModifyAccuracy(accuracy, target, source, move) {
-				if (!this.field.battlefield && move.category === 'Status' && typeof accuracy === 'number' && target.hasAbility('magician')) {
+				if (!this.field.battlefield && move.category === 'Status' && typeof accuracy === 'number' && target.hasAbility('magician') && !this.suppressingAbility(target)) {
 					this.debug('Setting accuracy to 50');
-					return 50;
+					return Math.min(accuracy, 50);
 				}
 			},
 			onModifySpePriority: 10,
@@ -8277,7 +8287,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				flowerveil: {
 					onAllyTryBoost(boost, target, source, effect) {
-						if ((source && target === source) || !target.hasType('Grass')) return;
+						if (source && target === source) return;
 						let showMsg = false;
 						let i: BoostID;
 						for (i in boost) {
@@ -9538,13 +9548,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						if (move?.effectType === 'Move' && !target.activeTurns) return this.chainModify(2);
 					},
 				},
-				quarkdrive: {
-					onTerrainChange(pokemon, source, effect) {
-						pokemon.addVolatile('quarkdrive');
-					},
-				},
+
 				pixilate: {
 					onModifyType: null,
+					onBasePower(basePower, pokemon, target, move) {
+						if (move.type === 'Normal' && this.dex.moves.get(move.id).type === 'Normal') {
+							return this.chainModify(this.field.isTerrain('mistyterrain') ? 1.5 : 1.2);
+						}
+					},
 				},
 				download: {
 					onStart(pokemon) {
@@ -10029,20 +10040,20 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				overgrow: {
 					onModifyAtk(atk, attacker, defender, move) {
-						if (move.type === 'Grass' && (attacker.hp <= attacker.maxhp / 3 || (attacker.hp <= attacker.maxhp * 2 / 3 && (this.field.battlefieldState.growth === 2) || (this.field.battlefieldState.growth >= 3)))) {
+						if (move.type === 'Grass' && (attacker.hp <= attacker.maxhp / 3 || this.field.battlefieldState.growth >= 3 ||
+							(this.field.battlefieldState.growth === 2 && attacker.hp <= attacker.maxhp * 0.67))) {
 							this.debug('Overgrow boost');
 							let modifier = 1.5;
-							if (this.field.battlefieldState.growth === 3) modifier = 1.6;
 							if (this.field.battlefieldState.growth === 4) modifier = 1.8;
 							if (this.field.battlefieldState.growth === 5) modifier = 2;
 							return this.chainModify(modifier);
 						}
 					},
 					onModifySpA(atk, attacker, defender, move) {
-						if (move.type === 'Grass' && (attacker.hp <= attacker.maxhp / 3 || (attacker.hp <= attacker.maxhp * 2 / 3 && (this.field.battlefieldState.growth === 2) || (this.field.battlefieldState.growth >= 3)))) {
+						if (move.type === 'Grass' && (attacker.hp <= attacker.maxhp / 3 || this.field.battlefieldState.growth >= 3 ||
+							(this.field.battlefieldState.growth === 2 && attacker.hp <= attacker.maxhp * 0.67))) {
 							this.debug('Overgrow boost');
 							let modifier = 1.5;
-							if (this.field.battlefieldState.growth === 3) modifier = 1.6;
 							if (this.field.battlefieldState.growth === 4) modifier = 1.8;
 							if (this.field.battlefieldState.growth === 5) modifier = 2;
 							return this.chainModify(modifier);
@@ -10053,7 +10064,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					onAnyModifyDamage(damage, source, target, move) {
 						if ((target === this.effectState.target || (target.isAlly(this.effectState.target) && target.hasType('Grass'))) && this.field.battlefieldState.growth >= 3) {
 							this.hint('The Flower Veil softened the attack!');
-							return this.chainModify(0.5);
+							return this.chainModify(0.75);
 						}
 					},
 				},
@@ -10079,10 +10090,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					onResidual(pokemon) {
 						for (const foe of pokemon.foes()) {
 							if (foe.hasType('Fire')) continue;
-							let divisor = (foe.status === 'brn' && !(foe.species.id === 'suicune' && foe.hasItem('suicunecrest'))) ||
-								pokemon.volatiles['partiallytrapped']?.sourceEffect?.id === 'firespin' ? 8 : 16;
-							divisor = 6;
-							this.damage(foe.baseMaxhp / divisor, foe, pokemon);
+							this.damage(foe.baseMaxhp / 6, foe, pokemon);
 						}
 					},
 				},
@@ -10286,7 +10294,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				};
 			},
 			onModifySpe(spe, pokemon) {
-				if (this.field.battlefieldState.growth >= 4 && pokemon.hasAbility('chlorophyll') && !['sunnyday', 'desolateland'].includes(pokemon.effectiveWeather())) {
+				if (this.field.battlefieldState.growth >= 4 && pokemon.hasAbility('chlorophyll') &&
+					!(pokemon.species.id === 'leafeon' && pokemon.hasItem('leafeoncrest')) && !['sunnyday', 'desolateland'].includes(pokemon.effectiveWeather())) {
 					return this.chainModify(2);
 				}
 			},
@@ -10587,18 +10596,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.2);
 				}
 			},
-			onTryHit(pokemon, target, move) {
-				if (move.ohko && target.hasAbility('stalwart')) {
-					this.add('-immune', pokemon, '[from] ability: Stalwart');
+			onTryHit(target, source, move) {
+				if (move.ohko && target.hasAbility('stalwart') && !this.suppressingAbility(target)) {
+					this.add('-immune', target, '[from] ability: Stalwart');
 					return null;
 				}
 			},
 			onDamagePriority: -30,
 			onDamage(damage, target, source, effect) {
 				if (effect.id === 'spikyshield') return damage * 2;
-				if (target.hasAbility('stalwart') && target.hp === target.maxhp && damage >= target.hp && effect && effect.effectType === 'Move') {
+				if (target.hasAbility('stalwart') && !this.suppressingAbility(target) && target.hp === target.maxhp && damage >= target.hp && effect && effect.effectType === 'Move') {
 					this.add('-ability', target, 'Stalwart');
-					this.hint(`${target.name} hung on with Stalward in the Colosseum!`)
+					this.hint(`${target.name} hung on with Stalwart in the Colosseum!`)
 					return target.hp - 1;
 				};
 				if (effect.effectType !== 'Move' && target.hasAbility('wonderguard')) {
@@ -10709,6 +10718,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				technician: {
 					onBasePower(basePower) {
 						if (this.modify(basePower, this.event.modifier) <= 80) return this.chainModify(1.5);
+					},
+				},
+				punkrock: {
+					onBasePower(basePower, pokemon, target, move) {
+						if (move.flags.sound) return this.chainModify(1.5);
 					},
 				},
 				junglebeat: {
@@ -11649,7 +11663,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				toxicboost: {
 					onBasePower(basePower, attacker, defender, move) {
-						if (move.category === 'Physical') {
+						if (move.category === 'Physical' && (attacker.isGrounded() || attacker.status === 'psn' || attacker.status === 'tox')) {
 							return this.chainModify(1.5);
 						}
 					},
@@ -11778,6 +11792,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				protosynthesis: {
+					onWeatherChange(pokemon) {
+						pokemon.addVolatile('protosynthesis');
+					},
+				},
 				sandforce: {
 					onBasePower(basePower, attacker, defender, move) {
 						if (move.type === 'Rock' || move.type === 'Ground' || move.type === 'Steel') {
@@ -12124,10 +12143,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					onResidual(pokemon) {
 						for (const foe of pokemon.foes()) {
 							if (foe.hasType('Fire')) continue;
-							let divisor = (foe.status === 'brn' && !(foe.species.id === 'suicune' && foe.hasItem('suicunecrest'))) ||
-								pokemon.volatiles['partiallytrapped']?.sourceEffect?.id === 'firespin' ? 8 : 16;
-							divisor = 6;
-							this.damage(foe.baseMaxhp / divisor, foe, pokemon);
+							this.damage(foe.baseMaxhp / 6, foe, pokemon);
 						}
 					},
 				},
@@ -12288,6 +12304,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				galewings: {
+					onModifyPriority(priority, pokemon, target, move) {
+						if (move.type === 'Flying' && (pokemon.hp === pokemon.maxhp || this.field.isWeather('deltastream'))) return priority + 1;
+					},
+				},
 				firemane: {
 					onModifyAtk(stat, attacker, defender, move) {
 						if (move.type === 'Fire') return this.chainModify(2);
@@ -12305,23 +12326,17 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 				blaze: {
-					onUpdate(pokemon) {
-						if (this.field.battlefieldState.erupt  && !pokemon.abilityState.blaze) pokemon.abilityState.blaze = true;
+					onModifyAtk(atk, attacker, defender, move) {
+						if (move.type === 'Fire' && (attacker.hp <= attacker.maxhp / 3 || attacker.abilityState.blaze)) return this.chainModify(1.5);
+					},
+					onModifySpA(spa, attacker, defender, move) {
+						if (move.type === 'Fire' && (attacker.hp <= attacker.maxhp / 3 || attacker.abilityState.blaze)) return this.chainModify(1.5);
 					},
 				},
 				iceface: {
 					onSwitchIn(pokemon) {
 						this.add('-activate', pokemon, 'ability: Ice Face');
 						this.effectState.busted = true;
-					},
-				},
-				magmaarmor: {
-					onUpdate(pokemon) {
-						if (pokemon.status === 'frz') {
-							this.add('-activate', pokemon, 'ability: Magma Armor');
-							pokemon.cureStatus();
-						};
-						if (this.field.battlefieldState.erupt  && !pokemon.abilityState.active) pokemon.abilityState.active = true;
 					},
 				},
 				coalfurnace: {
@@ -12430,25 +12445,29 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return null
 				}
 			},
-			onModifyPriority(priority, pokemon, target, move) {
-				if (move?.type === 'Flying' && pokemon.hasAbility('galewings') && this.field.isWeather('deltastream')) return priority + 1;
-			},
 			onDamage(damage, target, source, effect) {
 				if (effect && effect.id === 'stealthrock') {
 					const typeMod = this.dex.getEffectiveness('Fire', target);
 					return Math.floor(target.maxhp * (2 ** typeMod) / 8);
 				}
 			},
-			onUpdate(pokemon) {
+			onFieldResidual() {
 				if (this.field.battlefieldState.erupt) {
 					for (const poke of this.getAllActive()) {
-						if (poke.hasAbility(['battlearmor', 'blaze', 'flareboost', 'flamebody', 'flashfire', 'magicguard', 'magmaarmor', 'prismarmor', 'shellarmor', 'solidrock', 'sturdy', 'waterbubble', 'wonderguard'])) continue;
-						if (poke.side.sideConditions['arenitewall'] || poke.side.sideConditions['wideguard'] || poke.volatiles['aquaring']) continue;
-						const typeMod = this.clampIntRange(poke.runEffectiveness(this.dex.getActiveMove('flamethrower')), -6, 6);
-						let modifier = poke.volatiles['tarshot']? 2 : 1
-						this.hint(`${poke.name} is hurt by the eruption!`)
-						this.damage(poke.maxhp * (2 ** typeMod) * modifier / 8);
-
+						if (!poke.hasType('Fire') && !poke.side.sideConditions['arenitewall'] && !poke.side.sideConditions['wideguard'] &&
+							!poke.volatiles['aquaring'] && !poke.hasAbility(['battlearmor', 'blaze', 'flareboost', 'flamebody', 'flashfire',
+								'magicguard', 'magmaarmor', 'prismarmor', 'shellarmor', 'solidrock', 'sturdy', 'waterbubble', 'wonderguard'])) {
+							const typeMod = this.dex.getEffectiveness('Fire', poke);
+							let modifier = poke.volatiles['tarshot'] ? 2 : 1;
+							if (poke.hasAbility('thickfat')) modifier /= 2;
+							this.hint(`${poke.name} is hurt by the eruption!`);
+							this.damage(poke.maxhp * (2 ** typeMod) * modifier / 8, poke);
+							if (!poke.hp) continue;
+						}
+						if (poke.hasAbility('blaze') && !poke.abilityState.blaze) {
+							poke.abilityState.blaze = true;
+							this.add('-start', poke, 'ability: Blaze');
+						}
 						if (poke.hasAbility('flareboost')) this.boost({spa: 1}, poke);
 						if (poke.hasAbility('flashfire')) poke.addVolatile('flashfire');
 						if (poke.hasAbility('magmaarmor')) this.boost({def: 1, spd: 1}, poke);
@@ -12566,7 +12585,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				toxicboost: {
 					onBasePower(basePower, attacker, defender, move) {
-						if (move.category === 'Physical') {
+						if (move.category === 'Physical' && (attacker.isGrounded() || attacker.status === 'psn' || attacker.status === 'tox')) {
 							return this.chainModify(1.5);
 						}
 					},
@@ -12899,13 +12918,16 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.2);
 				}
 			},
+			onAccuracy(accuracy, target, source, move) {
+				if (typeof accuracy !== 'number' || move.ohko || target.hasAbility(['asoneglastrier', 'asonespectrier', 'unnerve'])) return;
+				if (source.hasAbility(['innerfocus', 'owntempo', 'purepower', 'sandveil', 'stalwart', 'steadfast'])) {
+					if (target.hasAbility('wonderskin') && move.category === 'Status' && move.accuracy !== true) return Math.min(move.accuracy, 50);
+					return move.accuracy;
+				}
+			},
 			onModifyMove(move, pokemon, target) {
 				if (move.id === 'strength') move.fieldType = 'Psychic';
 				if (move.id === 'arenitewall') move.onTry = undefined;
-				if (pokemon.hasAbility(['innerfocus', 'owntempo', 'purepower', 'sandveil', 'stalwart', 'steadfast']) && !target?.hasAbility(['asoneglastrier', 'asonespectrier', 'unnerve'])) {
-					move.ignoreAccuracy = true;
-					move.ignoreEvasion = true;
-				};
 				if (move.id === 'strength') move.type = 'Fighting';
 				if (move.id === 'calmmind') move.boosts = {spa: 2, spd: 2};
 				if (move.id === 'focusblast') move.accuracy = 90;
@@ -13211,7 +13233,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				galewings: {
 					onModifyPriority(priority, pokemon, target, move) {
-						if ((move?.type === 'Flying' && pokemon.hp === pokemon.maxhp) || this.field.isWeather('deltastream')) return priority + 1;
+						if (move.type === 'Flying' && (pokemon.hp === pokemon.maxhp || this.field.isWeather('deltastream'))) return priority + 1;
 					},
 				},
 			},
@@ -13391,7 +13413,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				galewings: {
 					onModifyPriority(priority, pokemon, target, move) {
-						if ((move?.type === 'Flying' && pokemon.hp === pokemon.maxhp) || this.field.isWeather('deltastream')) return priority + 1;
+						if (move.type === 'Flying' && (pokemon.hp === pokemon.maxhp || this.field.isWeather('deltastream'))) return priority + 1;
 					},
 				},
 			},
@@ -13551,14 +13573,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 			},
-			fieldConditions: {
+			fieldAbilities: {
 				slowstart: {
-					onStart: null,
 					onModifyAtk: null,
 					onModifySpe: null,
 				},
-			},
-			fieldAbilities: {
 				powerspot: {
 					onAllyBasePower(basePower, attacker, defender, move) {
 						if (attacker !== this.effectState.target) {

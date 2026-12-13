@@ -25,6 +25,12 @@ const silvabilities: {[k: string]: string} = {
 };
 
 export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDataTable = {
+	protosynthesis: {
+		inherit: true,
+		onBattlefieldChange(pokemon) {
+			this.singleEvent('WeatherChange', this.effect, this.effectState, pokemon);
+		},
+	},
 	quarkdrive: {
 		inherit: true,
 		onBattlefieldChange(pokemon) {
@@ -126,32 +132,6 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			}
 		},
 	},
-	slowstart: {
-		inherit: true,
-		condition: {
-			duration: 5,
-			onResidualOrder: 28,
-			onResidualSubOrder: 2,
-			onStart(target) {
-				this.add('-start', target, 'ability: Slow Start');
-			},
-			onResidual(pokemon) {
-				if (!pokemon.activeTurns && this.effectState.duration) {
-					this.effectState.duration += 1;
-				}
-			},
-			onModifyAtkPriority: 5,
-			onModifyAtk(atk, pokemon) {
-				return this.chainModify(0.5);
-			},
-			onModifySpe(spe, pokemon) {
-				return this.chainModify(0.5);
-			},
-			onEnd(target) {
-				this.add('-end', target, 'Slow Start');
-			},
-		},
-	},
 	chlorophyll: {
 		inherit: true,
 		onModifySpe(spe, pokemon) {
@@ -203,21 +183,6 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 				this.add('-block', target, 'ability: Pastel Veil', '[of] ' + effectHolder);
 			}
 			return false;
-		},
-	},
-	blaze: {
-		inherit: true,
-		onModifyAtk(atk, attacker, defender, move) {
-			if (move.type === 'Fire' && (attacker.hp <= attacker.maxhp / 3 || attacker.abilityState.blaze)) {
-				this.debug('Blaze boost');
-				return this.chainModify(1.5);
-			}
-		},
-		onModifySpA(atk, attacker, defender, move) {
-			if (move.type === 'Fire' && (attacker.hp <= attacker.maxhp / 3 || attacker.abilityState.blaze)) {
-				this.debug('Blaze boost');
-				return this.chainModify(1.5);
-			}
 		},
 	},
 	iceface: {
@@ -360,14 +325,6 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			}
 		},
 	},
-	flareboost: {
-		inherit: true,
-		onBasePower(basePower, attacker, defender, move) {
-			if ((attacker.status === 'brn' && move.category === 'Special')) {
-				return this.chainModify(1.5);
-			}
-		},
-	},
 	flashfire: {
 		inherit: true,
 		condition: {
@@ -399,15 +356,6 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		onTryHit(target, source, move) {
 			const onTryHit = BaseAbilities.wellbakedbody.onTryHit;
 			if (typeof onTryHit === 'function') return onTryHit.call(this, target, source, move);
-		},
-	},
-	magmaarmor: {
-		inherit: true,
-		onTryHit(target, source, move) {
-			if (target !== source && target.abilityState.active && move.type === 'Fire') {
-				this.add('-immune', target, '[from] ability: Magma Armor');
-				return null;
-			}
 		},
 	},
 	solarpower: {
@@ -490,8 +438,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		onModifyAccuracy(accuracy, target, source, move) {
 			if (move.category === 'Status' && typeof accuracy === 'number') {
 				this.debug('Wonder Skin - modifying accuracy');
-				const val = 50;
-				return val
+				return Math.min(accuracy, 50);
 			}
 		},
 	},
@@ -565,10 +512,6 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			}
 		},
 	},
-	flowerveil: {
-		inherit: true,
-		onAllyTryBoost(boost, target, source, effect) {},
-	},
 	competitive: {
 		inherit: true,
 		onBasePowerPriority: 19,
@@ -619,19 +562,6 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			}
 		},
 	},
-	technician: {
-		inherit: true,
-		onBasePower(basePower, attacker, defender, move) {
-			const basePowerAfterMultiplier = this.modify(basePower, this.event.modifier);
-			const crested = attacker.species.id === 'cinccino' && attacker.hasItem('cinccinocrest') && move.multihit && !this.dex.moves.get(move.id).multihit;
-			const maximumBP = crested ? 80 : 60;
-			this.debug(`Base Power: ${basePowerAfterMultiplier}`);
-			if (basePowerAfterMultiplier <= maximumBP) {
-				this.debug('Technician boost');
-				return this.chainModify(1.5);
-			}
-		},
-	},
 	swarm: {
 		inherit: true,
 		onModifyAtk(atk, attacker, defender, move) {
@@ -666,22 +596,16 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 
 	// Additions
 	accumulation: {
-		onAfterMove(source, target, move) {
-			if (['swallow', 'spitup'].includes(move.id)) {
-				source.addVolatile('noaccumulation')
-			}
-		},
+
 		onResidualOrder: 28,
 		onResidualSubOrder: 2,
 		onResidual(pokemon) {
-			if (pokemon.activeTurns && !pokemon.volatiles['noaccumulation']) {
-				pokemon.addVolatile('stockpile')
+			if (pokemon.activeTurns && pokemon.moveThisTurn !== 'swallow' && pokemon.moveThisTurn !== 'spitup') {
+				pokemon.addVolatile('stockpile');
 			}
-			pokemon.removeVolatile('noaccumulation')
 		},
 		flags: {},
-		shortDesc: "Grants a stack of Stockpile at the end of the turn.",
-		desc: "Grants a stack of Stockpile at the end of each turn with the associated stat changes. This will not happen if the moves Spit Up or Stockpile were used.",
+		shortDesc: "Gains a Stockpile at the end of each turn unless it used Spit Up or Swallow.",
 		name: "Accumulation",
 		rating: 4.5,
 		num: 0,
@@ -704,17 +628,17 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		},
 		onSourceAfterFaint(length, target, source, effect) {
 			if (effect && effect.effectType === 'Move') {
-				this.heal(source.baseMaxhp / 8);
+				this.heal(source.baseMaxhp * length / 8, source);
 			}
 		},
 		onBasePowerPriority: 19,
 		onBasePower(basePower, attacker, defender, move) {
-			if (defender.hp < defender.maxhp/2) {
+			if (defender.hp <= defender.maxhp / 2) {
 				return this.chainModify(2);
 			}
 		},
 		flags: {breakable: 1},
-		shortDesc: "Prevents Atk. and Sp.Atk. drops from other Pokémon. Heals 1/8 on kill. x2 damage on foes under 1/2 max HP.",
+		shortDesc: "Prevents Atk. and Sp.Atk. drops from other Pokémon. Heals 1/8 on kill. x2 damage on foes at or below 1/2 max HP.",
 		name: "Execution",
 		rating: 0.5,
 		num: 1,
@@ -722,21 +646,10 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 	inexorable: {
 		onBasePowerPriority: 21,
 		onBasePower(basePower, pokemon, target, move) {
-			let boosted = false;
-			for (const target of this.getAllActive()) {
-				if (target === pokemon) continue;
-				if (this.queue.willMove(target)) {
-					boosted = true;
-					break;
-				}
-			}
-			if (boosted && move.type === "Dragon") {
-				this.debug('Inexorable boost');
-				return this.chainModify(1.3);
-			}
+			if (!target.moveThisTurn) return this.chainModify(1.3);
 		},
 		flags: {},
-		shortDesc: "Boosts Dragon-type moves by 30% if moving before foe.",
+		shortDesc: "Boosts moves by 30% if the target has not moved yet.",
 		name: "Inexorable",
 		rating: 2.5,
 		num: 2,
@@ -744,7 +657,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 	lunaridol: {
 		onModifySpAPriority: 5,
 		onModifySpA(atk, attacker, defender, move) {
-			if (this.field.isWeather(['hail', 'snowscape'])) {
+			if (['hail', 'snowscape'].includes(attacker.effectiveWeather())) {
 				this.debug('Lunar Idol boost');
 				return this.chainModify(1.5);
 			}
@@ -766,15 +679,13 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		num: 3,
 	},
 	prismpower: {
-		onSwitchIn(pokemon) {
-			if (!pokemon.abilityState.prismPower) {
-				this.boost({atk: 1, def: 1, spa: 1, spd: 1, spe: 1}, pokemon, pokemon, this.effect);
-				this.add('-activate', pokemon, 'ability: Prism Power');
-				pokemon.abilityState.PrismPower = true; // If this is just something I can do, should prolly do this for Accumulation too
-			}
+		onSourceAfterFaint(length, target, source, effect) {
+			if (source.bondTriggered || effect?.effectType !== 'Move' || !source.hp) return;
+			this.boost({atk: 1, spa: 1, spe: 1}, source, source, this.effect);
+			source.bondTriggered = true;
 		},
 		flags: {failroleplay: 1, noreceiver: 1, noentrain: 1, notrace: 1, failskillswap: 1, cantsuppress: 1},
-		shortDesc: "Boosts Atk, Sp.Atk, Def, Sp.Def, and Speed by 1 stage on switch-in. Once per battle.",
+		shortDesc: "Once per battle, raises Atk, Sp. Atk, and Speed by 1 stage after knocking out a Pokémon.",
 		name: "Prism Power",
 		rating: 3.5,
 		num: 4,
@@ -847,7 +758,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 	solaridol: {
 		onModifyAtkPriority: 5,
 		onModifyAtk(atk, attacker, defender, move) {
-			if (this.field.isWeather(['sunnyday', 'desolateland'])) {
+			if (['sunnyday', 'desolateland'].includes(attacker.effectiveWeather())) {
 				this.debug('Solar Idol boost');
 				return this.chainModify(1.5);
 			}
@@ -869,15 +780,13 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 		num: 7,
 	},
 	stoppn: {
-		onDamagePriority: 1,
-		onFoeDamage(damage, target, source, effect) {
-			if (effect.id === 'psn' || effect.id === 'tox') {
-				this.boost({def: -1, spd: -1});
-				return false;
+		onAnyDamage(damage, target, source, effect) {
+			if (target.hp > damage && (effect.id === 'psn' || effect.id === 'tox')) {
+				this.boost({def: -1, spd: -1}, target, target);
 			}
 		},
 		flags: {},
-		shortDesc: "Raises Def. and Sp.Def. by 1 stage when taking poison damage.",
+		shortDesc: "Pokémon that take poison damage lose 1 stage of Defense and Sp. Def.",
 		name: "Stop \\PN",
 		rating: 3.5,
 		num: 8,
@@ -956,28 +865,22 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 				this.add("-fail", target, "unboost", "[from] ability: Temporal Shift", "[of] " + target);
 			}
 		},
-		onResidual(target, source, effect) {
-			if (!target.side.addSlotCondition(target, 'futuremove')) return false;
-			Object.assign(target.side.slotConditions[target.position]['futuremove'], {
-				move: 'hex',
-				source: source,
-				moveData: {
-					id: 'hex',
-					name: "Hex",
-					accuracy: 100,
-					basePower: target.status? 130 : 65,
-					category: "Special",
-					priority: 0,
-					flags: {metronome: 1, futuremove: 1},
-					effectType: 'Move',
-					type: 'Ghost',
-				},
-			});
-			this.add('-start', source, 'Hex');
-			return this.NOT_FAIL;
+		onResidualOrder: 2,
+		onResidual(pokemon) {
+			for (const target of pokemon.foes()) {
+				if (target.hasType('Normal') || !target.side.addSlotCondition(target, 'futuremove', pokemon)) continue;
+				const move = this.dex.getActiveMove('hex');
+				move.flags.futuremove = 1;
+				Object.assign(target.side.slotConditions[target.position]['futuremove'], {
+					move: 'hex',
+					source: pokemon,
+					moveData: move,
+				});
+				this.add('-start', pokemon, 'move: Hex');
+			}
 		},
 		flags: {breakable: 1, failroleplay: 1, noreceiver: 1, noentrain: 1, notrace: 1, failskillswap: 1, cantsuppress: 1},
-		shortDesc: "Prevents stat drops. Will attempt to use Hex with a 3-turn delay, every turn.",
+		shortDesc: "Prevents stat drops. Targets each non-Normal foe with a delayed Hex lasting three turns.",
 		name: "Temporal Shift",
 		rating: 2,
 		num: 10,
@@ -990,7 +893,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 			}
 		},
 		flags: {},
-		shortDesc: "This Pokemon's bullet-based attacks have 1.5x power.",
+		shortDesc: "This Pokemon's bullet-based attacks have 1.3x power.",
 		name: "True Shot",
 		rating: 3.5,
 		num: 11,
@@ -1015,34 +918,19 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 				return null;
 			}
 		},
-		onStart(pokemon) {
-			let activated = false;
-			for (const target of pokemon.adjacentFoes()) {
-				target.setStatus('worldofnightmares')
-			}
+		onModifyMove(move) {
+			if (move.id === 'dreameater') move.onTryImmunity = undefined;
+			if (move.id === 'nightmare') move.secondaries = [{chance: 100, volatileStatus: 'trapped'}];
 		},
-		condition: {
-			name: 'worldofnightmares',
-			effectType: 'Status',
-			onStart(target, source, sourceEffect) {
-				this.effectState.stage = 0;
-				this.add('-status', target, 'worldofnightmares');
-			},
-			onSwitchIn() {
-				this.effectState.stage = 0;
-			},
-			onResidualOrder: 9,
-			onResidual(pokemon) {
-				let mod = 1;
-				if (this.effectState.stage < 31) {
-					this.effectState.stage++;
-				}
-				this.damage(this.clampIntRange(pokemon.baseMaxhp * mod / 32, 1) * this.effectState.stage);
-			},
+		onResidualOrder: 28,
+		onResidual(pokemon) {
+			for (const foe of pokemon.foes()) {
+				this.damage(Math.floor(foe.baseMaxhp / 32) * Math.min(64, foe.activeTurns), foe, pokemon);
+			}
 		},
 		flags: {breakable: 1, failroleplay: 1, noreceiver: 1, noentrain: 1, notrace: 1, failskillswap: 1, cantsuppress: 1},
 		name: "World of Nightmares",
-		shortDesc: "Immune to sleep. Causes foe to take increasing residual damage. Dream Eater and Nightmare never fail.",
+		shortDesc: "Immune to sleep. Foes take increasing damage. Dream Eater and Nightmare work on awake targets.",
 		rating: 1.5,
 		num: 12,
 	},
@@ -1064,9 +952,14 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 				return null;
 			}
 		},
-		onResidualOrder: 28,
 		condition: {
 			noCopy: true,
+			onStart(target) {
+				this.add('-start', target, 'ability: Coal Furnace');
+			},
+			onEnd(target) {
+				this.add('-end', target, 'ability: Coal Furnace');
+			},
 			onBasePower(basePower, pokemon, target, move) {
 				if (pokemon.hasAbility('coalfurnace') && move.type === 'Fire') return this.chainModify(1.5);
 			},
@@ -1199,7 +1092,7 @@ export const ModAbilities: import('../../../sim/dex-abilities').ModdedAbilityDat
 	},
 	memoryleak: {
 		onAfterEachBoost(boost, target, source, effect) {
-			if (effect?.id === 'memoryleak' || (source && source !== target && source.isAlly(target))) return;
+			if (effect?.id === 'memoryleak' || (source && source !== target)) return;
 			const boosts: SparseBoostsTable = {};
 			for (const stat in boost) {
 				const amount = boost[stat as BoostID]!;

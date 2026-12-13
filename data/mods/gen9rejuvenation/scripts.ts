@@ -560,6 +560,9 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 		},
 		canMegaEvo(pokemon) {
 			const item = pokemon.getItem();
+			if (pokemon.baseSpecies.id === 'rayquaza' && pokemon.baseMoves.includes(toID('dragonascent')) && !item.zMove) {
+				return 'Rayquaza-Mega';
+			}
 			if (item.id === 'urshifiterapidstrike' || item.id === 'urshifite') {
 				return item.megaStone?.[pokemon.baseSpecies.name] || null;
 			}
