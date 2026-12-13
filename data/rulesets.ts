@@ -133,7 +133,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			if (id !== 'rainbowterrain' && !rejuvFieldMoves.some(([move]) => move === id)) {
 				throw new Error(`Invalid terrain or battlefield "${value}".`);
 			}
-			Rulesets.rejuvterrains.onValidateRule!.call(this, value);
+			if (!this.ruleTable.has('rejuvterrains')) this.ruleTable.set('rejuvterrains', 'Initial Field');
 			return id;
 		},
 		onBattleStart() {
