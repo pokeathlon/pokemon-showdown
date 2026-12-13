@@ -860,7 +860,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				move.type = 'Ice';
 				break;
 			case 'deltastream':
-				move.type = 'Flying';
+				if (this.field.isBattlefield('skyfield')) move.type = 'Flying';
 				break;
 			case 'shadowsky':
 				move.type = '???';
@@ -885,7 +885,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				move.basePower *= 2;
 				break;
 			case 'deltastream':
-				move.basePower *= 2;
+				if (this.field.isBattlefield(['skyfield', 'rainbowfield'])) move.basePower *= 2;
 				break;
 			case 'shadowsky':
 				move.basePower *= 2;
@@ -1822,6 +1822,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 15,
 	},
 	telekinesis: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	thousandarrows: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	thousandwaves: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -3110,7 +3118,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 				galvanize: {
 					onBasePower(basePower, pokemon, target, move) {
-						return this.chainModify(1.5);
+						if (move.typeChangerBoosted === this.effect) return this.chainModify(1.5);
 					},
 				},
 				plus: {
@@ -3225,7 +3233,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.type === 'Electric' && (attacker.isGrounded() || attacker.volatiles['magnetrise']) && !attacker.isSemiInvulnerable()) {
 					if (this.field.isBattlefield('factoryfield')) this.chainModify(1.5 / 1.2);
 					else if (this.field.isBattlefield('murkwatersurfacefield') && defender.isGrounded()) this.chainModify(1.5 / 1.3);
-					else if (!this.field.isBattlefield('underwaterfield') && !(this.field.isBattlefield('watersurfacefield') && defender.isGrounded())) {
+					else if (!this.field.isBattlefield(['shortcircuitfield', 'underwaterfield']) && !(this.field.isBattlefield('watersurfacefield') && defender.isGrounded())) {
 						this.chainModify(this.field.battlefield ? 1.3 : 1.5);
 					}
 				}
@@ -3235,14 +3243,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return this.chainModify(1.5);
 				}
 				if (move.id === 'magnetbomb') return this.chainModify(2);
-			},
-			onTryHit(target, source, move) {
-				if (['explosion', 'hurricane', 'muddywater', 'selfdestruct', 'smackdown', 'surf', 'thousandarrows'].includes(move.id) || (!this.field.battlefield && move.id === 'hydrovortex')) {
-					if (target.hasAbility(['lightningrod', 'motordrive', 'voltabsorb']) && !this.suppressingAbility(target)) {
-						return this.singleEvent('TryHit', target.getAbility(), target.abilityState, target, source, {...move, type: 'Electric'});
-					}
-					if (!target.runImmunity('Electric', true)) return null;
-				}
 			},
 			onFieldStart(field, source, effect) {
 				if (effect?.effectType === 'Ability') {
@@ -3263,6 +3263,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onModifyMove(move, pokemon, target) {
 				if (['explosion', 'hurricane', 'muddywater', 'selfdestruct', 'smackdown', 'surf', 'thousandarrows'].includes(move.id) || (!this.field.battlefield && move.id === 'hydrovortex')) {
+					move.terrainType = 'Electric';
 					const original = move.onEffectiveness;
 					move.onEffectiveness = function (typeMod, target, type, move) {
 						return (original?.call(this, typeMod, target, type, move) ?? typeMod) + this.dex.getEffectiveness('Electric', type);
@@ -3482,6 +3483,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			effectType: "Terrain",
 			duration: 3,
 			durationCallback(source, target, effect) {
+				if (this.field.isBattlefield(['forestfield', 'bewitchedwoodsfield'])) return 8;
 				if (effect?.id === 'bloomdoom' && !source?.hasItem('everstone')) {
 					return 3;
 				}
@@ -3537,7 +3539,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					move.drain = [3,4]
 				}
 				if (move.id === 'coil') move.boosts = {atk: 2, def: 2, accuracy: 2};
-				if (move.id === 'cottonspore') move.boosts = {spe: -4};
+				if (move.id === 'cottonspore') move.boosts = {spe: -3};
 				if (move.id === 'grasswhistle') move.accuracy = 80 ;
 				if (move.id === 'worryseed') move.boosts = {atk: -1};
 			},
@@ -3841,10 +3843,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					'sludgewave'
 					].includes(move.id)) return this.chainModify(1.3);
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['clearsmog', 'smog', 'rockslide', 'smackdown', 'thousandarrows'].includes(move.id)) return typeMod + this.dex.getEffectiveness('Fire', type);
-			},
 			onModifyMove(move, pokemon, target) {
+				if (['clearsmog', 'smog', 'rockslide', 'smackdown', 'thousandarrows'].includes(move.id)) move.fieldType = 'Fire';
 				if (move.id === 'smokescreen') move.boosts = {accuracy: -2}
 				if (move.id === 'willowisp') move.accuracy = 100;
 			},
@@ -3871,27 +3871,34 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onResidualOrder: 9,
 			onResidual(pokemon) {
-				if (pokemon.hasAbility('wellbakedbody') && pokemon.isGrounded()) this.boost({def: 2}, pokemon);
-				if (pokemon.hasAbility('flashfire') && pokemon.isGrounded()) pokemon.addVolatile('flashfire');
+				if (pokemon.hasAbility('flashfire')) pokemon.addVolatile('flashfire');
 				if (pokemon.hasAbility('steamengine')) this.boost({spe: 1});
 				if (pokemon.lastMoveUsed?.id === 'burnup' && pokemon.hasType('???')) {
 					pokemon.setType(pokemon.getTypes(true).map(type => type === '???' ? 'Fire' : type));
 					this.add('-start', pokemon, 'typechange', pokemon.getTypes().join('/'), '[from] field: Volcanic Field');
 				}
 				if (this.field.isWeather(['sandstorm', 'raindance', 'primordialsea'])) this.field.setBattlefield('cavefield');
-				if (pokemon.hasAbility(['flamebody', 'flareboost', 'flashfire', 'heatproof', 'magmaarmor', 'waterbubble', 'waterveil']) || pokemon.volatiles['aquaring']) return;
-				if (pokemon.isGrounded() && !pokemon.isSemiInvulnerable() && !pokemon.hasType('Fire')) {
-					var typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('flamethrower')), -6, 6);
-					if (pokemon.hasAbility(['fluffy', 'grasspelt', 'icebody', 'leafguard']) || pokemon.volatiles['tarshot']) typeMod *= 2;
-						this.damage(pokemon.maxhp * Math.pow(2, typeMod) / 8);
+				if (!pokemon.hasType('Fire') && pokemon.isGrounded() && !pokemon.volatiles['dig'] && !pokemon.volatiles['dive'] &&
+					!pokemon.volatiles['aquaring'] && !pokemon.hasAbility(['flamebody', 'flareboost', 'flashfire', 'heatproof', 'magicguard', 'magmaarmor', 'waterbubble', 'waterveil'])) {
+					if (pokemon.hasAbility('wellbakedbody')) {
+						this.boost({def: 1}, pokemon);
+					} else {
+						let mult = 2 ** this.dex.getEffectiveness('Fire', pokemon);
+						if (pokemon.hasAbility(['fluffy', 'grasspelt', 'icebody', 'leafguard'])) mult *= 2;
+						if (pokemon.volatiles['tarshot']) mult *= 2;
+						this.damage(pokemon.baseMaxhp * mult / 8, pokemon);
+						if (pokemon.hp && pokemon.hasAbility('thermalexchange')) this.boost({atk: 1}, pokemon);
+					}
 				}
 			},
-			onSetStatus(status, target, source, effect) {
-				if (!target.isGrounded() || target.isSemiInvulnerable()) return;
-				if (effect.id === 'ragingfury') {
+			onTryAddVolatile(status, target, source, effect) {
+				if (effect?.id === 'ragingfury' && status.id === 'confusion') {
 					this.add('-activate', target, 'field: Volcanic Field');
 				}
 				return false;
+			},
+			onSetWeather(target, source, weather) {
+				if (['hail', 'snowscape'].includes(weather.id)) return false;
 			},
 			onFieldStart() {
 				if (this.field.isWeather(['hail', 'snowscape'])) this.field.clearWeather();
@@ -4011,7 +4018,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onBasePower(basepower, source, target, move) {
-				if (move.id === 'mistyexplosion') this.chainModify(1.5);
+				if (move.id === 'mistyexplosion' && source.isGrounded() && !this.field.isTerrain('mistyterrain')) this.chainModify(1.5);
 				if (move.type === 'Fire'){ 
 					this.chainModify(1.5);
 					this.hint('The toxic mist caught flame!')
@@ -4022,17 +4029,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					'heatwave', 'hurricane', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'razorwind',
 					'searingshot', 'seedflare', 'selfdestruct', 'supersonicskystrike', 'twister'].includes(move.id)) this.chainModify(1.3);
 				},
-			onTryHit(target, source, move) {
-				if ((move.type === 'Flying' && move.category === 'Special') || ['appleacid', 'bubble', 'bubblebeam', 'energyball', 'mistyexplosion', 'sparklingaria'].includes(move.id)) {
-					if (!target.runImmunity('Poison', true)) return null;
-				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if ((move.type === 'Flying' && move.category === 'Special') || ['appleacid', 'bubble', 'bubblebeam', 'energyball', 'mistyexplosion', 'sparklingaria'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Poison', type);
-				}
-			},
 			onModifyMove(move, pokemon, target) {
+				if ((move.type === 'Flying' && move.category === 'Special') || ['appleacid', 'bubble', 'bubblebeam', 'energyball', 'mistyexplosion', 'sparklingaria'].includes(move.id)) move.fieldType = 'Poison';
 				if (['barbbarrage', 'venoshock'].includes(move.id)) move.onBasePower = function () { return this.chainModify(2); };
 				if (move.id === 'venomdrench') move.onHit = function (target, source, move) {
 					return !!this.boost({atk: -1, spa: -1, spe: -1}, target, source, move);
@@ -4067,7 +4065,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					if (pokemon.hasType('Poison')) this.heal(pokemon.baseMaxhp / 8);
 					else if (!pokemon.hasType('Steel')) this.damage(pokemon.baseMaxhp / 8);
 				}
-				if (pokemon.hasAbility('poisonheal')) {
+				if (!['psn', 'tox'].includes(pokemon.status) && (pokemon.hasAbility('poisonheal') ||
+					(pokemon.species.id === 'zangoose' && pokemon.hasItem('zangoosecrest')))) {
 					this.heal(pokemon.baseMaxhp / 8 );
 					this.hint(`${pokemon.name} was healed by poison!`)
 				}
@@ -4189,13 +4188,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'steameruption' || (['hydrosteam', 'matchagotcha', 'scald'].includes(move.id) && this.field.battlefieldState.melting >= 1)) this.chainModify(1.3)
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (type === 'Ice' && typeMod > 0 && target?.hasAbility('icescales')) return 0;
-				if (move.type === 'Rock') return typeMod + this.dex.getEffectiveness('Ice', type);
+				if (type === 'Ice' && typeMod > 0 && target?.hasAbility('icescales') && !this.suppressingAbility(target)) typeMod = 0;
+				return move.fieldType ? typeMod + this.dex.getEffectiveness(move.fieldType, type) : typeMod;
 			},
 			onModifyDef(def, target, source, move) {
-				if (this.field.isWeather('hail') && source.hasType('Ice')) return this.chainModify(1.5);
+				if (this.field.isWeather('hail') && target.hasType('Ice')) return this.chainModify(1.5);
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'matchagotcha') move.drain = [13, 20];
+				if (move.type === 'Rock') move.fieldType = 'Ice';
 				if (move.id === 'auroraveil') move.onTry = undefined;
 				if (move && move.id === 'bittermalice') {
 					move.secondaries?.push({
@@ -4286,6 +4287,16 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldConditions: {
+				spikes: {
+					onSwitchIn(pokemon) {
+						pokemon.side.removeSideCondition('spikes');
+					},
+				},
+				toxicspikes: {
+					onSwitchIn(pokemon) {
+						pokemon.side.removeSideCondition('toxicspikes');
+					},
+				},
 				aquaring: {
 					onResidual(pokemon) {
 						this.heal(pokemon.baseMaxhp / 8);
@@ -4420,22 +4431,22 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return pokemon.cureStatus() || boosted;
 				};
 				if (move.id === 'dive') move.condition = {}; // hoping this doesn't break dive
-				if (move.id === 'shoreup' && pokemon.hasAbility('watercompaction')) this.boost({def: 1});
+				if (move.id === 'shoreup') move.type = 'Water';
 				if (move.id === 'splash') {
 					move.target = 'normal'
 					move.boosts = {accuracy: -1}
 				}
 				if (move.id === 'wavecrash') move.recoil = [1,4];
 			},
-			onTryHit(source, target, move) {
+			onTryMove(source, target, move) {
 				if (move.type === 'Ground') {
 					this.hint('...But there was no solid ground to attack from!')
-					this.add('-activate', target, 'field: Water Surface Field');
+					this.add('-activate', source, 'field: Water Surface Field');
 					return null
 				}
 				if (['spikes', 'toxicspikes'].includes(move.id)) {
 					this.hint('...The spikes sank into the water and vanished!')
-					this.add('-activate', target, 'field: Water Surface Field');
+					this.add('-activate', source, 'field: Water Surface Field');
 					return null
 				}
 			},
@@ -4482,8 +4493,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (pokemon.hasAbility('steamengine')) {
 					this.boost({spe: 1});
 				}
-				if (pokemon.hasAbility('watercompaction')) {
-					this.boost({def: 1});
+				if (pokemon.hasAbility('watercompaction') && pokemon.isGrounded()) {
+					this.boost({def: 2});
 				}
 				if (pokemon.volatiles['tarshot']) {
 					this.hint(`${pokemon.name} was cleansed of Tar Shot!`)
@@ -4647,7 +4658,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 					this.hint('The water strengthened the attack!')
 				}
-				if (move.type != 'Water' && !source.hasType('Water') && move.category === 'Physical' && !source.hasAbility(['eelevate', 'steelworker', 'swiftswim'])) {
+				if (move.type !== 'Water' && move.fieldType !== 'Water' && !source.hasType('Water') && move.category === 'Physical' && !source.hasAbility(['eelevate', 'steelworker', 'swiftswim'])) {
 					this.chainModify(0.5)
 				}
 				if (source.hasAbility('propellertail') && move.priority > 0) this.chainModify(1.5)
@@ -4670,6 +4681,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (!pokemon.hasType('Water') && !pokemon.hasAbility(['eelevate', 'steelworker', 'swiftswim'])) this.chainModify(0.5);
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.type === 'Ground' || ['dragondarts', 'gravapple'].includes(move.id)) move.fieldType = 'Water';
 				if (move.id === 'takeheart') move.onHit = function (pokemon) {
 					const boosted = !!this.boost({spa: 2, spd: 2});
 					return pokemon.cureStatus() || boosted;
@@ -4680,15 +4692,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'wavecrash') move.recoil = [1,4];
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (move.type === 'Ground' || ['dragondarts', 'gravapple'].includes(move.id)) return typeMod + this.dex.getEffectiveness('Water', type);
 				if (move.type === 'Water' && type === 'Water') return 0;
-			},
-			onTryHit(source, target, move) {
-				if (move.id === 'tarshot') {
-					this.hint('The tar washed off instantly!')
-					this.add('-activate', target, 'field: Water Surface Field');
-					return null
-				}
+				if (move.fieldType && type !== 'Water') return typeMod + this.dex.getEffectiveness(move.fieldType, type);
 			},
 			onAfterMove(source, target, move) {
 				if (!source.moveThisTurnResult) return;
@@ -4716,28 +4721,29 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onResidualOrder: 5,
 			onResidual(pokemon) {
-				if (pokemon.hasAbility('dryskin') && pokemon.isGrounded()) {
+				if (pokemon.hasAbility('dryskin')) {
 					this.heal(pokemon.baseMaxhp/16)
 					this.hint(`${pokemon.name}'s Dry Skin was healed by the water!`)
 				}
-				if (pokemon.hasAbility('waterabsorb') && pokemon.isGrounded()) {
+				if (pokemon.hasAbility('waterabsorb')) {
 					this.heal(pokemon.baseMaxhp/16)
 					this.hint(`${pokemon.name} absorbed some of the water!`)
 				}
-				if (pokemon.runEffectiveness(this.dex.getActiveMove('bubblebeam')) > 0 && !pokemon.hasAbility(['magicguard', 'swiftswim'])) {
-					var typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('bubblebeam')), -6, 6);
-					if (pokemon.hasAbility(['magmaarmor', 'flamebody'])) typeMod *=2;
-					this.damage(pokemon.maxhp * Math.pow(2, typeMod) / 8);
+				if (!pokemon.hasType('Water') && !pokemon.hasAbility(['dryskin', 'magicguard', 'stormdrain', 'swiftswim', 'waterabsorb']) && this.dex.getEffectiveness('Water', pokemon) > 0) {
+					let mult = 2 ** this.dex.getEffectiveness('Water', pokemon);
+					if (pokemon.hasAbility(['magmaarmor', 'flamebody'])) mult *= 2;
+					this.damage(pokemon.baseMaxhp * mult / 8);
 					this.hint(`${pokemon.name} struggled in the water!`)
 				}
 				if (pokemon.hasAbility('steamengine')) this.boost({spe: 1})
-				if (pokemon.hasAbility('watercompaction')) this.boost({def: 1})
+				if (pokemon.hasAbility('watercompaction')) this.boost({def: 2});
+				if (pokemon.volatiles['tarshot']) pokemon.removeVolatile('tarshot');
 			},
 			onSetWeather() {
 				return false;
 			},
 			onTryMove(source, target, move) {
-				if (['spicyextract', 'tarshot'].includes(move.id)) return false;
+				if (['spicyextract', 'tarshot'].includes(move.id) || (move.type === 'Fire' && move.category !== 'Status')) return false;
 			},
 			onTryBoost(boost, target, source, effect) {
 				if (effect.id === 'octolock') { boost.def = -2; boost.spd = -2; }
@@ -4770,6 +4776,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.boost({spe: 1})
 					this.actions.useMove('aquaring', pokemon, {target: pokemon})
 					pokemon.trySetStatus('tox', pokemon);
+				},
+			},
+			fieldConditions: {
+				spikes: {
+					onSwitchIn(pokemon) {
+						pokemon.side.removeSideCondition('spikes');
+					},
+				},
+				toxicspikes: {
+					onSwitchIn(pokemon) {
+						pokemon.side.removeSideCondition('toxicspikes');
+					},
 				},
 			},
 			fieldAbilities: {
@@ -4879,32 +4897,25 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['whirlpool', 'blizzard', 'glaciate', 'subzeroslammer'].includes(move.id)) this.chainModify(1.3)
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'sludgewave') move.fieldType = 'Water';
+				else if (move.type === 'Water' || ['mudbarrage', 'mudbomb', 'mudshot', 'mudslap', 'thousandwaves', 'appleacid', 'smackdown'].includes(move.id)) move.fieldType = 'Poison';
 				if (['barbbarrage', 'venoshock'].includes(move.id)) move.onBasePower = function () { return this.chainModify(2); };
 				if (move.id === 'venomdrench') move.onHit = function (target, source, move) {
 					return !!this.boost({atk: -1, spa: -1, spe: -1}, target, source, move);
 				};
-				if (['mudbarrage', 'mudbomb', 'mudshot', 'mudslap', 'thousandwaves'].includes(move.id)) move.type = 'Water';
+				if (['mudbarrage', 'mudbomb', 'mudshot', 'mudslap', 'shoreup', 'thousandwaves'].includes(move.id)) move.type = 'Water';
 				if (move.id === 'acidarmor') move.boosts = {def: 3};
 				if (['lifedew', 'tarshot'].includes(move.id)) move.status = toID('psn');
-				if (move.id === 'shoreup' && pokemon.hasAbility('watercompaction')) this.boost({def: 1});
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.id === 'sludgewave') return typeMod + this.dex.getEffectiveness('Water', type);
-				if (move.type === 'Water' || ['mudbarrage', 'mudbomb', 'mudshot', 'mudslap', 'thousandwaves', 'appleacid', 'smackdown'].includes(move.id)) return typeMod + this.dex.getEffectiveness('Poison', type);
-			
-			},
-			onTryHit(target, source, move) {
-				if (move.category !== 'Status' && (move.type === 'Water' || ['appleacid', 'mudbarrage', 'mudbomb', 'mudshot', 'mudslap', 'smackdown', 'thousandwaves'].includes(move.id))) {
-					if (!target.runImmunity('Poison', true)) return null;
-				}
+			onTryMove(source, target, move) {
 				if (move.type === 'Ground') {
 					this.hint('...But there was no solid ground to attack from!')
-					this.add('-activate', target, 'field: Murkwater Surface Field');
+					this.add('-activate', source, 'field: Murkwater Surface Field');
 					return null
 				}
 				if (['spikes', 'toxicspikes'].includes(move.id)) {
 					this.hint('...The spikes sank into the water and vanished!')
-					this.add('-activate', target, 'field: Murkwater Surface Field');
+					this.add('-activate', source, 'field: Murkwater Surface Field');
 					return null
 				}
 			},
@@ -4934,18 +4945,23 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onResidualOrder: 5,
 			onResidual(pokemon) {
-				if (!pokemon.hasType(['Steel', 'Poison']) && pokemon.isGrounded() && !pokemon.hasAbility(['magicguard', 'immunity', 'pastelveil', 'poisonheal', 'surgesurfer', 'toxicboost', 'wonderguard'])) {
-					var typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('sludgebomb')), -6, 6);
-					if (pokemon.hasAbility(['dryskin', 'flamebody', 'magmaarmor', 'waterabsorb'])) typeMod *=2;
-					if (pokemon.volatiles['dive']) typeMod *=4;
-					this.damage(pokemon.maxhp * Math.pow(2, typeMod) / 8);
+				if (!pokemon.hasType(['Steel', 'Poison']) && (pokemon.isGrounded() || pokemon.volatiles['dive']) &&
+					!pokemon.hasAbility(['magicguard', 'immunity', 'pastelveil', 'poisonheal', 'surgesurfer', 'toxicboost', 'wonderguard']) &&
+					!(pokemon.species.id === 'zangoose' && pokemon.hasItem('zangoosecrest'))) {
+					let mult = 2 ** this.dex.getEffectiveness('Poison', pokemon);
+					if (pokemon.hasAbility(['dryskin', 'flamebody', 'magmaarmor', 'waterabsorb'])) mult *= 2;
+					this.damage(pokemon.baseMaxhp * mult / (pokemon.volatiles['dive'] ? 2 : 8));
 					this.hint(`${pokemon.name} was hurt by the toxic water!!`)
 				}
-				if ((pokemon.hasType('Poison') && pokemon.hasAbility(['dryskin', 'waterabsorb'])) || pokemon.hasAbility('poisonheal')) {
+				if (pokemon.hasType('Poison') && pokemon.isGrounded() && pokemon.hasAbility(['dryskin', 'waterabsorb'])) {
 					this.heal(pokemon.baseMaxhp / 8)
 					this.hint(`${pokemon.name} was healed by the poisoned water!`)
 				}
-				if (pokemon.hasAbility('watercompaction')) this.boost({def: 1})
+				if (pokemon.isGrounded() && !['psn', 'tox'].includes(pokemon.status) && (pokemon.hasAbility('poisonheal') ||
+					(pokemon.species.id === 'zangoose' && pokemon.hasItem('zangoosecrest')))) {
+					this.heal(pokemon.baseMaxhp / 8, pokemon);
+				}
+				if (pokemon.hasAbility('watercompaction') && pokemon.isGrounded()) this.boost({def: 2});
 			},
 			onFieldResidualOrder: 27,
 			onFieldResidualSubOrder: 7,
@@ -5066,9 +5082,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 					this.hint(`The lava's heat boosted the flame!`)
 				}
-				if (move.type === 'Rock') {
-					this.chainModify(1.3)
-				}
 				if (move.type === 'Water') {
 					this.chainModify(0.5)
 					this.hint(`The lava's heat softened the attack...`)
@@ -5114,7 +5127,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onTryHit(target, source, move) {
-				if (target !== source && move.type === 'Fire' && target.hasAbility('magmaarmor')) {
+				if (target !== source && (move.type === 'Fire' || move.fieldType === 'Fire') && target.hasAbility('magmaarmor') && !this.suppressingAbility(target)) {
 					this.add('-immune', target, '[from] ability: Magma Armor');
 					return null;
 				}
@@ -5131,21 +5144,19 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (type === 'Steel' && typeMod > 0 && target?.hasAbility('goodasgold')) return 0;
-				if (target?.hasAbility('multiscale') && move && move.effectType === 'Move' && move.category !== 'Status' && type === 'Dragon' && typeMod > 0) {
-					this.add('-fieldactivate', 'Dragons Den Field');
-					return 0;
+				if (move.fieldType) typeMod += this.dex.getEffectiveness(move.fieldType, type);
+				if (target && !this.suppressingAbility(target) && ((type === 'Steel' && target.hasAbility('goodasgold')) ||
+					(type === 'Dragon' && target.hasAbility('multiscale')))) {
+					if (move.fieldType && this.dex.getEffectiveness(move.fieldType, type) > 0) typeMod--;
+					if (this.dex.getEffectiveness(move, type) > 0 || (move.id === 'venamskiss' && type === 'Steel')) typeMod--;
 				}
-				if (['smackdown', 'thousandarrows'].includes(move.id)){
-					this.hint(`${target?.name} was knocked into the lava!`)
-					return typeMod + this.dex.getEffectiveness('Fire', type);
-				} 
-				if (['rockclimb', 'strength'].includes(move.id)){
-					this.hint(`Unrivaled power!`)
-					return typeMod + this.dex.getEffectiveness('Fire', type);
-				} 
+				return typeMod;
+			},
+			onModifyCritRatio(ratio, source) {
+				if (source.volatiles['dragoncheer']) return ratio + 1;
 			},
 			onModifyMove(move, pokemon, target) {
+				if (['rockclimb', 'smackdown', 'strength', 'thousandarrows'].includes(move.id)) move.fieldType = 'Fire';
 				if (move.id === 'scaleshot' && move.self?.boosts) delete move.self.boosts.def;
 				if (move.id === 'clangoroussoul') {
 					move.boosts = {atk: 2, def: 2, spa: 2, spd: 2, spe: 2};
@@ -5177,6 +5188,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onModifySpD(spd, pokemon) {
 				if (pokemon.hasType('Dragon')) this.chainModify(1.3)
+			},
+			onSetWeather(target, source, weather) {
+				if (['hail', 'snowscape'].includes(weather.id)) return false;
 			},
 			onFieldStart() {
 				if (this.field.isWeather(['hail', 'snowscape'])) {
@@ -5337,12 +5351,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (['bitterblade', 'bittermalice', 'darkpulse', 'hydropump', 'muddywater', 'nightslash', 'surf', 'waterpulse'].includes(move.id)) {
+				if (move.fieldType) {
 					this.hint('The ice warped the attack!')
 					return typeMod + this.dex.getEffectiveness('Ice', type);
 				} 
 			},
 			onModifyMove(move, pokemon, target) {
+				if (['bitterblade', 'bittermalice', 'darkpulse', 'hydropump', 'muddywater', 'nightslash', 'surf', 'waterpulse'].includes(move.id)) move.fieldType = 'Ice';
 				if (move.id === 'auroraveil') move.onTry = undefined;
 				if (move.id === 'partingshot') move.onHit = function (target, source, move) {
 
@@ -5359,11 +5374,22 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'rage') {
 					move.basePower = 60;
 					move.type = 'Dark';
-					move.self = {};
-					move.condition = {};
-					move.secondaries = [{chance: 100,self: {boosts: {spa: 1}}}];
+					move.self = {boosts: {atk: 1}};
 				}
-				if (move.id === 'snarl') move.secondaries = [{chance: 100,self: {boosts: {spa: 2}}}];
+				if (move.id === 'snarl') move.secondaries = [{chance: 100, boosts: {spa: -2}}];
+				if (['oblivionwing', 'ruination'].includes(move.id)) move.status = toID('ptr');
+				if (move.id === 'embargo') move.onHit = function (target, source, move) {
+					target.addVolatile('trapped', source, move, 'trapper');
+				};
+			},
+			onChargeMove(pokemon, target, move) {
+				if (['phantomforce', 'shadowforce'].includes(move.id)) return false;
+			},
+			onModifyPriority(priority, pokemon, target, move) {
+				if (move.id === 'quash') return priority + 1;
+			},
+			onTryBoost(boost, target, source, effect) {
+				if (boost.atk && ['chillingneigh', 'asoneglastrier'].includes(effect?.id)) boost.atk *= 2;
 			},
 			onTryMove(source, target, move) {
 				if (['electricterrain', 'grassyterrain', 'gravity', 'magicroom', 'mistyterrain', 'psychicterrain', 'trickroom', 'wonderroom'].includes(move.id)) {
@@ -5389,11 +5415,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifyDef(def, pokemon) {
-				if (pokemon.hasType(['Ice', 'Ghost'])) this.chainModify(1.2)
+				if (pokemon.hasType('Ghost')) this.chainModify(1.5);
+				if (pokemon.hasType('Ice')) this.chainModify(1.2);
 				if (pokemon.hasType('Fire')) this.chainModify(0.8)
 			},
 			onModifySpD(spd, pokemon) {
-				if (pokemon.hasType(['Ice', 'Ghost'])) this.chainModify(1.2)
+				if (pokemon.hasType('Ghost')) this.chainModify(1.5);
+				if (pokemon.hasType('Ice')) this.chainModify(1.2);
 				if (pokemon.hasType('Fire')) this.chainModify(0.8)
 			},
 			onSwitchIn(pokemon) {
@@ -5432,6 +5460,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onFieldStart() {
 				this.field.battlefieldState.transformation = 0;
 				const field = this.field;
+				if (field.isWeather('snowscape')) {
+					const duration = field.weatherState.duration;
+					field.setWeather('hail', field.weatherState.source);
+					field.weatherState.duration = duration;
+				}
 				for (const state of [field.terrainState, ...['gravity', 'magicroom', 'trickroom', 'wonderroom'].map(id => field.pseudoWeather[id])]) {
 					if (state?.duration) {
 						state.frozenDuration = state.duration;
@@ -5474,6 +5507,21 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldConditions: {
+				spikes: {
+					onSwitchIn(pokemon) {
+						pokemon.side.removeSideCondition('spikes');
+					},
+				},
+				toxicspikes: {
+					onSwitchIn(pokemon) {
+						pokemon.side.removeSideCondition('toxicspikes');
+					},
+				},
+				stickyweb: {
+					onSwitchIn(pokemon) {
+						pokemon.side.removeSideCondition('stickyweb');
+					},
+				},
 				tailwind: {
 					durationCallback(target, source, effect) {
 						this.field.setWeather('deltastream');
@@ -5521,11 +5569,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						return priority + 1;
 					},
 				},
-				longreach: {
-					onEffectiveness(typeMod, target, type) {
-						if (type === 'Flying') return 1;
-					},
-				},
 			},
 			fieldType: 'Flying',
 			naturePower: 'Sky Attack',
@@ -5558,13 +5601,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3)
 				}
 			},
+			onNegateImmunity(pokemon, type) {
+				if (type === 'Ground' && (this.activeMove?.id === 'bonemerang' || this.activePokemon?.hasAbility('longreach'))) return false;
+			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (['dive', 'twister'].includes(move.id)){
-					return typeMod + this.dex.getEffectiveness('Flying', type);
-				} 
-				if (type === 'Flying' && move.id === 'bonemerang') return 1;
+				if (type === 'Flying' && (move.id === 'bonemerang' || this.activePokemon?.hasAbility('longreach'))) return 1;
+				if (move.fieldType) return typeMod + this.dex.getEffectiveness(move.fieldType, type);
 			},
 			onModifyMove(move, pokemon, target) {
+				if (['dive', 'twister'].includes(move.id)) move.fieldType = 'Flying';
 				if (move.id === 'flyingpress') move.onEffectiveness = function (typeMod, target, type) {
 					return typeMod + Math.max(0, this.dex.getEffectiveness('Flying', type));
 				};
@@ -5667,6 +5712,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldConditions: {
+				stealthrock: {
+					onSwitchIn(pokemon) {
+						if (pokemon.hasItem('heavydutyboots')) return;
+						const effectiveness = this.dex.getEffectiveness('Fire', pokemon);
+						this.damage(pokemon.maxhp * (2 ** effectiveness) / 8, pokemon);
+						return;
+					},
+				},
 				nightmare: {
 					onStart(pokemon) {
 						this.add('-start', pokemon, 'Nightmare');
@@ -5735,15 +5788,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						if (source.hasAbility('wildfire')) return;
 						const onTryHit = BaseAbilities.wellbakedbody.onTryHit;
 						if (typeof onTryHit === 'function') return onTryHit.call(this, target, source, move);
-					},
-				},
-				magmaarmor: {
-					onTryHit(target, source, move) {
-						if (source.hasAbility('wildfire')) return;
-						if (target !== source && target.abilityState.active && move.type === 'Fire') {
-							this.add('-immune', target, '[from] ability: Magma Armor');
-							return null;
-						}
 					},
 				},
 				baddreams: {
@@ -5838,7 +5882,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 					this.hint('The infernal flames strengthened the attack!')
 				}
-				if (['Fairy', 'Water'].includes(move.type) && move.id != 'spiritbreak') {
+				if (move.type === 'Water' || (move.type === 'Fairy' && move.category === 'Special')) {
 					this.chainModify(0.5)
 					this.hint('The hellfire burnt out the attack!')
 				}
@@ -5851,35 +5895,21 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifyMove(move, pokemon, target) {
+				if (['Ground', 'Rock', 'Steel'].includes(move.type)) move.fieldType = 'Fire';
+				if (['aurasphere', 'frustration', 'spiritbreak'].includes(move.id)) move.fieldType = 'Dark';
+				if (move.id === 'infernalparade') move.secondaries = [{chance: 100, status: 'brn'}];
 				if (move.id === 'hex') move.basePowerCallback = (pokemon, target, move) => move.basePower * 2;
 				if (['darkvoid', 'inferno', 'willowisp'].includes(move.id)) move.accuracy = true;
 				if (move.id === 'nastyplot') move.boosts = {spa: 3};
-				if (move.id === 'stealthrock') {
-					move.condition = {
-						// this is a side condition
-						onSideStart(side) {
-							this.add('-sidestart', side, 'move: Stealth Rock');
-						},
-						onEntryHazard(pokemon) {
-							if (pokemon.hasItem('heavydutyboots')) return;
-							const typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('ember')), -6, 6);
-							this.damage(pokemon.maxhp * Math.pow(2, typeMod) / 8);
-							this.hint(`${pokemon.name} was hurt by the molten stealth rocks!`)
-						},
-					}
-				}
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (['Ground', 'Rock', 'Steel'].includes(move.type)){
-					return typeMod + this.dex.getEffectiveness('Fire', type);
-				} 
-				if (['aurasphere', 'frustration', 'spiritbreak'].includes(move.id)){
-					return typeMod + this.dex.getEffectiveness('Dark', type);
-				} 
 				if (type === 'Ghost' && move.type === 'Fire') return 1;
+				if (move.fieldType === 'Fire' && type === 'Ghost') return typeMod + 1;
+				if (move.fieldType) return typeMod + this.dex.getEffectiveness(move.fieldType, type);
 			},
 			onTryHit(target, source, move) {
-				if (target !== source && move.type === 'Fire' && target.hasAbility('magmaarmor')) {
+				if (target !== source && (move.type === 'Fire' || move.fieldType === 'Fire') && target.hasAbility('magmaarmor') &&
+					!this.suppressingAbility(target) && !source.hasAbility('wildfire')) {
 					this.add('-immune', target, '[from] ability: Magma Armor');
 					return null;
 				}
@@ -5900,18 +5930,27 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onResidualOrder: 5,
 			onResidual(pokemon) {
-				if (!pokemon.hasType('Fire') && pokemon.isGrounded() && !pokemon.volatiles['aquaring'] && !pokemon.hasAbility(['flamebody', 'flareboost', 'flashfire', 'heatproof', 'magmaarmor', 'waterbubble', 'waterveil'])) {
-					var typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('flamethrower')), -6, 6);
-					if (pokemon.hasAbility(['fluffy', 'grasspelt', 'icebody', 'leafguard']) || pokemon.volatiles['tarshot']) typeMod *=2;
-					this.damage(pokemon.maxhp * Math.pow(2, typeMod) / 8);
-					this.hint(`${pokemon.name} was burned by the field!`)
+				if (!pokemon.hasType('Fire') && pokemon.isGrounded() && !pokemon.volatiles['dig'] && !pokemon.volatiles['dive'] &&
+					!pokemon.volatiles['aquaring'] && !pokemon.hasAbility(['flamebody', 'flareboost', 'flashfire', 'heatproof', 'magicguard', 'magmaarmor', 'waterbubble', 'waterveil'])) {
+					if (pokemon.hasAbility('wellbakedbody')) {
+						this.boost({def: 1}, pokemon);
+					} else {
+						let mult = 2 ** this.dex.getEffectiveness('Fire', pokemon);
+						if (pokemon.hasAbility(['fluffy', 'grasspelt', 'icebody', 'leafguard'])) mult *= 2;
+						if (pokemon.volatiles['tarshot']) mult *= 2;
+						this.damage(pokemon.baseMaxhp * mult / 8, pokemon);
+						if (pokemon.hp && pokemon.hasAbility('thermalexchange')) this.boost({atk: 1}, pokemon);
+					}
 				}
 				if (pokemon.lastMoveUsed?.id === 'burnup' && pokemon.hasType('???')) {
 					pokemon.setType(pokemon.getTypes(true).map(type => type === '???' ? 'Fire' : type));
-					this.add('-start', pokemon, 'typechange', pokemon.getTypes().join('/'), '[from] field: Volcanic Field');
+					this.add('-start', pokemon, 'typechange', pokemon.getTypes().join('/'), '[from] field: Infernal Field');
 				}
 				if (pokemon.hasAbility('steamengine')) this.boost({spe: 1});
 				if (pokemon.volatiles['torment']) this.damage(pokemon.baseMaxhp / 8)
+			},
+			onSetWeather(target, source, weather) {
+				if (['hail', 'snowscape', 'raindance'].includes(weather.id)) return false;
 			},
 			onFieldStart() {
 				if (this.field.isWeather(['hail', 'snowscape'])) {
@@ -6012,10 +6051,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return null;
 				}
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.id === 'terastarstorm') return typeMod + this.dex.getEffectiveness('Dark', type);
-			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'terastarstorm') move.fieldType = 'Dark';
 				if (move.id === 'synthesis') move.onHit = function (pokemon) {
 					let factor = 0.5;
 					switch (pokemon.effectiveWeather()) {
@@ -6267,19 +6304,17 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'weatherball' && !pokemon.effectiveWeather()) move.basePower *= 2;
 				if (move.id === 'auroraveil') move.onTry = undefined;
 				if (move.category === 'Special' && move.type === 'Normal') {
-					const subtype = this.sample(this.dex.types.all()).name;
-					move.onTryImmunity = function (target) {
-						return target.runImmunity(subtype);
-					};
-					const original = move.onEffectiveness;
-					move.onEffectiveness = function (typeMod, target, type, move) {
-						return (original?.call(this, typeMod, target, type, move) ?? typeMod) + this.dex.getEffectiveness(subtype, type);
-					};
-					this.hint(subtype + '!');
+					move.fieldType = this.sample(this.dex.types.names().filter(type => !['Normal', 'Shadow', 'Stellar'].includes(type)));
+					this.hint(move.fieldType + '!');
 				}
 				if (move.id === 'sonicboom') move.damage = 140;
 				if (move.id === 'cosmicpower') move.boosts = {def: 2, spd: 2};
-				if (move.id === 'lifedew') move.heal = [1,2];
+				if (move.id === 'lifedew') {
+					delete move.heal;
+					move.onHit = function (target, source) {
+						return !!this.heal(target.baseMaxhp / (target === source ? 2 : 4), target, source);
+					};
+				}
 				if (move.id === 'meditate') move.boosts = {atk: 3};
 
 				if (move.secondaries) {
@@ -6414,25 +6449,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3)
 				}
 			},
-			onTryHit(target, source, move) {
-				if (move.category === 'Status') return;
-				if (move.type === 'Rock' || ['judgment', 'multiattack', 'prismaticlaser', 'rockclimb', 'strength', 'terablast', 'terastarstorm'].includes(move.id)) {
-					const state = this.field.battlefieldState;
-					const type = state.crystalTypes[state.crystalIndex];
-					if (!this.suppressingAbility(target) && ((type === 'Fire' && target.hasAbility(['flashfire', 'wellbakedbody'])) ||
-						(type === 'Water' && target.hasAbility(['dryskin', 'stormdrain', 'waterabsorb'])) || (type === 'Grass' && target.hasAbility('sapsipper')))) {
-						return this.singleEvent('TryHit', target.getAbility(), target.abilityState, target, source, {...move, type});
-					}
-					if (!target.runImmunity(type, true)) return null;
-				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.type === 'Rock' || ['judgment', 'multiattack', 'prismaticlaser', 'rockclimb', 'strength', 'terablast', 'terastarstorm'].includes(move.id)) {
-					const state = this.field.battlefieldState;
-					return typeMod + this.dex.getEffectiveness(state.crystalTypes[state.crystalIndex], type);
-				}
-			},
 			onModifyMove(move) {
+				if (move.type === 'Rock' || ['judgment', 'multiattack', 'prismaticlaser', 'rockclimb', 'strength', 'terablast', 'terastarstorm'].includes(move.id)) {
+					const state = this.field.battlefieldState;
+					move.fieldType = state.crystalTypes[state.crystalIndex];
+				}
 				if (move.id === 'auroraveil') move.onTry = undefined;
 				if (move.id === 'rockpolish') move.boosts = {atk: 1, spa: 1, spe: 2};
 			},
@@ -6458,11 +6479,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onModifyDefPriority: 10,
 			onModifyDef(def, pokemon) {
-				if (pokemon.hasAbility('Prism Armor')) return this.chainModify(1.33)
+				if (pokemon.hasAbility('prismarmor')) return this.chainModify(1.33)
 			},
 			onModifySpDPriority: 10,
 			onModifySpD(spd, pokemon) {
-				if (pokemon.hasAbility('Prism Armor')) return this.chainModify(1.33)
+				if (pokemon.hasAbility('prismarmor')) return this.chainModify(1.33)
 			},
 			onDamage(damage, target, source, effect) {
 				if (effect.id !== 'stealthrock') return;
@@ -6510,23 +6531,16 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						}
 					},
 				},
-				silvally: {
-					onType(types, pokemon) {
-						if (pokemon.transformed || pokemon.ability !== 'rkssystem' && this.gen >= 8) return types;
-						let type: string | undefined = 'Normal';
-						if (pokemon.ability === 'rkssystem') {
-							type = pokemon.getItem().onMemory;
-							if (!type) {
-								type = 'Normal';
-							}
-							type = 'Dark';
-							this.hint('A false god holds no power here...')
-						}
-						return [type];
-					},
-				},
 			},
 			fieldAbilities: {
+				purifyingsalt: {
+					onModifyAtk() {
+						return this.chainModify(1.5);
+					},
+					onModifySpA() {
+						return this.chainModify(1.5);
+					},
+				},
 				perishbody: {
 					onDamagingHit: null,
 				},
@@ -6559,6 +6573,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return 8;
 				}
 				return 5;
+			},
+			onType(types, pokemon) {
+				if (pokemon.species.baseSpecies === 'Silvally' && pokemon.hasAbility(['rkssystem', 'silvallycrest'])) return ['Dark'];
 			},
 			onBasePower(basePower, source, target, move) {
 				if (['Normal', 'Fairy'].includes(move.type) && move.category === 'Special') {
@@ -6607,7 +6624,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onEffectiveness(typeMod, target, type, move) {
 				if (move.type === 'Normal' && ['Ghost', 'Dark'].includes(type)) return 1;
-				if (move.id === 'spiritbreak' && type === 'ghost') return 1;
+				if (move.id === 'spiritbreak' && type === 'Ghost') return 1;
 			},
 			onTryHit(target, source, move) {
 				if (target !== source && target.isAlly(source) && move.category !== 'Status') {
@@ -6623,8 +6640,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'lightthatburnsthesky') this.field.clearBattlefield()
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'multiattack' && pokemon.species.baseSpecies === 'Silvally' && !pokemon.getItem().onMemory) move.type = 'Dark';
+				if (move.id === 'takeheart') move.onHit = function (pokemon) {
+					const boosted = !!this.boost({spa: 2, spd: 2});
+					return pokemon.cureStatus() || boosted;
+				};
+				if (['junglehealing', 'lunarblessing'].includes(move.id)) move.onHit = function (target) {
+					const healed = this.heal(Math.round(target.maxhp * 0.33), target);
+					return target.cureStatus() || !!healed;
+				};
+				if (move.type === 'Normal') move.ignoreImmunity = true;
 				if (move.id === 'naturesmadness') move.damageCallback = function (pokemon, target) {
-					return this.clampIntRange(Math.floor(target.getUndynamaxedHP()*2 / 3), 1);
+					return this.clampIntRange(Math.floor(target.getUndynamaxedHP() * 0.66), 1);
 				};
 				if (move.id === 'cauterize') move.onTryHit = function (target, source, move) {
 					if (source.isAlly(target)) {
@@ -6633,7 +6660,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				};
 				if (move.id === 'cosmicpower') move.boosts = {def: 2, spd: 2};
 				if (move.id === 'lifedew') move.heal = [1,2];
-				if (move.id === 'miracleeye') move.boosts = {spa: 2};
+				if (move.id === 'miracleeye') move.self = {boosts: {spa: 2}};
 			},
 			onResidual(pokemon) {
 				pokemon.removeVolatile('curse');
@@ -6771,16 +6798,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 				}
 			},
-			onTryHit(target, source, move) {
-				if (move.type === 'Fire' && move.category !== 'Status' && !target.runImmunity('Dragon', true)) return null;
-			},
 			onEffectiveness(typeMod, target, type, move) {
 				if (move.type === 'Steel' && type === 'Dragon') return 1;
-				if (move.type === 'Fire'){
-					return typeMod + this.dex.getEffectiveness('Dragon', type);
-				} 
+				if (move.fieldType) return typeMod + this.dex.getEffectiveness(move.fieldType, type);
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.type === 'Fire') move.fieldType = 'Dragon';
 				if (move.id === 'floralhealing') move.onHit = function (target, source) {
 					let success = false;
 					success = !!this.heal(Math.ceil(target.baseMaxhp));
@@ -6801,7 +6824,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'acidarmor') move.boosts = {def: 3};
 				if (['craftyshield', 'flowershield'].includes(move.id)) move.boosts = {def: 1, spd: 1};
 				if (['cut', 'sacredsword', 'secretsword', 'slash'].includes(move.id)) move.type = 'Steel';
-				if (move.id === 'miracleeye') move.boosts = {spa: 2};
+				if (move.id === 'miracleeye') move.self = {boosts: {spa: 2}};
 				if (move.id === 'nobleroar') move.boosts = {atk: -2, spa: -2};
 				if (move.id === 'strangesteam') move.secondaries = [{volatileStatus: 'confusion'}]
 				if (move.id === 'swordsdance') move.boosts = {atk: 3}
@@ -7010,19 +7033,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 				}
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.type === 'Dark') {
-					return typeMod + this.dex.getEffectiveness('Fairy', type);
-				}
-				if (['doomdesire'].includes(move.id)){
-					this.hint(`A star came crashing down!`)
-					return typeMod + this.dex.getEffectiveness('Fire', type);
-				} 
-				if (['solarbeam', 'solarblade'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Fairy', type);
-				}
-			},
 			onModifyMove(move, pokemon, target) {
+				if (move.type === 'Dark' || ['solarbeam', 'solarblade'].includes(move.id)) move.fieldType = 'Fairy';
+				if (move.id === 'doomdesire') move.fieldType = 'Fire';
 				if (move.id === 'auroraveil') move.onTry = undefined;
 				if (move.id === 'moonlight') move.onHit = function (pokemon) {
 					let factor = 0.5;
@@ -7053,7 +7066,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return pokemon.cureStatus() || success;
 				};
 				if (move.id === 'cosmicpower') move.boosts = {def: 2, spd: 2};
-				if (move.id === 'flash') move.boosts = {accuracy: 2};
+				if (move.id === 'flash') move.boosts = {accuracy: -2};
 				if (move.id === 'geomancy') {
 					move.flags.charge = undefined;
 					move.condition = {}
@@ -7167,36 +7180,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						this.damage(this.clampIntRange(pokemon.baseMaxhp * mod / 32, 1) * this.effectState.stage);
 					},
 				},
-				arceus: {
-					onType(types, pokemon) {
-						if (pokemon.transformed || pokemon.ability !== 'multitype') return types;
-						if (pokemon.speciesState.worldType) return [pokemon.speciesState.worldType];
-						let type: string | undefined = 'Normal';
-						if (pokemon.ability === 'multitype') {
-							type = pokemon.getItem().onPlate;
-							if (!type) {
-								type = 'Normal';
-							}
-						}
-						return [type];
-					},
-				},
-				silvally: {
-					onType(types, pokemon) {
-						if (pokemon.transformed || pokemon.ability !== 'rkssystem' && this.gen >= 8) return types;
-						if (pokemon.speciesState.worldType) return [pokemon.speciesState.worldType];
-						let type: string | undefined = 'Normal';
-						if (pokemon.ability === 'rkssystem') {
-							type = pokemon.getItem().onMemory;
-							if (!type) {
-								type = 'Normal';
-							}
-						}
-						return [type];
-					},
-				},
 			},
 			fieldAbilities: {
+				hadronengine: {
+					onModifySpA() {
+						return this.chainModify([5461, 4096]);
+					},
+				},
+				orichalcumpulse: {
+					onModifyAtk() {
+						return this.chainModify([5461, 4096]);
+					},
+				},
 				shadowshield: {
 					onSourceModifyDamage(damage, source, target, move) {
 						if (target.hp >= target.maxhp) this.chainModify(0.5);
@@ -7280,8 +7275,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifyMove(move, pokemon, target) {
-				if (move.id === 'naturesmadness') move.damageCallback = function (pokemon, target) {
-					return this.clampIntRange(Math.floor(target.getUndynamaxedHP()*3 / 4), 1);
+				if (pokemon.speciesState.worldType && ((move.id === 'judgment' && !pokemon.getItem().onPlate) ||
+					(move.id === 'multiattack' && !pokemon.getItem().onMemory))) move.type = pokemon.speciesState.worldType;
+				if (move.id === 'takeheart') move.onHit = function (pokemon) {
+					const boosted = !!this.boost({spa: 2, spd: 2});
+					return pokemon.cureStatus() || boosted;
+				};
+				if (move.id === 'doomdesire') move.fieldType = 'Fire';
+				if (['naturesmadness', 'ruination'].includes(move.id)) move.damageCallback = function (pokemon, target) {
+					return this.clampIntRange(Math.floor(target.baseMaxhp / 2), 1);
 				};
 				if (move.id === 'moonlight') move.onHit = function (pokemon) {
 					let factor = 0.5;
@@ -7306,7 +7308,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					}
 					return success;
 				};
-				if (move.id === 'lunarblessing') move.onHit = function (pokemon) {
+				if (['junglehealing', 'lunarblessing'].includes(move.id)) move.onHit = function (pokemon) {
 					const healMod = 0.33;
 					const success = !!this.heal(this.modify(pokemon.maxhp, healMod));
 					return pokemon.cureStatus() || success;
@@ -7323,11 +7325,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					move.condition = {}
 					move.onTryMove = undefined 
 				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.id === 'doomdesire'){
-					return typeMod + this.dex.getEffectiveness('Fire', type);
-				} 
 			},
 			onTryMove(pokemon, target, move) {
 				if (move.id === 'fissure' || move.weather) {
@@ -7352,9 +7349,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					}
 				}
 			},
+			onType(types, pokemon) {
+				if (pokemon.speciesState.worldType) return [pokemon.speciesState.worldType];
+			},
 			onSwitchIn(pokemon) {
-				if (!pokemon.hasAbility(['multitype', 'rkssystem'])) return;
-				const type = this.sample(this.dex.types.all().filter(type => type.name !== pokemon.speciesState.worldType)).name;
+				if (!(pokemon.species.baseSpecies === 'Arceus' && pokemon.hasAbility('multitype')) &&
+					!(pokemon.species.baseSpecies === 'Silvally' && pokemon.hasAbility(['rkssystem', 'silvallycrest']))) return;
+				const current = pokemon.getTypes()[0];
+				const type = this.sample(this.dex.types.names().filter(type => !['Shadow', 'Stellar', current].includes(type)));
 				pokemon.speciesState.worldType = type;
 				this.add('-start', pokemon, 'typechange', type, '[from] ability: ' + pokemon.getAbility().name);
 			},
@@ -7418,10 +7420,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onEffectiveness(typeMod, target, type, move) {
 				if (target?.species.id === 'torterra' && target.hasItem('torterracrest')) return;
 				// The effectiveness of Freeze Dry on Water isn't reverted
-				if (move && move.id === 'freezedry' && type === 'Water') return;
-				if (move && !this.dex.getImmunity(move, type)) return 1;
+				if ((move.id === 'freezedry' && type === 'Water') || (move.id === 'venamskiss' && type === 'Steel')) return;
+				if (move && !this.dex.getImmunity(move, type) && !target?.hasItem('ringtarget')) typeMod--;
+				if (move.terrainType && !this.dex.getImmunity(move.terrainType, type) && !target?.hasItem('ringtarget')) typeMod--;
 				// Ignore normal effectiveness, prevents bug with Tera Shell
-				if (typeMod) return -typeMod;
+				if (typeMod || move.terrainType) return -typeMod;
 			},
 			onFieldResidualOrder: 27,
 			onFieldResidualSubOrder: 7,
@@ -7545,6 +7548,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onTryHitPriority: 4,
 			onTryHit(target, source, effect) {
+				if (this.field.isBattlefield('chessboardfield') && source.speciesState.piece === 'king') return;
 				if (effect && (effect.priority <= 0.1 || effect.target === 'self')) {
 					return;
 				}
@@ -7602,9 +7606,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'cosmicpower') move.boosts = {def: 2, spd: 2};
 				if (move.id === 'esperwing') move.secondaries = [{chance: 100, self: {boosts: {spe: 2}}}];
 				if (move.id === 'hypnosis') move.accuracy = 90;
-				if (move.id === 'kinesis') move.self = { boosts: { atk: 2, spa: 2 } };
+				if (move.id === 'kinesis') {
+					move.boosts = {accuracy: -2};
+					move.self = {boosts: {atk: 2, spa: 2}};
+				}
 				if (move.id === 'meditate') move.boosts = {atk: 2, spa: 2};
-				if (['mindreader', 'miracleeye', 'psychup'].includes(move.id)) move.boosts = {spa: 2};
+				if (['mindreader', 'miracleeye', 'psychup'].includes(move.id)) move.self = {boosts: {spa: 2}};
 				if (move.id === 'mysticalpower') move.secondaries = [{chance: 100, self: {boosts: {spa: 2}}}];
 				if (move.id === 'nastyplot') move.boosts = {spa: 3};
 				if (move.id === 'psyshieldbash') move.secondaries = [{chance: 100, self: {boosts: {def: 1, spd: 1}}}];
@@ -7820,7 +7827,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['darkpulse', 'nightdaze', 'darkvoid'].includes(move.id)) move.accuracy = true;
 				if (move.id === 'dragonrage') move.damage = 140;
 				if (move.id === 'embargo') move.onHit = function (t, s, m) {t.addVolatile('trapped', s, m, 'trapper')};
-				if (move.id === 'ruination') move.status = this.toID('ptr');
+				if (['oblivionwing', 'ruination'].includes(move.id)) move.status = toID('ptr');
 				if (move.id === 'rage') {
 					move.type = 'Dark';
 					move.basePower = 60;
@@ -8077,24 +8084,20 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onModifyMovePriority: -5,
 			onModifyMove(move, source) {
+				if (['firespin', 'flameburst', 'flamecharge', 'inferno'].includes(move.id)) move.fieldType = 'Ghost';
+				if (move.type === 'Ghost') move.ignoreImmunity = true;
 				if (move.id === 'curse') move.onHit = function (target, source) {
 					this.directDamage(source.maxhp / 4, source, source);
 				};
 				if (move.id === 'destinybond') move.onPrepareHit = undefined;
 				if (move.id === 'infernalparade') move.basePowerCallback = (pokemon, target, move) => move.basePower * 2;
 				if (['firespin', 'meanlook'].includes(move.id)) move.target = 'allAdjacentFoes';
-				if (move.type === 'Ghost') {
-					if (!move.ignoreImmunity) move.ignoreImmunity = {};
-					if (move.ignoreImmunity !== true) {
-						move.ignoreImmunity['Normal'] = true;
-					}
-				}
 				if (move.id === 'bittermalice') move.boosts = {spa: -1};
-				if (move.id === 'scaryface') move.boosts = {spe: -4};
+				if (move.id === 'scaryface') move.boosts = {spe: -3};
 				if (['hypnosis', 'willowisp'].includes(move.id)) move.accuracy = 90;
-				if (move.id === 'lick') move.secondaries = [{ chance: 30, status: 'par'}];
+				if (move.id === 'lick') move.secondaries = [{chance: 100, status: 'par'}];
 				if (move.id === 'magicpowder') move.status = toID('slp');
-				if (move.id === 'nightshade') move.damage = source.level*1.5;
+				if (move.id === 'nightshade') move.damage = Math.floor(source.level * 1.5);
 				if (move.id === 'ominouswind') move.secondaries = [{chance: 20, self: {boosts: {atk: 1,def: 1,spa: 1,spd: 1,spe: 1}}}];
 				if (move.id === 'spite') move.onHit = function (t) {
 					let move: Move | ActiveMove | null = t.lastMove;
@@ -8114,10 +8117,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (['firespin', 'flameburst', 'flamecharge', 'inferno'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Ghost', type);
-				}
-				if (move.id === 'spiritbreak' && type === 'Water') return 1;
+				if (move.id === 'spiritbreak' && type === 'Ghost') return 1;
+				if (move.fieldType) return typeMod + this.dex.getEffectiveness(move.fieldType, type);
 			},
 			onSwitchIn(pokemon) {
 				if (pokemon.hasAbility('rattled')) this.boost({spe: 1});
@@ -8126,20 +8127,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['judgment', 'originpulse', 'purify', 'sacredfire'].includes(move.id)) this.field.setBattlefield('blessedfield');
 				if (['dazzlinggleam', 'flash'].includes(move.id)) this.field.clearBattlefield();
 			},
+			onTryBoost(boost, target, source, effect) {
+				if (boost.spa && ['grimneigh', 'asonespectrier'].includes(effect?.id)) boost.spa *= 2;
+			},
 			onResidualOrder: 28,
 			onResidualSubOrder: 2,
 			onResidual(pokemon) {
 				if (!pokemon.hp) return;
-				for (const target of pokemon.foes()) {
-					if (target.hasType('Ghost')) continue;
-					if (target.status === 'slp' || target.hasAbility('comatose')) {
-						this.damage(target.baseMaxhp / 16, target, pokemon);
-						this.hint(`${target.name}'s dream is corrupted by the evil spirits!`)
-					}
-				}
-				if (pokemon.hasAbility('download')) {
-					let type = this.dex.types.get(this.sample(this.dex.types.all())).name;
-					this.add('-start', pokemon, 'typechange', type, '[from] ability: Download');
+				if (!pokemon.hasType('Ghost') && (pokemon.status === 'slp' || pokemon.hasAbility('comatose'))) {
+					this.damage(pokemon.baseMaxhp / 16, pokemon);
 				}
 				if (pokemon.hasAbility('wanderingspirit')) this.boost({spe: -1});
 			},
@@ -8315,9 +8311,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.type === 'Fairy' && type === 'Dark') return 0;
 				if (move.type === 'Dark' && type === 'Fairy') return 0;
 				if (move.type === 'Poison' && type === 'Grass') return 0;
-				if (target?.hasAbility('pastelveil') && type == 'Fairy' && typeMod > 0) return 0;
+				if (type === 'Fairy' && typeMod > 0 && target?.alliesAndSelf().some(p => p.hasAbility('pastelveil') && !this.suppressingAbility(p))) return 0;
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'nightshade') move.damage = Math.floor(pokemon.level * 1.5);
 				if (move.id === 'moonlight') move.onHit = function (pokemon) {
 					let factor = 0.5;
 					switch (pokemon.effectiveWeather()) {
@@ -8347,7 +8344,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'strengthsap') move.onHit = function (t, s, m) {
 					if (t.boosts.atk === -6) return false;
 					const atk = t.getStat('atk', false, true);
-					const success = this.boost({ atk: -2 }, t, s, null, false, true);
+					const success = this.boost({atk: -1, spa: -1}, t, s, null, false, true);
 					return !!(this.heal(atk, s, t) || success);
 				};
 			},
@@ -8508,7 +8505,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['Dark', 'Dragon'].includes(move.type) || (move.type === 'Normal' && target.species.id !== 'yveltalsalt') ||
 					(move.type === 'Rock' && target.hasType(['Steel', 'Water'])) || (move.type === 'Water' && target.hp * 2 <= target.maxhp) ||
 					(move.type === 'Fairy' && move.category === 'Special')) this.chainModify(1.5);
-				if (move.type === 'Ghost' && target.hasType('Rock')) this.chainModify(0.5);
 				if (['doomdesire', 'lightofruin', 'oblivionwing', 'saltcure'].includes(move.id)) this.chainModify(2);
 				if (['ancientpower', 'bitterblade', 'bittermalice', 'coldtruth', 'diamondstorm', 'dynamaxcannon', 'eternabeam',
 					'flashcannon', 'hydrovortex', 'hyperspacefury', 'hyperspacehole', 'judgment', 'lusterpurge', 'multipulse', 'phantomforce',
@@ -8519,6 +8515,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (target.status === 'ptr' && source.hasAbility('beadsofruin')) this.chainModify(1.3);
 			},
 			onEffectiveness(typeMod, target, type, move) {
+				if (move.type === 'Ghost' && type === 'Rock') return -1;
 				if (move.type === 'Fairy') return 0;
 			},
 			onModifyDef(def, pokemon, source) {
@@ -8545,8 +8542,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.directDamage(pokemon.maxhp * 25 / 100);
 				};
 				if (move.id === 'arenitewall') move.onTry = undefined;
-				if (['coldtruth', 'darkpulse', 'darkvoid', 'diamondstorm', 'nightdaze'].includes(move.id) || pokemon.hasAbility('darkaura')) move.accuracy = true;
-				else if (['ruination', 'scaleshot'].includes(move.id)) move.accuracy = 100;
+				if (pokemon.hasAbility('darkaura')) move.accuracy = true;
+				else if (['darkvoid', 'diamondstorm', 'nightdaze', 'ruination', 'scaleshot'].includes(move.id)) move.accuracy = 100;
 				if (move.id === 'glare') move.status = toID('ptr');
 				if (move.id === 'clangingscales') delete move.self;
 				if (move.id === 'scaleshot' && move.self?.boosts) delete move.self.boosts.def;
@@ -8590,7 +8587,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onTryBoost(boost, target, source, effect) {
 				if (effect?.id === 'soulheart' && boost.spa) boost.atk = 1;
-				if (['chillingneigh', 'grimneigh'].includes(effect?.id)) {
+				if (['chillingneigh', 'grimneigh', 'asoneglastrier', 'asonespectrier'].includes(effect?.id)) {
 					if (boost.atk) boost.atk *= 2;
 					if (boost.spa) boost.spa *= 2;
 				}
@@ -8694,7 +8691,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(2);
 				}
 				const chessMove = ['ancientpower', 'barrage', 'continentalcrush', 'psychic', 'secretpower', 'shatteredpsyche', 'strength'].includes(move.id);
-				if (chessMove && ['adaptability', 'anticipation', 'synchronize', 'telepathy'].includes(target.ability) && !target.volatiles['confusion']) {
+				if (chessMove && ['adaptability', 'anticipation', 'synchronize', 'telepathy'].includes(target.ability)) {
 					this.chainModify(0.5);
 				}
 				if (chessMove && (['defeatist', 'klutz', 'oblivious', 'simple', 'unaware'].includes(target.ability) || target.volatiles['confusion'])) {
@@ -8717,31 +8714,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (source.speciesState.piece && source.speciesState.piece === 'knight' && target.speciesState.piece === 'queen') {
 					this.chainModify(3);
 				}
-				if (source.speciesState.piece && source.speciesState.piece === 'knight' && move.target == 'allAdjacentFoes') {
-					this.chainModify(1.25);
-				}
 				if (source.speciesState.piece === 'queen') {
 					this.chainModify(1.5);
 				}
 			},
 			onModifyCritRatio(critRatio, source, target, move) {
-				if (['gorillatactics', 'reckless'].includes(target.ability)) {
-					return critRatio + 1;
-				}
-				if (source.hasAbility('merciless')) {
-					const foeHP = 100 * target.hp / target.maxhp;
-					return critRatio + (foeHP < 40 ? 3 : foeHP < 60 ? 2 : foeHP < 80 ? 1 : 0);
-				}
-				if (target.lastMove && ['outrage', 'ragingfury', 'thrash', 'stompingtantrum'].includes(target.lastMove?.id)) {
-					return critRatio + 1;
-				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['ancientpower', 'barrage', 'continentalcrush', 'psychic', 'secretpower', 'shatteredpsyche', 'strength'].includes(move.id)){
-					return typeMod + this.dex.getEffectiveness('Rock', type);
-				} 
+				if (target.hasAbility(['gorillatactics', 'reckless'])) critRatio++;
+				if (source.hasAbility('merciless') && target.hp < target.maxhp * 0.8) critRatio++;
+				if (target.lastMove && ['outrage', 'ragingfury', 'thrash', 'stompingtantrum'].includes(target.lastMove.id)) critRatio++;
+				return critRatio;
 			},
 			onModifyMove(move, pokemon, target) {
+				if (['ancientpower', 'barrage', 'continentalcrush', 'psychic', 'secretpower', 'shatteredpsyche', 'strength'].includes(move.id)) move.fieldType = 'Rock';
 				if (move.id === 'allyswitch') move.onHit = function (pokemon, source, move) {
 					const position = pokemon.position;
 					const swap = BaseMoves.allyswitch.onHit;
@@ -8761,6 +8745,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'falsesurrender') move.volatileStatus = 'taunt';
 				if (move.id === 'nastyplot') move.boosts = {spa: 3};
 				if (move.id === 'noretreat') move.boosts = {atk: 2, spa: 2, spe: 2, def: -1, spd: -1};
+			},
+			onHitProtect(source, target, move) {
+				if (move.id === 'kowtowcleave') {
+					target.getMoveHitData(move).bypassProtect = true;
+					return false;
+				}
+			},
+			onTryHit(target, source, move) {
+				if (move.ohko && target.speciesState.piece === 'pawn') {
+					this.add('-immune', target);
+					return null;
+				}
 			},
 			onDamagePriority: -40,
 			onDamage(damage, target, source, effect) {
@@ -8809,12 +8805,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onFieldStart() {
 				for (const side of this.sides) {
-					const king = side.pokemon.find(pokemon => pokemon.hasItem('kingsrock')) ||
-						side.pokemon.reduce((lowest, pokemon) => pokemon.maxhp < lowest.maxhp ? pokemon : lowest);
+					const pawns = side.pokemon.filter(pokemon => pokemon.hp).slice(0, side.active.length);
+					const pieces = side.pokemon.slice(0, -1).filter(pokemon => !pawns.includes(pokemon));
+					const king = pieces.find(pokemon => pokemon.hasAbility('supremeoverlord')) || pieces.find(pokemon => pokemon.hasItem('kingsrock')) ||
+						pieces.sort((a, b) => a.maxhp - b.maxhp)[0];
 					for (const pokemon of side.pokemon) {
 						const stat = pokemon.getBestStat(true, true);
 						if (pokemon === side.pokemon[side.pokemon.length - 1]) pokemon.speciesState.piece = 'queen';
-						else if (pokemon === side.pokemon[0]) pokemon.speciesState.piece = 'pawn';
+						else if (pawns.includes(pokemon)) pokemon.speciesState.piece = 'pawn';
 						else if (pokemon === king) pokemon.speciesState.piece = 'king';
 						else if (stat === 'spe') pokemon.speciesState.piece = 'knight';
 						else if (stat === 'def' || stat === 'spd') pokemon.speciesState.piece = 'rook';
@@ -8963,7 +8961,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'bellydrum') move.boosts = {def: 1, spd: 1};
 				if (move.id === 'clangoroussoul') move.boosts = {atk: 2, def: 2, spa: 2, spd: 2, spe: 2}
 				if (move.id === 'dragondance') move.boosts = {atk: 2, spe: 2};
-				if (move.id === 'featherdance') move.boosts = {atk: -2};
+				if (move.id === 'featherdance') move.boosts = {atk: -3};
 				if (move.id === 'swordsdance') move.boosts = {atk: 3};
 				if (move.id === 'quiverdance') move.boosts = {spa: 2, spd: 2, spe: 2};
 				if (move.id === 'victorydance') move.boosts = {atk: 2, def: 2, spe: 2};
@@ -9235,9 +9233,39 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				lightningrod: {
+					onTryHit(target, source, move) {
+						if (target === source || move.type !== 'Electric') return;
+						const state = this.field.battlefieldState;
+						const spa = this.field.isTerrain('electricterrain') ? 3 : [1, 2, 0, 1, 3][state.electricModifierIndex];
+						state.electricModifierIndex = (state.electricModifierIndex + 1) % 5;
+						if (!spa || !this.boost({spa}, target)) this.add('-immune', target, '[from] ability: Lightning Rod');
+						return null;
+					},
+				},
+				motordrive: {
+					onTryHit(target, source, move) {
+						if (target === source || move.type !== 'Electric') return;
+						const state = this.field.battlefieldState;
+						const spe = this.field.isTerrain('electricterrain') ? 3 : [1, 2, 0, 1, 3][state.electricModifierIndex];
+						state.electricModifierIndex = (state.electricModifierIndex + 1) % 5;
+						if (!spe || !this.boost({spe}, target)) this.add('-immune', target, '[from] ability: Motor Drive');
+						return null;
+					},
+				},
+				voltabsorb: {
+					onTryHit(target, source, move) {
+						if (target === source || move.type !== 'Electric') return;
+						const state = this.field.battlefieldState;
+						const mult = this.field.isTerrain('electricterrain') ? 2 : [0.8, 1.5, 0.5, 1.2, 2][state.electricModifierIndex];
+						state.electricModifierIndex = (state.electricModifierIndex + 1) % 5;
+						if (!this.heal(target.baseMaxhp * mult / 4, target)) this.add('-immune', target, '[from] ability: Volt Absorb');
+						return null;
+					},
+				},
 				galvanize: {
 					onBasePower(basePower, pokemon, target, move) {
-						return this.chainModify(1.5);
+						if (move.typeChangerBoosted === this.effect) return this.chainModify(2);
 					},
 				},
 				plus: {
@@ -9331,38 +9359,25 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3);
 				}
 			},
+			onChargeMove(pokemon, target, move) {
+				if (['phantomforce', 'shadowforce'].includes(move.id)) return false;
+			},
+			onDamage(damage, target, source, effect) {
+				if (source === target && effect.id === 'steelbeam') return target.maxhp;
+			},
 			onModifyMove(move, pokemon, target) {
+				if (['flashcannon', 'geargrind', 'gyroball', 'magnetbomb', 'muddywater', 'steelbeam', 'surf'].includes(move.id) || (move.type === 'Steel' && pokemon.hasAbility('steelworker'))) move.fieldType = 'Electric';
 				if (move.id === 'flash') move.boosts = {accuracy: -2};
-				if (move.id === 'steelbeam') move.selfdestruct = 'ifHit';
-				if (move.id === 'flashcannon') move.boosts = {accuracy: -1};
 				if (move.id === 'metalsound') move.boosts = {spd: -3};
 				if (move.id === 'zapcannon') move.accuracy = 80;
 			},
 			onAfterMove(source, target, move) {
-				if (move.type === 'Electric') this.field.battlefieldState.electricModifierIndex = (this.field.battlefieldState.electricModifierIndex + 1) % 5;
+				if (move.type === 'Electric' && source.moveThisTurnResult) this.field.battlefieldState.electricModifierIndex = (this.field.battlefieldState.electricModifierIndex + 1) % 5;
 				if (move.id === 'tidyup' && source.moveThisTurnResult && ++this.field.battlefieldState.tidyUp >= 2) this.field.setBattlefield('factoryfield', source);
 				if (['aurawheel', 'chargebeam', 'discharge', 'gigavolthavoc', 'iondeluge', 'overdrive', 'paraboliccharge', 'wildcharge'].includes(move.id) ||
 					(move.id === 'superumdmove' && move.category === 'Special')) {
 					this.field.setBattlefield('factoryfield')
 				}
-			},
-			onTryHit(target, source, move) {
-				if (move.category === 'Status') return;
-				if (['flashcannon', 'geargrind', 'gyroball', 'magnetbomb', 'muddywater', 'steelbeam', 'surf'].includes(move.id) || (move.type === 'Steel' && source.hasAbility('steelworker'))) {
-					if (target.hasAbility(['lightningrod', 'motordrive', 'voltabsorb']) && !this.suppressingAbility(target)) {
-						return this.singleEvent('TryHit', target.getAbility(), target.abilityState, target, source, {...move, type: 'Electric'});
-					}
-					if (!target.runImmunity('Electric', true)) return null;
-				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['flashcannon', 'geargrind', 'gyroball', 'magnetbomb', 'muddywater', 'steelbeam', 'surf'].includes(move.id) || (move.type === 'Steel' && this.activePokemon?.hasAbility('steelworker'))) {
-					return typeMod + this.dex.getEffectiveness('Electric', type);
-				} 
-			},
-			onUpdate(pokemon) {
-				// loop index back, can't use battlefieldState bc index needs remains throughout battle regardless
-				if (this.field.battlefieldState.electricModifierIndex === 5) this.field.battlefieldState.electricModifierIndex = 0
 			},
 			onFieldStart() {
 				this.field.battlefieldState.electricModifierIndex = 0;
@@ -9371,7 +9386,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onResidualOrder: 5,
 			onResidualSubOrder: 2,
 			onResidual(pokemon) {
-				if (pokemon.hasAbility('voltabsorb')) this.hint(`${pokemon.name} absorbed stray electricity!`); this.heal(pokemon.baseMaxhp / 16, pokemon, pokemon);
+				if (pokemon.hasAbility('voltabsorb')) this.heal(pokemon.baseMaxhp / 16, pokemon, pokemon);
 			},
 			onFieldResidualOrder: 27,
 			onFieldResidualSubOrder: 7,
@@ -9487,23 +9502,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 			},
-			fieldConditions: {
-				silvally: {
-					onType(types, pokemon) {
-						if (pokemon.transformed || pokemon.ability !== 'rkssystem' && this.gen >= 8) return types;
-						let type: string | undefined = 'Normal';
-						if (pokemon.ability === 'rkssystem') {
-							type = pokemon.getItem().onMemory;
-							if (!type) {
-								type = 'Normal';
-							}
-							type = '???';
-							this.hint(`${pokemon.name} was corrupted by the rogue data!`)
-						}
-						return [type];
-					},
-				},
-			},
 			fieldSetters: {
 				conversion: {
 					onHit(target, source, move) {
@@ -9567,6 +9565,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'multiattack' && pokemon.species.baseSpecies === 'Silvally' && !pokemon.getItem().onMemory) move.type = '???';
 				if (move.id === 'vorpalblade') move.onEffectiveness = (typeMod, target, type) => type === '???' ? 1 : undefined;
 				if (move.id === 'rest' && move.sourceEffect === 'sleeptalk') {
 					move.onTry = source => source.hp < source.maxhp && !source.hasAbility(['comatose', 'insomnia', 'vitalspirit']);
@@ -9614,6 +9613,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onType(types, pokemon) {
+				if (pokemon.species.baseSpecies === 'Silvally' && pokemon.hasAbility(['rkssystem', 'silvallycrest'])) return ['???'];
 				if (pokemon.hasAbility('quarkdrive')) return ['???'];
 			},
 			onEffectiveness(typeMod, target, type, move) {
@@ -9876,7 +9876,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				ingrain: {
 					onResidual(pokemon) {
 						let denominator = (this.field.isTerrain('grassyterrain') || (this.field.battlefieldState.growth >= 2))? 8 : 16
-						if (this.field.battlefieldState.growth >= 2) denominator = 4;
+						if (this.field.battlefieldState.growth >= 4) denominator = 4;
 						this.heal(pokemon.baseMaxhp / denominator);
 					},
 				},
@@ -10004,9 +10004,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			secretPower() {
 				const growth = this.field.battlefieldState.growth;
-				if (growth === 5) return {chance: 30, boosts: {def: -2, spd: -2, evasion: -2}};
-				if (growth >= 3) return {chance: 30, boosts: {def: -1, spd: -1, evasion: -1}};
-				return {chance: 30, boosts: {evasion: -1}};
+				if (growth === 5) return {chance: 30, boosts: {def: 2, spd: 2, evasion: 2}};
+				if (growth >= 3) return {chance: 30, boosts: {def: 1, spd: 1, evasion: 1}};
+				return {chance: 30, boosts: {evasion: 1}};
 			},
 			effectType: "Battlefield",
 			duration: 5,
@@ -10166,19 +10166,24 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				};
 				if (this.field.battlefieldState.growth >= 3) {
 					if (['poisonpowder', 'sleeppowder', 'stunspore'].includes(move.id)) move.accuracy = 85;
-					if (move.id === 'sweetscent') move.boosts = {def: -1, spd: -1, evasion: -1};
+					if (move.id === 'sweetscent') move.boosts = {def: -1, spd: -1, evasion: -2};
 				};
 				if (this.field.battlefieldState.growth === 4) {
 					if (move.id === 'sweetscent') move.boosts = {def: -2, spd: -2, evasion: -2};
 				};
 				if (this.field.battlefieldState.growth === 5) {
 					if (['petalblizzard', 'petaldance', 'poisonpowder', 'powder', 'sleeppowder', 'spore', 'stunspore'].includes(move.id)) move.target = 'allAdjacentFoes';
-					if (move.id === 'sweetscent') move.boosts = {def: -3, spd: -3, evasion: -3};
+					if (move.id === 'sweetscent') move.boosts = {def: -3, spd: -3, evasion: -2};
 				};
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (move.id === 'cut' && type === 'Grass' && this.field.battlefieldState.growth >=2) return 1;
-				if (type === 'Grass' && typeMod > 0 && this.field.battlefieldState.growth >= 4) return 0;
+				if (type === 'Grass' && this.field.battlefieldState.growth >= 4) {
+					if (move.id === 'cut') return 0;
+					if (move.id === 'flyingpress' || this.dex.getEffectiveness(move, type) > 0) typeMod--;
+					if (move.terrainType && this.dex.getEffectiveness(move.terrainType, type) > 0) typeMod--;
+					return typeMod;
+				}
+				if (move.id === 'cut' && type === 'Grass' && this.field.battlefieldState.growth >= 2) return 1;
 			},
 			onSwitchIn(pokemon) {
 				if (pokemon.hasAbility(['drought', 'drizzle', 'flowergift', 'flowerveil', 'grassysurge', 'orichalcumpulse'])) {
@@ -10241,7 +10246,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			fieldConditions: {
 				stealthrock: {
 					onSwitchIn(pokemon) {
-						if (pokemon.hasItem('heavydutyboots')) return;
+						if (pokemon.hasItem('heavydutyboots') || !this.dex.getImmunity('Poison', pokemon)) return;
 						const effectiveness = this.dex.getEffectiveness('Poison', pokemon);
 						this.damage(pokemon.maxhp * (2 ** effectiveness) / 8, pokemon);
 						return;
@@ -10326,7 +10331,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (source.hasAbility('corrosion')) {
 					this.chainModify(1.5);
 				}
-				if (['applceacid', 'seedflare'].includes(move.id)) {
+				if (move.id === 'seedflare') {
 					this.hint("The move absorbed the filth!");
 					this.chainModify(1.5);
 				}
@@ -10334,20 +10339,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3);
 				}
 			},
-			onTryHit(target, source, move) {
-				if (['diamondstorm', 'rockslide', 'rocktomb', 'smackdown', 'stoneedge'].includes(move.id)) {
-					if (!target.runImmunity('Poison', true)) return null;
-				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['diamondstorm', 'rockslide', 'rocktomb', 'smackdown', 'stoneedge'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Poison', type);
-				};
-				if (['gunkshot', 'sludgewave'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Rock', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (['diamondstorm', 'rockslide', 'rocktomb', 'smackdown', 'stoneedge'].includes(move.id)) move.fieldType = 'Poison';
+				if (['gunkshot', 'sludgewave'].includes(move.id)) move.fieldType = 'Rock';
 				if (move.id === 'tarshot') move.status = toID('psn');
 				if (move.id === 'toxicthread') move.status = toID('tox');
 			},
@@ -10367,7 +10361,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onResidualPriority: 5,
 			onResidual(target, source, effect) {
-				if (!target.isGrounded() && !target.hasType(['Poison', 'Steel']) && !target.hasAbility(['immunity', 'pastelveil', 'wonderskin'])) {
+				if (target.isGrounded() && !target.hasType(['Poison', 'Steel']) && !target.hasAbility(['immunity', 'pastelveil', 'wonderskin'])) {
 					target.trySetStatus('psn');
 				};
 				if (target.hasAbility('dryskin')) {
@@ -10378,7 +10372,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint(`${target.name}'s foliage caused harm!`);
 					this.damage(target.maxhp / 8, target);
 				};
-				if (target.hasAbility('poisonheal')) {
+				if (!['psn', 'tox'].includes(target.status) && (target.hasAbility('poisonheal') ||
+					(target.species.id === 'zangoose' && target.hasItem('zangoosecrest')))) {
 					this.hint(`${target.name} was healed in the corruption!`)
 					this.heal(target.maxhp / 8, target);
 				}
@@ -10468,7 +10463,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			switchOrder: 200,
 			fieldType: 'Steel',
 			naturePower: 'Beat Up',
-			secretPower: {chance: 30, boosts: {atk: -1}},
+			secretPower: {chance: 30, self: {boosts: {atk: 1}}},
 			effectType: "Battlefield",
 			duration: 5,
 			durationCallback(source, effect) {
@@ -10653,6 +10648,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The outraged audience is rioting!');
 					this.chainModify(1.5);
 				}
+			},
+			onModifyCritRatio(ratio, source) {
+				if (source.volatiles['dragoncheer']) return ratio + 1;
 			},
 			onModifyMove(move, pokemon, target) {
 				if (move.id === 'feverpitch' && [0, 3].includes(this.field.battlefieldState.hype)) {
@@ -11041,12 +11039,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(2);
 				};
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.id === 'firstimpression') {
-					return typeMod + this.dex.getEffectiveness('Dark', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'firstimpression') move.fieldType = 'Dark';
 				if (move.id === 'partingshot') move.onHit = function (target, source, move) {
 
 					const boostTable = {atk: -2, spa: -2};
@@ -11263,16 +11257,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The right tool for the job!');
 					this.chainModify(1.3);
 				};
-				if (move.type === 'Fairy') {
-					this.hint('This is no place for fairytales...');
-					this.chainModify(0.7);
-				};
-				if (['firstimpression', 'beatup', 'payday', 'shadowsneak', 'smog', 'spectralthief', 'steamroller', 'technoblast'].includes(move.id)) {
+				if (['firstimpression', 'beatup', 'payday', 'smog', 'steamroller', 'technoblast'].includes(move.id)) {
 					if (move.id === 'firstimpression') this.hint('An overwhelming first impression!');
 					if (move.id === 'beatup') this.hint('A crowd is gathering!');
 					if (move.id === 'payday') this.hint('Working 9 to 5 forthis!');
 					if (move.id === 'smog') this.hint('The city smog is suffocating');
-					if (move.id === 'spectralthief') this.hint('Careful on the street!');
 					if (move.id === 'technoblast') this.hint('The power of science is amazing!');
 					this.chainModify(1.5);
 				};
@@ -11280,17 +11269,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3)
 				}
 			},
-			onTryHit(target, source, move) {
-				if (move.id === 'firstimpression' && !target.runImmunity('Normal', true)) return null;
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.id === 'firstimpression') {
-					return typeMod + this.dex.getEffectiveness('Normal', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'firstimpression') move.fieldType = 'Normal';
 				if (move.id === 'autotomize') move.boosts = {spe: 3};
-				if (move.id === 'corrosivegas') move.boosts = {atk: 1, def: 1, spa: 1, spd: 1, spe: 1};
+				if (move.id === 'corrosivegas') move.boosts = {atk: -1, def: -1, spa: -1, spd: -1, spe: -1};
 				if (['poisongas', 'smog'].includes(move.id)) {move.accuracy = true; move.status = toID('tox');};
 				if (move.id === 'shiftgear') move.boosts = {atk: 2, spe: 2};
 				if (move.id === 'smokescreen') move.boosts = {accuracy: -2};
@@ -11457,12 +11439,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(0.25);
 				}
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['smackdown', 'thousandarrows'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Water', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (['smackdown', 'thousandarrows'].includes(move.id)) move.fieldType = 'Water';
 				if (move.id === 'shelter') move.boosts = {def: 3};
 				if (['poisonpowder', 'sleeppowder', 'stunspore'].includes(move.id)) move.accuracy = 100;
 				if (move.id === 'mudshot') move.secondaries = [{chance: 100, boosts: {spe: -2}}];
@@ -11478,21 +11456,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onHit(target, source, move) {
 				if (!(['attackorder', 'strengthsap', 'stringshot'].includes(move.id) || move.drain)) return;
-				const stats: BoostID[] = [];
-				let stat: BoostID;
-				for (stat in target.boosts) {
-					if (target.boosts[stat] < 6) {
-						stats.push(stat);
-					}
-				}
-				if (stats.length) {
-					const randomStat = this.sample(stats);
-					const boost: SparseBoostsTable = {};
-					boost[randomStat] = -1;
-					this.boost(boost);
-				} else {
-					return false;
-				}
+				const stat = this.sample(['atk', 'def', 'spa', 'spd', 'spe']);
+				this.boost({[stat]: -1}, target, source, move);
 			},
 			onSwitchIn(pokemon) {
 				if (pokemon.hasAbility('rattled')) this.boost({spe: 1});
@@ -11506,32 +11471,21 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint(`${target.name}'s Dry Skin was healed by the mist!`);
 					this.heal(target.baseMaxhp/16, target);
 				};
-				if (target.hasAbility('watercompaction')) {
+				if (target.hasAbility('watercompaction') && target.isGrounded()) {
 					this.boost({def: 2});
 				};
-				if (target.isGrounded() && !(target.hasItem('heavydutyboots') || target.hasAbility(['clearbody', 'propellertail', 'quickfeet', 'steamengine', 'swiftswim', 'whitesmoke']))) {
+				if (target.isGrounded() && !target.hasItem(['heavydutyboots', 'clearamulet']) && !target.hasAbility(['clearbody', 'propellertail', 'quickfeet', 'swiftswim', 'whitesmoke'])) {
 					this.hint(`${target.name}'s Speed sank...!`)
-					this.boost({spe: target.trapped? -2 : -1})
+					this.boost({spe: target.volatiles['partiallytrapped'] ? -2 : -1});
 				};
 				if (target.volatiles['leechseed'] || ['infestation', 'snaptrap'].includes(target.volatiles['partiallytrapped']?.sourceEffect?.id) ||
 					target.volatiles['trapped']?.sourceEffect?.id === 'spiderweb') {
-					const stats: BoostID[] = [];
-					let stat: BoostID;
-					for (stat in target.boosts) {
-						if (target.boosts[stat] < 6) {
-							stats.push(stat);
-						}
-					}
-					if (stats.length) {
-						const randomStat = this.sample(stats);
-						const boost: SparseBoostsTable = {};
-						boost[randomStat] = -1;
-						this.boost(boost);
-					}
+					const stat = this.sample(['atk', 'def', 'spa', 'spd', 'spe']);
+					this.boost({[stat]: -1}, target);
 				}
 				if (target.status === 'slp') {
 					this.hint(`${target.name}'s strength is sapped by the swamp!`);
-					this.damage(target.baseMaxhp / (target.trapped? 8 : 16), target);
+					this.damage(target.baseMaxhp / (target.volatiles['partiallytrapped'] ? 8 : 16), target);
 				};
 			},
 			onFieldResidualOrder: 27,
@@ -11627,17 +11581,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3);
 				};
 			},
-			onTryHit(target, source, move) {
-				if (move.category !== 'Status' && (move.type === 'Grass' || ['appleacid', 'mudbomb', 'muddywater', 'mudshot', 'mudslap', 'smackdown', 'thousandarrows', 'whirlpool'].includes(move.id))) {
-					if (!target.runImmunity('Poison', true)) return null;
-				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.type === 'Grass' || ['appleacid', 'mudbomb', 'muddywater', 'mudshot', 'mudslap', 'smackdown', 'thousandarrows', 'whirlpool'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Poison', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (move.type === 'Grass' || ['appleacid', 'mudbomb', 'muddywater', 'mudshot', 'mudslap', 'smackdown', 'thousandarrows', 'whirlpool'].includes(move.id)) move.fieldType = 'Poison';
 				if (['barbbarrage', 'venoshock'].includes(move.id)) move.onBasePower = function () { return this.chainModify(2); };
 				if (move.id === 'venomdrench') move.onHit = function (target, source, move) {
 					return !!this.boost({atk: -1, spa: -1, spe: -1}, target, source, move);
@@ -11654,7 +11599,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onSwitchIn(pokemon) {
-				if (!pokemon.hasType(['Poison', 'Steel']) && pokemon.isGrounded() && !pokemon.hasAbility(['immunity', 'magicguard', 'pastelveil', 'poisonheal', 'toxicboost', 'wonderguard'])) {
+				if (!pokemon.hasType(['Poison', 'Steel']) && pokemon.isGrounded() && !pokemon.hasItem('heavydutyboots') &&
+					!(pokemon.species.id === 'zangoose' && pokemon.hasItem('zangoosecrest')) &&
+					!pokemon.hasAbility(['immunity', 'magicguard', 'pastelveil', 'poisonheal', 'toxicboost', 'wonderguard'])) {
 					const typeMod = this.clampIntRange(pokemon.runEffectiveness(this.dex.getActiveMove('sludgebomb')), -6, 6);
 					this.hint(`${pokemon.name} was seared by the corrosion!`)
 					this.damage(pokemon.maxhp * (2 ** typeMod) / 4);
@@ -11662,15 +11609,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onResidualOrder: 7,
 			onResidual(target, source, effect) {
-				if (target.hasAbility('poisonheal') && target.isGrounded()) {
+				if (target.isGrounded() && !['psn', 'tox'].includes(target.status) && (target.hasAbility('poisonheal') ||
+					(target.species.id === 'zangoose' && target.hasItem('zangoosecrest')))) {
 					this.hint(`${target.name} was healed by poison!`)
 					this.heal(target.baseMaxhp / 8, target);
 				}
-				if (target.status === 'slp' && target.isGrounded() && !target.hasType(['Poison', 'Steel']) && !target.hasAbility(['magicguard', 'poisonheal', 'toxicboost', 'wonderguard'])) {
+				if (target.status === 'slp' && target.isGrounded() && !target.hasType(['Poison', 'Steel']) &&
+					!(target.species.id === 'zangoose' && target.hasItem('zangoosecrest')) &&
+					!target.hasAbility(['immunity', 'magicguard', 'pastelveil', 'poisonheal', 'toxicboost', 'wonderguard'])) {
 					this.hint(`${target.name} is seared by the corrosion!`)
 					this.damage(target.baseMaxhp / 16, target)
 				};
-				if (target.hasAbility('grasspelt') && !target.hasType(['Poison', 'Steel'])) {
+				if (target.hasAbility('grasspelt')) {
 					this.hint(`${target.name}'s Pelt was corroded!`)
 					this.damage(target.baseMaxhp / 8, target);
 				};
@@ -11760,6 +11710,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				return 5;
 			},
+			onModifySpD(spd, pokemon) {
+				if (pokemon.hasType('Ground')) return this.chainModify(1.5);
+			},
 			onBasePower(basePower, source, target, move) {
 				if (move.type === 'Water' && !['hydrosteam', 'scald', 'steameruption'].includes(move.id) && source.isGrounded()) {
 					this.hint('The desert softened the attack...');
@@ -11807,11 +11760,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return false; // skip charge turn
 				}
 			},
-			onDamage(damage, target, source, effect) {
-				if (target !== source && effect?.effectType === 'Move' && effect.type === 'Water' && target.hasType(['Grass', 'Water'])) {
-					this.hint(`${effect.name} instead restored ${target.name}'s HP!`)
-					this.heal(damage, target);
-					this.add('-immune', target, '[from] field: Desert Field');
+			onTryHit(target, source, move) {
+				if (target !== source && move.type === 'Water' && target.hasType(['Grass', 'Water']) &&
+					this.field.isWeather(['sunnyday', 'desolateland']) && !target.hasItem('utilityumbrella')) {
+					if (!this.heal(target.baseMaxhp / 4, target)) this.add('-immune', target, '[from] field: Desert Field');
 					return null;
 				}
 			},
@@ -11823,7 +11775,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onWeather(target, source, effect) {
-				if ((effect.id === 'sunnyday' || effect.id === 'desolateland') && target.hasType(['Grass', 'Water']) && !target.hasAbility(['solarpower', 'chlorophyll'])) {
+				if ((effect.id === 'sunnyday' || effect.id === 'desolateland') && target.hasType(['Grass', 'Water']) && !target.hasItem('utilityumbrella') && !target.hasAbility(['solarpower', 'chlorophyll', 'megasol'])) {
 					this.hint(`${target.name} was hurt by the sunlight!`)
 					this.damage(target.baseMaxhp / 8, target, target);
 				};
@@ -11926,12 +11878,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5);
 				}
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['bulldoze', 'earthquake', 'magnitude', 'rockclimb', 'strength'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Rock', type);
-				}
-			},
 			onModifyMove(move, pokemon, target) {
+				if (['bulldoze', 'earthquake', 'magnitude', 'rockclimb', 'strength'].includes(move.id)) move.fieldType = 'Rock';
 				if (move.id === 'arenitewall') move.onTry = undefined;
 				if (move.id === 'rockpolish') move.boosts = {spe: 3};
 			},
@@ -11939,9 +11887,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (pokemon.boosts['def'] > 0 && status.id === 'flinch') return null;
 			},
 			onTryHit(pokemon, target, move) {
-				if (['bulldoze', 'earthquake', 'magnitude', 'rockclimb', 'strength'].includes(move.id) && pokemon.hasAbility('coalfurnace') && !this.suppressingAbility(pokemon)) {
-					return this.singleEvent('TryHit', pokemon.getAbility(), pokemon.abilityState, pokemon, target, {...move, type: 'Rock'});
-				}
 				if (move.flags['bullet'] && !target.hasAbility('hotshot') && (pokemon.boosts['def'] > 0 || pokemon.volatiles['substitute'])) {
 					this.add('-immune', pokemon, '[from] field: Rocky Field');
 					return null;
@@ -12136,27 +12081,19 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3);
 				};
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['cut', 'aircutter', 'airslash', 'breakingswipe', 'furycutter', 'galestrike', 'psychocut', 'slash'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Grass', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (['cut', 'aircutter', 'airslash', 'breakingswipe', 'furycutter', 'galestrike', 'psychocut', 'slash'].includes(move.id)) move.fieldType = 'Grass';
 				if (move.id === 'naturesmadness') move.damageCallback = function (pokemon, target) {
 					return this.clampIntRange(Math.floor(target.getUndynamaxedHP()*3 / 4), 1);
 				};
-				if (move.id === 'galestrike') {
-					move.onBasePower = function () { return this.chainModify(1.5); };
-					move.onEffectiveness = function (typeMod, target, type) { return typeMod + this.dex.getEffectiveness('Grass', type); };
-				}
 				if (move.id === 'growth') move.boosts = {atk: 2, spa: 2};
 				if (move.id === 'junglehealing') move.onHit = function (target) {
-					const healed = this.heal(target.maxhp / 3, target);
+					const healed = this.heal(Math.round(target.maxhp * 0.33), target);
 					return target.cureStatus() || !!healed;
 				};
 				if (move.id === 'defendorder') move.boosts = {def: 2, spd: 2};
 				if (move.id === 'forestscurse') move.volatileStatus = 'curse';
-				if (move.id === 'healorder') move.heal = [2,3];
+				if (move.id === 'healorder') move.heal = [66, 100];
 				if (move.id === 'strengthsap') move.onHit = function (target, source) {
 					if (target.boosts.atk === -6) return false;
 					const atk = target.getStat('atk', false, true);
@@ -12167,12 +12104,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onTryBoost(boost, target, source, effect) {
 				if (effect && effect.id === 'stickyweb') {
 					boost['spe'] = -2;
-				}
-			},
-			onModifyAccuracyPriority: -1,
-			onModifyAccuracy(accuracy, target, source, move) {
-				if (source.hasAbility('longreach')) {
-					return this.chainModify(0.9);
 				}
 			},
 			onResidualOrder: 5,
@@ -12357,16 +12288,16 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				};
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.type === 'Rock' || ['clearsmog', 'gust', 'icywind', 'ominouswind', 'precipiceblades', 'razorwind', 'silverwind', 'smog', 'twister',
+					'dig', 'dive', 'eggbomb', 'explosion', 'magnetbomb', 'seismictoss', 'selfdestruct'].includes(move.id)) move.fieldType = 'Fire';
 				if (move.id === 'thunder') move.accuracy = true;
 				if (move.id === 'poisongas') move.status = toID('tox');
 				if (move.id === 'smokescreen') move.boosts = {accuracy: -2};
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.type === 'Rock') {
-					return typeMod + this.dex.getEffectiveness('Fire', type);
-				};
-				if (['clearsmog', 'gust', 'icywind', 'ominouswind', 'precipiceblades', 'razorwind', 'silverwind', 'smog', 'twister', 'dig', 'dive', 'eggbomb', 'explosion', 'magnetbomb', 'seismictoss', 'selfdestruct'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Fire', type);
+			onTryHit(target, source, move) {
+				if (target !== source && (move.type === 'Fire' || move.fieldType === 'Fire') && target.hasAbility('magmaarmor') && !this.suppressingAbility(target)) {
+					this.add('-immune', target, '[from] ability: Magma Armor');
+					return null;
 				}
 			},
 			onAfterMove(source, target, move) {
@@ -12401,7 +12332,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onDamage(damage, target, source, effect) {
 				if (effect && effect.id === 'stealthrock') {
-					const typeMod = this.clampIntRange(target.runEffectiveness(this.dex.getActiveMove('flamethrower')), -6, 6);
+					const typeMod = this.dex.getEffectiveness('Fire', target);
 					return Math.floor(target.maxhp * (2 ** typeMod) / 8);
 				}
 			},
@@ -12454,6 +12385,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					target.setType(target.getTypes(true).map(type => type === '???' ? 'Fire' : type));
 					this.add('-start', target, 'typechange', target.getTypes().join('/'), '[from] field: Volcanic Field');
 				}
+			},
+			onSetWeather(target, source, weather) {
+				if (['hail', 'snowscape'].includes(weather.id)) return false;
 			},
 			onFieldStart() {
 				this.field.battlefieldState.erupt = false;
@@ -12631,98 +12565,25 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(0.25);
 				};
 			},
-			onTryHit(target, source, move) {
-				if (['mudbomb', 'mudshot', 'mudslap'].includes(move.id)) {
-					if (!target.runImmunity('Poison', true)) return null;
-				}
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (['mudbomb', 'mudshot', 'mudslap'].includes(move.id)) {
-					return typeMod + this.dex.getEffectiveness('Poison', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (['mudbomb', 'mudshot', 'mudslap'].includes(move.id)) move.fieldType = 'Poison';
 				if (['barbbarrage', 'venoshock'].includes(move.id)) move.onBasePower = function () { return this.chainModify(2); };
 				if (move.id === 'venomdrench') move.onHit = function (target, source, move) {
 					return !!this.boost({atk: -1, spa: -1, spe: -1}, target, source, move);
 				};
-				if (move.id === 'aciddownpour') move.secondaries = [{
-					chance: 100,
-					onHit(target, source) {
-						const result = this.random(4);
-						if (result === 0) {
-							target.trySetStatus('psn', source);
-						} else if (result === 1) {
-							target.trySetStatus('par', source);
-						} else if (result === 2) {
-							target.trySetStatus('slp', source);
-						} else {
-							target.trySetStatus('brn', source);
-						}
-					},
-				}];
-				if (move.id === 'octazooka') move.secondaries = [{
-					chance: 50,
-					onHit(target, source) {
-						const result = this.random(5);
-						if (result === 0) {
-							target.trySetStatus('psn', source);
-						} else if (result === 1) {
-							target.trySetStatus('par', source);
-						} else if (result === 2) {
-							target.trySetStatus('slp', source);
-						} else if (result === 3) {
-							target.trySetStatus('brn', source);
-						} else {
-							target.boostBy({accuracy: -1});
-						}
-					},
-				}];
-				if (['gunkshot', 'sludge', 'sludgebomb'].includes(move.id)) move.secondaries = [{
-					chance: 30,
-					onHit(target, source) {
-						const result = this.random(4);
-						if (result === 0) {
-							target.trySetStatus('psn', source);
-						} else if (result === 1) {
-							target.trySetStatus('par', source);
-						} else if (result === 2) {
-							target.trySetStatus('slp', source);
-						} else {
-							target.trySetStatus('brn', source);
-						}
-					},
-				}];
-				if (move.id === 'sludgewave') move.secondaries = [{
-					chance: 10,
-					onHit(target, source) {
-						const result = this.random(4);
-						if (result === 0) {
-							target.trySetStatus('psn', source);
-						} else if (result === 1) {
-							target.trySetStatus('par', source);
-						} else if (result === 2) {
-							target.trySetStatus('slp', source);
-						} else {
-							target.trySetStatus('brn', source);
-						}
-					},
-				}];
-				if (pokemon.hasAbility('corrosion')) move.secondaries = [{
-					chance: 10,
-					onHit(target, source) {
-						const result = this.random(4);
-						if (result === 0) {
-							target.trySetStatus('psn', source);
-						} else if (result === 1) {
-							target.trySetStatus('par', source);
-						} else if (result === 2) {
-							target.trySetStatus('slp', source);
-						} else {
-							target.trySetStatus('brn', source);
-						}
-					},
-				}];
+				if (['aciddownpour', 'octazooka', 'gunkshot', 'sludge', 'sludgebomb', 'sludgewave'].includes(move.id)) {
+					move.secondaries = [{
+						chance: move.id === 'aciddownpour' ? 100 : move.id === 'octazooka' ? 50 : move.id === 'sludgewave' ? 10 : 30,
+						onHit(target, source) {
+							if (target.hasAbility(['poisonheal', 'toxicboost']) || (target.species.id === 'zangoose' && target.hasItem('zangoosecrest')) ||
+								(target.hasType(['Poison', 'Steel']) && !source.hasAbility('corrosion')) || (target.hasAbility('immunity') && !this.suppressingAbility(target))) {
+								target.trySetStatus('psn', source);
+							} else {
+								target.trySetStatus(this.sample(['brn', 'frz', 'par', 'psn']), source);
+							}
+						},
+					}];
+				}
 				if (move.id === 'direclaw') move.secondaries = [{
 					chance: 100,
 					onHit(target, source) {
@@ -12746,6 +12607,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return success || this.NOT_FAIL;
 				}
 			},
+			onDamagingHit(damage, target, source, move) {
+				if (source.hasAbility('corrosion') && this.randomChance(1, 10)) {
+					target.trySetStatus(this.sample(['brn', 'psn', 'par', 'frz']), source, move);
+				}
+			},
 			onFieldStart() {
 				this.field.battlefieldState.tidyUp = 0;
 			},
@@ -12754,7 +12620,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onResidualOrder: 6,
 			onResidual(target, source, effect) {
-				if (target.isGrounded() && target.hasAbility('poisonheal')) {
+				if (target.isGrounded() && !['psn', 'tox'].includes(target.status) && (target.hasAbility('poisonheal') ||
+					(target.species.id === 'zangoose' && target.hasItem('zangoosecrest')))) {
 					this.hint(`${target.name} was healed by poison!`);
 					this.heal(target.baseMaxhp / 8);
 				}
@@ -12922,15 +12789,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.2);
 				}
 			},
-			onTryHit(target, source, move) {
-				if (move.id === 'strength' && !target.runImmunity('Psychic', true)) return null;
-			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.id === 'strength') {
-					return typeMod + this.dex.getEffectiveness('Psychic', type);
-				};
-			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'strength') move.fieldType = 'Psychic';
 				if (move.id === 'arenitewall') move.onTry = undefined;
 				if (pokemon.hasAbility(['innerfocus', 'owntempo', 'purepower', 'sandveil', 'stalwart', 'steadfast']) && !target?.hasAbility(['asoneglastrier', 'asonespectrier', 'unnerve'])) {
 					move.ignoreAccuracy = true;
@@ -13083,12 +12943,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3);
 				}
 			},
-			onEffectiveness(typeMod, target, type, move) {
-				if (move.type === 'Ground') {
-					if (!target) return; // avoid crashing when called from a chat plugin
-					// ignore effectiveness if the target is Flying type and immune to Ground
-					if (!target.runImmunity('Ground')) return 0;
-				};
+			onModifyMove(move) {
+				if (move.type === 'Ground') move.ignoreImmunity = true;
 			},
 			onChargeMove(pokemon, target, move) {
 				if (['bounce', 'fly'].includes(move.id)) {
@@ -13157,7 +13013,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onDamage(damage, target, source, effect) {
 				if (effect && effect.id === 'stealthrock') {
-					return damage*2;
+					return Math.floor(target.maxhp * (2 ** this.dex.getEffectiveness('Rock', target)) / 4);
 				}
 			},
 			onFieldStart() {
@@ -13230,6 +13086,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				rockypayload: {
+					onModifyAtk(stat, attacker, defender, move) {
+						if (move.type === 'Rock') return this.chainModify(2);
+					},
+					onModifySpA(stat, attacker, defender, move) {
+						if (move.type === 'Rock') return this.chainModify(2);
+					},
+				},
 				aerilate: {
 					onBasePower(basePower, pokemon, target, move) {
 						if (move.typeChangerBoosted === this.effect) return this.chainModify(1.5);
@@ -13368,6 +13232,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						return 8;
 					},
 				},
+				snowscape: {
+					durationCallback() {
+						return 8;
+					},
+				},
 				sunnyday: {
 					durationCallback(source, effect) {
 						return 8;
@@ -13375,6 +13244,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				rockypayload: {
+					onModifyAtk(stat, attacker, defender, move) {
+						if (move.type === 'Rock') return this.chainModify(2);
+					},
+					onModifySpA(stat, attacker, defender, move) {
+						if (move.type === 'Rock') return this.chainModify(2);
+					},
+				},
 				icebody: {
 					onResidual(target) {
 						this.heal(target.baseMaxhp / 16);
@@ -13467,14 +13344,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				};
 			},
 			onEffectiveness(typeMod, target, type, move) {
-				if (move.type === 'Rock') {
-					return typeMod + this.dex.getEffectiveness('Ice', type);
-				};
-				if (target?.hasAbility('icescales') && typeMod > 0) {
-					return 0;
-				}
+				if (type === 'Ice' && typeMod > 0 && target?.hasAbility('icescales') && !this.suppressingAbility(target)) typeMod = 0;
+				return move.fieldType ? typeMod + this.dex.getEffectiveness(move.fieldType, type) : typeMod;
+			},
+			onModifyDef(def, pokemon) {
+				if (this.field.isWeather('hail') && pokemon.hasType('Ice')) return this.chainModify(1.5);
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'matchagotcha') move.drain = [13, 20];
+				if (move.type === 'Rock') move.fieldType = 'Ice';
 				if (move.id === 'auroraveil') move.onTry = undefined;
 				if (move.id === 'bittermalice') {
 					delete move.secondaries;
@@ -13596,14 +13474,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				return 5;
 			},
+			onEffectiveness(typeMod, target, type, move) {
+				if (move.type === 'Ground' && type === 'Ground') return -1;
+			},
 			onBasePower(basePower, source, target, move) {
 				if (move.type === 'Ground' && !target.hasType('Ground')) {
 					this.hint('The earth empowered the attack!');
 					this.chainModify(1.5);
-				};
-				if (move.type === 'Ground' && target.hasType('Ground')) {
-					this.hint('The dense earth is difficult to mold...');
-					this.chainModify(0.5);
 				};
 				if (move.type === 'Rock') {
 					this.hint('The earth empowered the attack!');
@@ -13768,12 +13645,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						}
 					}
 				};
-				if (move.id === 'seismictoss') {
-					move.damage = undefined;
-					move.damageCallback = function (pokemom) {
-						return pokemon.level*1.5;
-					}
-				};
+				if (move.id === 'seismictoss') move.damage = Math.floor(pokemon.level * 1.5);
 			},
 			onModifySpe(spe, pokemon) {
 				if (pokemon.hasItem('floatstone')) return this.chainModify(2);

@@ -42,10 +42,8 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 		},
 		onModifyMove(move, pokemon) {
 			if (move.category === 'Special' && move.type === 'Normal') {
-				const subtype = this.sample(this.dex.types.all()).name;
-				move.onTryImmunity = function (target) {
-					return target.runImmunity(subtype);
-				};
+				const subtype = this.sample(this.dex.types.names().filter(type => !['Normal', 'Shadow', 'Stellar'].includes(type)));
+				move.terrainType = subtype;
 				const original = move.onEffectiveness;
 				move.onEffectiveness = function (typeMod, target, type, move) {
 					return (original?.call(this, typeMod, target, type, move) ?? typeMod) + this.dex.getEffectiveness(subtype, type);

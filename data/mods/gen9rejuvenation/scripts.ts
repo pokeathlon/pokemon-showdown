@@ -8,6 +8,13 @@ import type { AbilityData } from '../../../sim/dex-abilities';
 import type { ConditionData } from '../../../sim/dex-conditions';
 import type { MoveData, SecondaryEffect } from '../../../sim/dex-moves';
 
+declare module '../../../sim/dex-moves' {
+	interface ActiveMove {
+		fieldType?: string;
+		terrainType?: string;
+	}
+}
+
 type FieldOverrides<T> = {[id: string]: {[K in keyof T]?: T[K] | null}};
 
 declare module '../../../sim/dex-conditions' {
@@ -88,7 +95,7 @@ const fieldMoves: {[id: string]: Partial<MoveData>} = {
 			onSourceModifyDamage(damage, source, target, move) {
 				const field = this.field.terrain ? this.field.getTerrain() : this.field.getBattlefield();
 				const type = field.fieldType || 'Normal';
-				if (move.type === type) return this.chainModify(0.5);
+				if (move.type === type || move.fieldType === type || move.terrainType === type) return this.chainModify(0.5);
 			},
 		},
 	},
@@ -238,6 +245,50 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			};
 		}
 		for (const [field, condition] of Object.entries(conditions)) {
+			if (condition.fieldType) {
+				const terrain = condition.effectType === 'Terrain';
+				const tryHit = condition.onTryHit;
+				condition.onTryHit = function (target, source, move) {
+					const type = terrain ? move.terrainType : move.fieldType;
+					if (type && move.category !== 'Status' && target !== source) {
+						if (!this.suppressingAbility(target) && (
+							(type === 'Electric' && target.hasAbility(['lightningrod', 'motordrive', 'voltabsorb'])) ||
+							(type === 'Fire' && target.hasAbility(['flashfire', 'wellbakedbody'])) ||
+							(type === 'Water' && target.hasAbility(['dryskin', 'stormdrain', 'waterabsorb'])) ||
+							(type === 'Grass' && target.hasAbility('sapsipper')) || (type === 'Rock' && target.hasAbility('coalfurnace')) ||
+							(type === 'Ghost' && target.hasAbility('souleater')) || (type === 'Ground' && target.hasAbility('eartheater')) ||
+							(type === 'Dark' && field === 'infernalfield' && target.hasAbility('souleater'))
+						)) {
+							const result = this.singleEvent('TryHit', target.getAbility(), target.abilityState, target, source, {...move, type});
+							if (!result) return result;
+						}
+						if ((type === 'Fire' && target.hasItem('druddigoncrest')) || (type === 'Grass' && target.hasItem('whiscashcrest'))) {
+							const result = this.singleEvent('TryHit', target.getItem(), target.itemState, target, source, {...move, type});
+							if (!result) return result;
+						}
+						if (!(type === 'Ghost' && field === 'hauntedfield') && !target.runImmunity(type, true)) return null;
+					}
+					return typeof tryHit === 'function' ? tryHit.call(this, target, source, move) : tryHit;
+				};
+				const damagingHit = condition.onDamagingHit;
+				condition.onDamagingHit = function (damage, target, source, move) {
+					const type = terrain ? move.terrainType : move.fieldType;
+					if (type && type !== move.type) {
+						if ((type === 'Dark' && target.hasAbility('justified')) ||
+							(['Bug', 'Dark', 'Ghost'].includes(type) && !['Bug', 'Dark', 'Ghost'].includes(move.type) && target.hasAbility('rattled')) ||
+							(['Water', 'Fire'].includes(type) && !['Water', 'Fire'].includes(move.type) && target.hasAbility('steamengine')) ||
+							(type === 'Water' && target.hasAbility('watercompaction')) || (type === 'Fire' && target.hasAbility('thermalexchange'))) {
+							this.singleEvent('DamagingHit', target.getAbility(), target.abilityState, target, source, {...move, type}, damage);
+						}
+						if ((type === 'Water' && target.hasItem(['absorbbulb', 'luminousmoss'])) ||
+							(type === 'Electric' && target.hasItem('cellbattery')) || (type === 'Ice' && target.hasItem('snowball'))) target.useItem();
+					}
+					damagingHit?.call(this, damage, target, source, move);
+				};
+				condition.onEffectiveness ??= function (typeMod, target, type, move) {
+					if (move.fieldType && !terrain) return typeMod + this.dex.getEffectiveness(move.fieldType, type);
+				};
+			}
 			if (condition.seed && this.data.Items[condition.seed.item] && !this.data.Items[condition.seed.item].onUseItem) {
 				const item = this.modData('Items', condition.seed.item);
 				item.onStart = function (this: Battle, pokemon: Pokemon) {
@@ -370,6 +421,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			return true;
 		},
 		setWeather(this: Field, status, source, sourceEffect) {
+			if (this.isBattlefield('frozendimensionalfield') && this.battle.toID(status) === 'snowscape') status = 'hail';
 			const oldWeather = this.weather;
 			const changed = Field.prototype.setWeather.call(this, status, source, sourceEffect);
 			if (!changed) return changed;
@@ -524,7 +576,8 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 
 			if (move.spreadHit && !(pokemon.species.id === 'entei' && pokemon.hasItem('enteicrest') && move.type === 'Fire')) {
 				// multi-target modifier (doubles only)
-				const spreadModifier = this.battle.gameType === 'freeforall' ? 0.5 : 0.75;
+				const spreadModifier = this.battle.field.isBattlefield('chessboardfield') && pokemon.speciesState.piece === 'knight' &&
+					move.target === 'allAdjacentFoes' ? 1.25 : this.battle.gameType === 'freeforall' ? 0.5 : 0.75;
 				this.battle.debug(`Spread modifier: ${spreadModifier}`);
 				baseDamage = this.battle.modify(baseDamage, spreadModifier);
 			} else if (move.multihitType === 'parentalbond' && move.hit > 1) {
