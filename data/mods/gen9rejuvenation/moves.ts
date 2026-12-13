@@ -9475,6 +9475,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				},
 			},
 			fieldAbilities: {
+				stakeout: {
+					onModifySpA(spa, source, target, move) {
+						if (move?.effectType === 'Move' && !target.activeTurns) return this.chainModify(2);
+					},
+				},
 				quarkdrive: {
 					onTerrainChange(pokemon, source, effect) {
 						pokemon.addVolatile('quarkdrive');
@@ -9577,8 +9582,34 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (pokemon.hasAbility('prankster')) move.pranksterBoosted = false;
 				if (move.type === 'Fairy') move.type = '???';
-				if (move.category !== 'Status') {
+				const checkDefense = ['shellsidearm', 'superumdmove', 'unleashedpower', 'blindingspeed'].includes(move.id);
+				if (checkDefense || ['photongeyser', 'lightthatburnsthesky', 'terablast', 'beasthunter'].includes(move.id) ||
+					(move.id === 'multiattack' && pokemon.species.baseSpecies === 'Silvally' && pokemon.hasAbility('silvallycrest')) ||
+					(move.id === 'terastarstorm' && pokemon.species.id === 'terapagosstellar')) {
+					let atk = this.runEvent('ModifyAtk', pokemon, target, {...this.effect}, pokemon.getStat('atk', false, true));
+					let spa = this.runEvent('ModifySpA', pokemon, target, {...this.effect}, pokemon.getStat('spa', false, true));
+					spa = Math.max(spa, pokemon.getStat('spd'));
+					if (checkDefense && target) {
+						const targetSpa = this.runEvent('ModifySpA', target, pokemon, {...this.effect}, target.getStat('spa', false, true));
+						atk -= target.getStat('def');
+						spa -= Math.max(targetSpa, target.getStat('spd'));
+					}
+					move.category = atk > spa ? 'Physical' : 'Special';
+					if (['shellsidearm', 'superumdmove'].includes(move.id)) {
+						if (move.category === 'Physical') move.flags.contact = 1;
+						else delete move.flags.contact;
+					}
+					if (move.id === 'superumdmove') {
+						move.secondaries = [{chance: 20, boosts: move.category === 'Physical' ? {def: -1} : {spd: -1}}];
+					}
+					if (move.id === 'beasthunter') move.onPrepareHit = function (target, source, move) {
+						this.attrLastMove('[anim] Beast Hunter ' + move.category);
+					};
+				} else if (move.category !== 'Status') {
 					move.category = this.field.getBattlefield().specialTypes!.includes(move.type) ? 'Special' : 'Physical';
+				}
+				if (['secretsword', 'psyshock', 'psystrike', 'matrixshot'].includes(move.id)) {
+					move.overrideDefensiveStat = move.category === 'Physical' ? 'spd' : 'def';
 				}
 				if (move.id === 'blizzard') move.accuracy = 90;
 				if (move.id === 'metronome') move.onHit = function (pokemon) {
@@ -9636,14 +9667,26 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onModifySpAPriority: -100,
 			onModifySpA(spa, source, target, move) {
+				if (move?.id === 'glitchfield' && !target) return 4096;
 				if (move?.effectType !== 'Move') return;
-				return Math.max(spa, source.getStat('spd'));
+				const attacker = move.overrideOffensivePokemon === 'target' ? target : source;
+				let boost = attacker.boosts.spd;
+				if (move.ignoreOffensive || (target.hasAbility('unaware') && !this.suppressingAbility(target)) ||
+					(boost < 0 && (move.ignoreNegativeOffensive || target.getMoveHitData(move).crit))) boost = 0;
+				const spd = this.runEvent('ModifySpD', source, target, this.effect, attacker.calculateStat('spd', boost, 1, source));
+				const modifier = this.runEvent('ModifySpA', source, null, this.effect, 4096) / 4096;
+				if (this.modify(spa, modifier) >= spd) return;
+				this.event.modifier /= modifier;
+				return spd;
 			},
 			onModifySpDPriority: -100,
-			onModifySpD(spd, target, source) {
-				if (!source) return;
-				const spa = target.calculateStat('spa', target.boosts.spa);
-				return Math.max(spd, this.runEvent('ModifySpA', target, source, this.effect, spa));
+			onModifySpD(spd, target, source, move) {
+				if (move?.effectType !== 'Move') return;
+				let boost = target.boosts.spa;
+				if (move.ignoreDefensive || source.hasAbility('unaware') ||
+					(boost > 0 && (move.ignorePositiveDefensive || target.getMoveHitData(move).crit))) boost = 0;
+				const spa = this.runEvent('ModifySpA', target, source, this.effect, target.calculateStat('spa', boost));
+				return Math.max(this.finalModify(spd), spa);
 			},
 			onModifyCritRatio(critRatio, source, target, move) {
 				if (source.baseStoredStats['spe'] > target.baseStoredStats['spe']) return critRatio + 1;
