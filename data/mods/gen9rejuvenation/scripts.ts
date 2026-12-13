@@ -146,6 +146,13 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			this.modData('Rulesets', 'obtainableformes').onChangeSet = function (set: PokemonSet) {
 				if (set.species === 'Silvally-Unknown' && !set.teraType) set.teraType = 'Normal';
 			};
+			this.modData('Rulesets', 'megaformeclause').onValidateSet = function (set: PokemonSet) {
+				const species = this.dex.species.get(set.species);
+				const item = this.dex.items.get(set.item);
+				if (item.megaStone && !species.isMega && !item.megaStone[species.name]) {
+					return [`${set.species} cannot hold ${set.item}.`];
+				}
+			};
 		}
 		const actions = this.data.Scripts.actions = {...this.data.Scripts.actions};
 		const accuracy = actions.hitStepAccuracy || BattleActions.prototype.hitStepAccuracy;

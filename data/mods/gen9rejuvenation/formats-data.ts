@@ -1,114 +1,141 @@
-import { Dex } from '../../../sim/dex';
-import { RejuvDex } from './pokedex';
-
 export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormatsDataTable = {
 	kyogreprimal: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
 	groudonprimal: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
 	genesect: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
 	genesectdouse: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
 	genesectshock: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
 	genesectburn: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
 	genesectchill: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
 	silvally: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallybug: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallydark: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallydragon: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyelectric: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyfairy: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyfighting: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyfire: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyflying: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyghost: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallygrass: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyground: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyice: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallypoison: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallypsychic: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallyrock: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallysteel: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	silvallywater: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "RU",
 	},
 	necrozmaultra: {
 		inherit: true,
+		isNonstandard: null,
 		tier: "Uber",
 	},
-	scytherdelta: {
+	pikachustarter: {
 		inherit: true,
-		natDexTier: "LC",
+		isNonstandard: "Unobtainable",
+	},
+	eeveestarter: {
+		inherit: true,
+		isNonstandard: "Unobtainable",
 	},
 	vulpixalola: {
 		inherit: true,
@@ -124,6 +151,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	tangela: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	scyther: {
@@ -176,6 +205,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	corsolagalar: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	stantler: {
@@ -184,6 +215,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	zigzagoon: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	meditite: {
@@ -192,6 +225,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	clamperl: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	drifloon: {
@@ -204,6 +239,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	woobat: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	basculin: {
@@ -228,6 +265,8 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	swirlix: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	cutiefly: {
@@ -236,10 +275,14 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	},
 	typenull: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	poipole: {
 		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
 		natDexTier: "LC",
 	},
 	duraludon: {
@@ -257,6 +300,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	fearow: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	raichumegax: {
 		inherit: true,
@@ -282,6 +326,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	machamp: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	victreebelmega: {
 		inherit: true,
@@ -293,10 +338,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	kingler: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	starmie: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	starmiemega: {
 		inherit: true,
@@ -336,6 +383,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	celebi: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	chimechomega: {
 		inherit: true,
@@ -347,6 +395,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	absol: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	absolmegaz: {
 		inherit: true,
@@ -372,14 +421,17 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	bibarel: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	purugly: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	chatot: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	lucariomegaz: {
 		inherit: true,
@@ -405,6 +457,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	scolipede: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RUBL",
 	},
 	scolipedemega: {
 		inherit: true,
@@ -416,14 +469,17 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	darumakagalar: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "LC",
 	},
 	darmanitangalar: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "Uber",
 	},
 	darmanitangalarzen: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "Uber",
 	},
 	scraftymega: {
 		inherit: true,
@@ -435,18 +491,22 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	garbodor: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	vanilluxe: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	ferroseed: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "LC",
 	},
 	ferrothorn: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "OU",
 	},
 	eelektrossmega: {
 		inherit: true,
@@ -458,6 +518,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	beheeyem: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	chandeluremega: {
 		inherit: true,
@@ -469,6 +530,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	druddigon: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	golurkmega: {
 		inherit: true,
@@ -529,14 +591,17 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	honedge: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "LC",
 	},
 	doublade: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "NFE",
 	},
 	aegislash: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "UU",
 	},
 	malamarmega: {
 		inherit: true,
@@ -548,6 +613,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	barbaracle: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	barbaraclemega: {
 		inherit: true,
@@ -566,10 +632,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	amaura: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "LC",
 	},
 	aurorus: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	hawluchamega: {
 		inherit: true,
@@ -581,10 +649,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	yveltal: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "Uber",
 	},
 	zygarde: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "Uber",
 	},
 	zygardemega: {
 		inherit: true,
@@ -603,6 +673,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	golisopod: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	golisopodmega: {
 		inherit: true,
@@ -614,6 +685,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	drampa: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	drampamega: {
 		inherit: true,
@@ -625,6 +697,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	nihilego: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	magearnamega: {
 		inherit: true,
@@ -636,6 +709,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	zeraora: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "UU",
 	},
 	zeraoramega: {
 		inherit: true,
@@ -647,18 +721,22 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	meltan: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	melmetal: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "OU",
 	},
 	orbeetle: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	dubwool: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	falinksmega: {
 		inherit: true,
@@ -670,18 +748,22 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	dracozolt: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	arctozolt: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	dracovish: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "Uber",
 	},
 	arctovish: {
 		inherit: true,
 		isNonstandard: null,
+		tier: "RU",
 	},
 	scovillainmega: {
 		inherit: true,
@@ -725,10 +807,1554 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		doublesTier: "DOU",
 		natDexTier: "OU",
 	},
+	venusaurmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	charizardmegax: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	charizardmegay: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
+	blastoisemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	caterpie: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	metapod: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	butterfree: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	weedle: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	kakuna: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	beedrill: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	beedrillmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pidgey: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	pidgeotto: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	pidgeot: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pidgeotmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	rattata: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	rattataalola: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	raticate: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	raticatealola: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	spearow: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	nidoranf: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	nidorina: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	nidoqueen: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	nidoranm: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	nidorino: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	nidoking: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	zubat: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	golbat: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	paras: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	parasect: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	abra: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	kadabra: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	alakazam: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RUBL",
+	},
+	alakazammega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	machop: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	machoke: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	ponyta: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	ponytagalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	rapidash: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	rapidashgalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	slowbromega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RUBL",
+	},
+	farfetchd: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	farfetchdgalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	gengarmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "AG",
+	},
+	onix: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	krabby: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	cubone: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	marowak: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	marowakalola: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	lickitung: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	kangaskhan: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	kangaskhanmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	goldeen: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	seaking: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	staryu: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	mrmime: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	mrmimegalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	jynx: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pinsir: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pinsirmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	gyaradosmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	omanyte: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	omastar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	kabuto: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	kabutops: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	aerodactyl: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	aerodactylmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	ledyba: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	ledian: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	crobat: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	togepi: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	togetic: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	natu: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	xatu: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	ampharosmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	unown: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	wobbuffet: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	steelix: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	steelixmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	scizormega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
+	shuckle: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	heracrossmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RUBL",
+	},
+	corsola: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	remoraid: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	octillery: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	mantine: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	houndoommega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	smoochum: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	miltank: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	tyranitarmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
+	sceptilemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	blazikenmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	swampertmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	zigzagoongalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	linoone: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	linoonegalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	wurmple: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	silcoon: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	beautifly: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	cascoon: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	dustox: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	taillow: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	swellow: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	gardevoirmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	nincada: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	ninjask: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	shedinja: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	whismur: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	loudred: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	exploud: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	skitty: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	delcatty: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	sableyemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	mawile: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	mawilemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	aron: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	lairon: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	aggron: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	aggronmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	medichammega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	electrike: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	manectric: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	manectricmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	roselia: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	carvanha: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	sharpedo: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	sharpedomega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RUBL",
+	},
+	wailmer: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	wailord: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	cameruptmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	spinda: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	altariamega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RUBL",
+	},
+	lunatone: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	solrock: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	baltoy: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	claydol: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	lileep: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	cradily: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	anorith: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	armaldo: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	castform: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	castformsunny: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	castformrainy: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	castformsnowy: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	kecleon: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	banettemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	absolmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	wynaut: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	glaliemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	spheal: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	sealeo: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	walrein: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	huntail: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	gorebyss: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	relicanth: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	salamencemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	metagrossmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	latiasmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RUBL",
+	},
+	latiosmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	rayquazamega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "AG",
+	},
+	bidoof: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	budew: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	roserade: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	burmy: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	wormadam: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	mothim: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	cherubi: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	cherrim: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	buneary: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	lopunny: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	lopunnymega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
+	glameow: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	mimejr: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	garchompmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "(OU)",
+	},
+	lucariomega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	skorupi: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	drapion: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	carnivine: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	mantyke: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	abomasnowmega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	lickilicky: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	tangrowth: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	togekiss: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	gallademega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	victini: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	patrat: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	watchog: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	lillipup: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	herdier: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	stoutland: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	purrloin: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	liepard: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pansage: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	simisage: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pansear: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	simisear: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	panpour: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	simipour: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	munna: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	musharna: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pidove: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	tranquill: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	unfezant: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	roggenrola: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	boldore: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	gigalith: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	swoobat: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	audino: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	audinomega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	tympole: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	palpitoad: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	seismitoad: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	throh: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	sawk: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	venipede: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	whirlipede: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	darumaka: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	darmanitan: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	darmanitanzen: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	maractus: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	dwebble: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	crustle: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	sigilyph: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	yamask: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	yamaskgalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	cofagrigus: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	tirtouga: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	carracosta: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	archen: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	archeops: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	trubbish: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	vanillite: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	vanillish: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	emolga: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	karrablast: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	escavalier: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	frillish: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	jellicent: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	klink: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	klang: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	klinklang: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	elgyem: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	shelmet: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	accelgor: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	stunfisk: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	stunfiskgalar: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	bouffalant: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	heatmor: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	durant: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	bunnelby: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	diggersby: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pancham: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	pangoro: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	furfrou: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	spritzee: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	aromatisse: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	slurpuff: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	binacle: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	helioptile: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	heliolisk: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	tyrunt: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	tyrantrum: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	pumpkaboo: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	pumpkaboosmall: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	gourgeist: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	gourgeistsmall: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	xerneas: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "AG",
+	},
+	dianciemega: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
+	wishiwashi: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	morelull: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	shiinotic: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	stufful: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	bewear: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	wimpod: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	pyukumuku: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	turtonator: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	togedemaru: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	dhelmise: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	tapukoko: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
+	tapulele: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
+	tapubulu: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	tapufini: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	buzzwole: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	pheromosa: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	xurkitree: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	celesteela: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	kartana: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	guzzlord: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	marshadow: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	naganadel: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	stakataka: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	blacephalon: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UUBL",
+	},
+	blipbug: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	dottler: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "NFE",
+	},
+	nickit: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	thievul: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	gossifleur: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	eldegoss: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	wooloo: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	yamper: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	boltund: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	sizzlipede: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	centiskorch: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	clobbopus: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "LC",
+	},
+	grapploct: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	obstagoon: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	cursola: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	sirfetchd: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	mrrime: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	runerigus: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
 };
-
-for (const species of Dex.species.all()) {
-	if (species.isNonstandard && species.id in RejuvDex) {
-		FormatsData[species.id] = {inherit: true, ...FormatsData[species.id], isNonstandard: null};
-	}
-}
