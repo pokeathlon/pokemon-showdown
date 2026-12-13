@@ -150,6 +150,7 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 		},
 		onAfterMove(pokemon, target, move) {
 			if (move.isExternal) return;
+			this.effectState.drainTurn = this.turn;
 			const foe = pokemon.side.foe.active[pokemon.side.foe.active.length - 1 - pokemon.position];
 			if (!foe?.hp) return;
 			const damage = this.damage(pokemon.baseMaxhp / 8, pokemon, foe);

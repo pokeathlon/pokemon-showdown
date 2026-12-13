@@ -988,7 +988,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			}
 			return success;
 		},
-		secondary: null,
 		target: "self",
 		type: "Normal",
 		zMove: { effect: 'clearnegativeboost' },
@@ -1067,7 +1066,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Magic Room', '[of] ' + this.effectState.source);
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Psychic",
 		zMove: { boost: { spd: 1 } },
@@ -2009,7 +2007,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		secondary: null,
 		shortDesc: "No additional effect.",
 		target: "normal",
 		type: "Normal",
@@ -2024,7 +2021,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 15,
 		priority: 0,
 		flags: {snatch: 1, metronome: 1},
-		secondary: null,
 		boosts: {
 			spa: 1,
 			spe: 1,
@@ -2078,7 +2074,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-sideend', side, 'move: Arenite Wall');
 			},
 		},
-		secondary: null,
 		desc: "Halves super effective damage to the user's side for 5 turns. Critical hits and Infiltrator bypass the wall. Brick Break, Psychic Fangs, Raging Bull, Unleashed Power, Defog, and Screen Cleaner remove it. Requires Sandstorm, Beach Field, Desert Field, Rocky Field, or Deux Finalis. Lasts 8 turns with Light Clay or on Beach Field, Desert Field, or Rocky Field.",
 		shortDesc: "Halves super effective damage for 5 turns. Needs sand or certain fields.",
 		target: "allySide",
@@ -2119,7 +2114,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if (attacker.hasAbility('worldofnightmares')) return move.basePower + 15 * defender.side.pokemon.filter(p => p.fainted).length;
 			return move.basePower + 10 * Math.min(6, attacker.side.pokemon.filter(p => p.fainted).length);
 		},
-		secondary: null,
 		shortDesc: "Gains 10 power per fainted ally, up to 60. World of Nightmares counts fainted foes at 15 power each.",
 		target: "normal",
 		type: "Psychic",
@@ -2137,14 +2131,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onHit(target, source) {
 			target.addVolatile('torment')
 		},
-		secondary: null,
 		desc: "Torments foe on hit.",
 		shortDesc: "Torments foe on hit.",
 		target: "allAdjacentFoes",
 		type: "Ice",
 		contestType: "Tough",
 	},
-	decimation: { //TODO - Add petrification condition
+	decimation: {
 		num: 7,
 		accuracy: 100,
 		basePower: 100,
@@ -2183,7 +2176,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			}
 			return move.basePower;
 		},
-		secondary: null,
 		desc: "Power doubles if the user was hit by the target this turn.",
 		shortDesc: "Power doubles if user is damaged by the target.",
 		target: "normal",
@@ -2211,7 +2203,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			noCopy: true,
 		},
-		secondary: null,
 		desc: "Marks the target and changes its type to Ground. Until it switches out, the target loses its Ground STAB and can take sandstorm damage. It becomes trapped and loses 1/8 of its maximum HP each turn (1/6 with Binding Band). The bind ends if the user leaves the field.",
 		shortDesc: "Marks and binds the target. Changes its type to Ground.",
 		target: "normal",
@@ -2259,7 +2250,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onUseMoveMessage(pokemon, target, move) {
 			this.add('-activate', pokemon, 'move: Fever Pitch', move.magnitude);
 		},
-		secondary: null,
 		desc: "Power is 40, 50, 65, 70, 85, 100, or 130, with respective chances of 5%, 10%, 20%, 30%, 20%, 10%, and 5%. Wakes the user if it is asleep.",
 		shortDesc: "Power varies from 40 to 130. Wakes the user.",
 		target: "normal",
@@ -2283,7 +2273,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		desc: "Move will land a critical hit if user is at or below 50% of its max HP.",
 		shortDesc: "Move crits if user is at or below 50% of its max HP.",
-		secondary: null,
 		target: "normal",
 		type: "Fighting",
 		contestType: "Clever",
@@ -2302,7 +2291,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			const types = pokemon.getTypes();
 			move.type = types[1] && !['Dark', 'Fairy'].includes(types[1]) ? types[1] : types[0];
 		},
-		secondary: null,
 		desc: "Has a higher chance for a critical hit. Type depends on user's last type, unless this is Dark or Fairy, in which case the first type is used instead.",
 		shortDesc: "High crit ratio. Type depends on user's last type, unless Dark or Fairy.",
 		target: "normal",
@@ -2322,7 +2310,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			const types = pokemon.getTypes();
 			move.type = types[1] && !['Dark', 'Fairy'].includes(types[1]) ? types[1] : types[0];
 		},
-		secondary: null,
 		multihit: 2,
 		critRatio: 2,
 		desc: "High crit ratio. Hits twice. If the first hit breaks the target's substitute, it will take damage for the second hit. Type depends on user's last type, unless this is Dark or Fairy, in which case the first type is used instead.",
@@ -2344,7 +2331,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			target.clearBoosts();
 			this.add('-clearboost', target);
 		},
-		secondary: null,
 		shortDesc: "Resets all of the target's stat stages to 0.",
 		target: "normal",
 		type: "Flying",
@@ -2409,7 +2395,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		secondary: null,
 		desc: "Power doubles if the target has a non-volatile status condition.",
 		shortDesc: "Power doubles if the target has a status ailment.",
 		target: "normal",
@@ -2426,7 +2411,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 15,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, nonsky: 1, metronome: 1, defrost: 1},
-		secondary: null,
 		shortDesc: "Hits adjacent Pokemon.",
 		target: "allAdjacent",
 		type: "Fire",
@@ -2442,7 +2426,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		secondary: null,
 		desc: "Deals damage to the target based on its Special Defense instead of Defense.",
 		shortDesc: "Damages target based on Sp. Def, not Defense.",
 		target: "normal",
@@ -2458,7 +2441,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		secondary: null,
 		shortDesc: "With Reflector, uses the most effective of the user's original primary type and its copied types.",
 		target: "normal",
 		type: "Steel",
@@ -2473,7 +2455,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 15,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		secondary: null,
 		multihit: [2, 5],
 		desc: "Hits two to five times. Has a 35% chance to hit two or three times and a 15% chance to hit four or five times. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times. If the user is holding Loaded Dice, this move will hit 4-5 times.",
 		shortDesc: "Hits 2-5 times in one turn.",
@@ -2497,7 +2478,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				move.type = item.onPlate;
 			}
 		},
-		secondary: null,
 		desc: "This move's type depends on the user's held Plate.",
 		shortDesc: "Type varies based on the held Plate.",
 		target: "normal",
@@ -2588,7 +2568,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 5,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		secondary: null,
 		shortDesc: "No additional effect.",
 		target: "normal",
 		type: "Grass",
@@ -2647,7 +2626,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		recoil: [1, 3],
-		secondary: null,
 		target: "normal",
 		desc: "If the target lost HP, the user takes recoil damage equal to 33% the HP lost by the target, rounded half up, but not less than 1 HP.",
 		shortDesc: "Has 33% recoil.",
@@ -2707,7 +2685,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.effectState.duration = 2;
 			},
 		},
-		secondary: null,
 		desc: "Power doubles with each successful hit, up to a maximum of 160 power. The power is reset if this move misses or another move is used.",
 		shortDesc: "Power doubles with each hit, up to 160.",
 		target: "normal",
@@ -2742,7 +2719,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				move.secondaries = [{chance: 20, boosts: {spd: -1}}];
 			}
 		},
-		secondary: null,
 		desc: "This move becomes a special attack if the value of ((((2 * the user's level / 5 + 2) * 90 * X) / Y) / 50), where X is the user's SpAtk stat and Y is the target's SpDef stat, is greater than the same value where X is the user's Attack stat and Y is the target's Defense stat. No stat modifiers other than stat stage changes are considered for this purpose. If the two values are equal, this move chooses a damage category at random.",
 		shortDesc: "Special if it would be stronger.",
 		target: "normal",
@@ -2762,7 +2738,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, mirror: 1, metronome: 1},
 		multihit: 3,
 		multiaccuracy: true,
-		secondary: null,
 		desc: "Hits three times. Power increases to 40 for the second hit and 60 for the third. This move checks accuracy for each hit, and the attack ends if the target avoids a hit. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit three times.",
 		shortDesc: "Hits 3 times. Each hit can miss, but power rises.",
 		target: "normal",
@@ -2779,7 +2754,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
-		secondary: null,
 		desc: "Hits adjacent Pokemon.",
 		shortDesc: "Hits adjacent Pokemon.",
 		target: "allAdjacent",
@@ -2897,7 +2871,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 		},
-		secondary: null,
 		desc: "If an opposing Pokemon switches out this turn, this move hits that Pokemon before it leaves the field, even if it was not the original target. If the user moves after an opponent using Flip Turn, Parting Shot, Teleport, U-turn, or Volt Switch, but not Baton Pass, it will hit that opponent before it leaves the field. Power doubles and no accuracy check is done if the user hits an opponent switching out, and the user's turn is over; if an opponent faints from this, the replacement Pokemon does not become active until the end of the turn.",
 		shortDesc: "If a foe is switching out, hits it at 2x power.",
 		target: "normal",
@@ -2923,7 +2896,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onHit(target) {
 			if (target.status === 'slp') target.cureStatus();
 		},
-		secondary: null,
 		desc: "Power doubles if the target is asleep. If the user has not fainted, the target wakes up.",
 		shortDesc: "Power doubles if target is asleep, and wakes it.",
 		target: "normal",
@@ -3294,7 +3266,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Electric Terrain');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Electric",
 		zMove: {boost: {spe: 1}},
@@ -3902,7 +3873,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Volcanic Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fire",
 		zMove: {boost: {spa: 1}},
@@ -4081,7 +4051,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Corrosive Mist Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Poison",
 		zMove: {boost: {spa: 1}},
@@ -4246,7 +4215,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Icy Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Ice",
 		zMove: {boost: {spa: 1}},
@@ -4500,7 +4468,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Water Surface Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Water",
 		zMove: {boost: {spa: 1}},
@@ -4753,7 +4720,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Underwater Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Water",
 		zMove: {boost: {spa: 1}},
@@ -4952,7 +4918,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Murkwater Surface Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Poison",
 		zMove: {boost: {spa: 1}},
@@ -5188,7 +5153,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Dragons Den Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Dragon",
 		zMove: {boost: {spa: 1}},
@@ -5441,7 +5405,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Frozen Dimensional Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Ice",
 		zMove: {boost: {spa: 1}},
@@ -5620,7 +5583,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Sky Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Flying",
 		zMove: {boost: {spa: 1}},
@@ -5912,7 +5874,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Infernal Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fire",
 		zMove: {boost: {spa: 1}},
@@ -6090,7 +6051,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Dark Crystal Cavern Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Dark",
 		zMove: {boost: {spa: 1}},
@@ -6297,7 +6257,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Rainbow Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Dragon",
 		zMove: {boost: {spa: 1}},
@@ -6344,11 +6303,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onFieldStart(target, source, sourceEffect) {
-				this.field.battlefieldState.crystalTypes = ['Fire', 'Water', 'Grass', 'Psychic']
+				this.field.battlefieldState.crystalTypes = ['Fire', 'Water', 'Grass', 'Psychic'];
 				this.field.battlefieldState.crystalIndex = 0;
 				this.field.battlefieldState.transformation = 0;
-
-
 			},
 			onUpdate(pokemon) {
 				if (this.field.battlefieldState.transformation >1) {
@@ -6356,7 +6313,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.field.setBattlefield('cavefield')
 				}
 			},
-			onBasePower(basePower, source, target, move) { // TODO - check if boosts can stack, in which case I'd have to create a variable to store the boosts where the returns are and then return the cummulative boost
+			onBasePower(basePower, source, target, move) {
 				if (move.type === 'Rock') {
 					this.hint('The crystals charged the attack!')
 					this.chainModify(1.5)
@@ -6429,7 +6386,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Crystal Cavern Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Rock",
 		zMove: {boost: {spa: 1}},
@@ -6594,7 +6550,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Blessed Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fairy",
 		zMove: {boost: {spa: 1}},
@@ -6796,7 +6751,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Fairy Tale Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fairy",
 		zMove: {boost: {spa: 1}},
@@ -7036,7 +6990,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Starlight Arena Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fairy",
 		zMove: {boost: {spa: 1}},
@@ -7308,7 +7261,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: New World Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fairy",
 		zMove: {boost: {spa: 1}},
@@ -7363,7 +7315,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Inverse Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Normal",
 		zMove: {boost: {spa: 1}},
@@ -7867,7 +7818,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Dimensional Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Dark",
 		zMove: {boost: {spa: 1}},
@@ -8084,13 +8034,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Haunted Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Ghost",
 		zMove: {boost: {spa: 1}},
 		contestType: "Clever",
 	},
-	bewitchedwoodsfield: { // TODO - Prankster affects Dark-types
+	bewitchedwoodsfield: {
 		num: 0,
 		accuracy: true,
 		basePower: 0,
@@ -8312,7 +8261,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Bewitched Woods Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fairy",
 		zMove: {boost: {spa: 1}},
@@ -8766,7 +8714,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Chess Board Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Psychic",
 		zMove: {boost: {spa: 1}},
@@ -8920,7 +8867,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (pokemon.species.id === 'palafinhero' && pokemon.hasAbility('zerotohero')) pokemon.addVolatile('helpinghand');
 			},
 			onAfterMove(source, target, move) {
-				if (move.flags.dance && source.hasAbility('dancer')) this.boost({spa: 1, spe: 1}, source);
+				if (move.flags.dance && !move.isExternal && source.hasAbility('dancer')) this.boost({spa: 1, spe: 1}, source);
 			},
 			onFieldResidualOrder: 27,
 			onFieldResidualSubOrder: 7,
@@ -8928,7 +8875,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Big Top Arena Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fighting",
 		zMove: {boost: {spa: 1}},
@@ -9130,7 +9076,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Factory Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Steel",
 		zMove: {boost: {spa: 1}},
@@ -9313,7 +9258,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Short-Circuit Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Electric",
 		zMove: {boost: {spa: 1}},
@@ -9607,7 +9551,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Glitch Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Electric",
 		zMove: {boost: {spa: 1}},
@@ -9784,7 +9727,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Mirror Arena Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Steel",
 		zMove: {boost: {spa: 1}},
@@ -10130,7 +10072,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Flower Garden Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Grass",
 		zMove: {boost: {spa: 1}},
@@ -10311,7 +10252,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Corrupted Cave Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Poison",
 		zMove: {boost: {spa: 1}},
@@ -10502,7 +10442,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Colosseum Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fighting",
 		zMove: {boost: {spa: 1}},
@@ -10796,7 +10735,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Concert Venue Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Normal",
 		zMove: {boost: {spa: 1}},
@@ -11054,7 +10992,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Back Alley Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Dark",
 		zMove: {boost: {spa: 1}},
@@ -11274,7 +11211,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: City Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Normal",
 		zMove: {boost: {spa: 1}},
@@ -11463,7 +11399,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Swamp Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Water",
 		zMove: {boost: {spa: 1}},
@@ -11600,7 +11535,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Corrosive Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Poison",
 		zMove: {boost: {spa: 1}},
@@ -11760,7 +11694,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Desert Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Ground",
 		zMove: {boost: {spa: 1}},
@@ -11878,7 +11811,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Rocky Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Rock",
 		zMove: {boost: {spa: 1}},
@@ -12114,7 +12046,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Forest Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Grass",
 		zMove: {boost: {spa: 1}},
@@ -12364,7 +12295,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Volcanic Top Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Fire",
 		zMove: {boost: {spa: 1}},
@@ -12672,7 +12602,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Wasteland Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Poison",
 		zMove: {boost: {spa: 1}},
@@ -12885,7 +12814,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Beach Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Ground",
 		zMove: {boost: {spa: 1}},
@@ -13072,7 +13000,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Cave Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Rock",
 		zMove: {boost: {spa: 1}},
@@ -13209,7 +13136,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Mountain Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Rock",
 		zMove: {boost: {spa: 1}},
@@ -13414,7 +13340,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Snowy Mountain Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Ice",
 		zMove: {boost: {spa: 1}},
@@ -13719,7 +13644,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-fieldend', 'move: Deep Earth Field');
 			},
 		},
-		secondary: null,
 		target: "all",
 		type: "Ground",
 		zMove: {boost: {spa: 1}},
@@ -13859,7 +13783,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			pokemon.side.removeSideCondition('antimattershield');
 			pokemon.side.removeSideCondition('arenitewall');
 		},
-		secondary: null,
 		target: "normal",
 		type: "Normal",
 		contestType: "Cool",
@@ -13901,7 +13824,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-activate', ally, 'move: After You');
 			}
 		},
-		secondary: null,
 		target: "normal",
 		type: "Normal",
 		contestType: "Cool",
@@ -13934,7 +13856,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			}
 			return false;
 		},
-		secondary: null,
 		target: "self",
 		type: "???",
 		contestType: "Cool",
@@ -13959,7 +13880,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			def: 1,
 			spd: 1,
 		},
-		secondary: null,
 		target: "self",
 		type: "Fairy",
 		contestType: "Cool",
@@ -13985,7 +13905,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			atk: -2,
 			spa: -2,
 		},
-		secondary: null,
 		target: "normal",
 		type: "Shadow",
 		contestType: "Cool",
