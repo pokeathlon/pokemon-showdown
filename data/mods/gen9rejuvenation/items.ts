@@ -2012,10 +2012,11 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 			const terrain = this.dex.moves.get('electricterrain').condition;
 			return terrain?.onBasePower?.call(this, basePower, source, target, move);
 		},
-		onAnyEffectiveness(typeMod, target, type, move) {
+		onAnyTryHit(target, source, move) {
 			const holder = this.effectState.target;
-			if (holder.species.id !== 'raikou' || this.field.terrain === 'electricterrain' || !this.activePokemon?.isAlly(holder)) return;
-			return this.dex.moves.get('electricterrain').condition?.onEffectiveness?.call(this, typeMod, target, type, move);
+			if (holder.species.id !== 'raikou' || this.field.terrain === 'electricterrain' || !source.isAlly(holder)) return;
+			const onTryHit = this.dex.moves.get('electricterrain').condition?.onTryHit;
+			if (typeof onTryHit === 'function') return onTryHit.call(this, target, source, move);
 		},
 		onAllyModifyMove(move, pokemon, target) {
 			if (this.effectState.target.species.id !== 'raikou' || this.field.terrain === 'electricterrain') return;
