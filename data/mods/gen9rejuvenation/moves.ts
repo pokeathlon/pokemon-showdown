@@ -3695,7 +3695,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'sweetscent') move.boosts = {def: -1, spd: -1, evasion: -2};
 			},
 			onAfterMove(source, target, move) {
-				if (!source.moveThisTurnResult) return;
+				if (!source.moveThisTurnResult && !(move.id === 'poisongas' && move.hit)) return;
 				if (['bleakwindstorm', 'defog', 'gust', 'hurricane', 'razorwind', 'supersonicskystrike', 'tailwind', 'twister', 'whirlwind'].includes(move.id)) return void this.field.clearTerrain();
 				if (this.field.battlefield) return;
 				if (['clearsmog', 'corrosivegas', 'poisongas', 'smog'].includes(move.id)) this.field.terrainState.corrosion += 1;
@@ -3837,13 +3837,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'smokescreen') move.boosts = {accuracy: -2}
 				if (move.id === 'willowisp') move.accuracy = 100;
 			},
-			onHit(target, source, move) {
+			onAfterMove(source, target, move) {
+				if (!source.moveThisTurnResult) return;
 				if ([
 					'continentalcrush', 'sandtomb', 
 					'defog', 'gust', 'hurricane', 'razorwind', 'supersonicskystrike', 'tailwind', 'twister', 'whirlwind',
 					'hydrovortex', 'muddywater', 'oceanicoperetta', 'sparklingaria', 'surf', 'waterpledge', 'watersport', 'waterspout',
 					'sludgewave'
-					].includes(move.id)) this.field.setBattlefield('cavefield')
+					].includes(move.id)) this.field.setBattlefield('cavefield', source);
 			},
 			onUpdate(pokemon) {
 				if (pokemon.status === 'frz') {
@@ -3965,7 +3966,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onAfterMove(source, target, move) {
-				if (source.moveThisTurnResult === false) return;
+				if (!source.moveThisTurnResult) return;
 				if (move.id === 'gravity'){
 					 this.field.setBattlefield('corrosivefield');
 					 this.hint('The toxic mist collected on the ground!')
@@ -4202,8 +4203,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						side.addSideCondition('spikes');
 					}
 				}
-			},
-			onHit(target, source, move) {
+				if (!source.moveThisTurnResult) return;
 				if (['hydrosteam', 'matchagotcha', 'scald'].includes(move.id)) {
 					this.field.battlefieldState.melting += 1;
 					this.hint('Parts of the ice melted!')
@@ -4211,7 +4211,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'steameruption') this.field.battlefieldState.melting += 2; 
 				if (this.field.battlefieldState.melting >= 2) {
 					this.hint('The hot water melted the ice!')
-					this.field.setBattlefield(this.field.battlefieldState.subLayer === 'cavefield' ? 'cavefield' : 'watersurfacefield', source);
+					this.field.setBattlefield(this.field.battlefieldState.subLayer || 'watersurfacefield', source);
 				}
 				if (['burningjealousy', 'eruption', 'firepledge', 'flameburst', 'heatwave',
 					'incinerate', 'infernooverdrive', 'lavaplume', 'magmadrift',
@@ -4414,9 +4414,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (move.id === 'wavecrash') move.recoil = [1,4];
 			},
-			onAfterMove(source, target, move) {
-				if (move.id === 'lifedew') this.actions.useMove('aquaring', source)
-			},
 			onTryHit(source, target, move) {
 				if (move.type === 'Ground') {
 					this.hint('...But there was no solid ground to attack from!')
@@ -4429,7 +4426,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return null
 				}
 			},
-			onHit(target, source, move) {
+			onAfterMove(source, target, move) {
+				if (move.id === 'lifedew') this.actions.useMove('aquaring', source);
+				if (!source.moveThisTurnResult) return;
 				if (move.id === 'sludgewave') this.field.battlefieldState.pollution += 1;
 				if (move.id === 'aciddownpour') this.field.battlefieldState.pollution += 2; 
 				if (this.field.battlefieldState.pollution >= 2) {
@@ -4679,7 +4678,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onAfterMove(source, target, move) {
-				if (source.moveThisTurnResult === false) return;
+				if (!source.moveThisTurnResult) return;
 				if (move.id === 'sludgewave') this.field.battlefieldState.pollution += 1;
 				if (move.id === 'aciddownpour') this.field.battlefieldState.pollution += 2;
 				if (this.field.battlefieldState.pollution >= 2) {
@@ -4893,8 +4892,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return null
 				}
 			},
+			onFieldStart() {
+				this.field.battlefieldState.tidyUp = 0;
+			},
 			onAfterMove(source, target, move) {
 				if (source.moveThisTurnResult === false) return;
+				if (move.id === 'tidyup' && ++this.field.battlefieldState.tidyUp >= 2) this.field.setBattlefield('watersurfacefield', source);
 				if (move.id === 'whirlpool') {
 					this.hint('The maelstrom flushed out the poison!')
 					this.field.setBattlefield('watersurfacefield')
@@ -5100,7 +5103,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return null;
 				}
 			},
-			onHit(target, source, move) {
+			onAfterMove(source, target, move) {
+				if (source.moveThisTurnResult === false) return;
+				if (['glaciate', 'hydrovortex', 'oceanicoperetta', 'subzeroslammer'].includes(move.id)) {
+					this.hint('The lava solidified!');
+					this.field.setBattlefield('cavefield', source);
+				}
 				if (move.id === 'mistball') {
 					this.hint('The mist-ical energy altered the surroundings!')
 					this.field.setBattlefield('fairytalefield')
@@ -5310,8 +5318,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['darkpulse', 'hydropump', 'muddywater', 'nightslash', 'surf', 'waterpulse', 'hyperspacehole', 'hyperspacefury'].includes(move.id)) {
 					this.chainModify(1.2)
 				}
-				if (['burningjealousy', 'eruption', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) {
-					this.chainModify(1.3)
+				if (['eruption', 'infernooverdrive', 'lavaplume'].includes(move.id) ||
+					(this.field.battlefieldState.transformation === 1 && ['burningjealousy', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id))) {
+					this.chainModify(1.3);
 				}
 			},
 			onEffectiveness(typeMod, target, type, move) {
@@ -5351,8 +5360,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (['courtchange', 'teatime'].includes(move.id)) return null
 			},
-			onHit(target, source, move) {
-				if (['eruption', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) {
+			onAfterMove(source, target, move) {
+				if (!source.moveThisTurnResult && move.id !== 'purify') return;
+				if (['burningjealousy', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) {
+					this.field.battlefieldState.transformation += 1;
+					if (this.field.battlefieldState.transformation === 1) this.hint('The corrupted ice is starting to thaw...');
+				}
+				if (['eruption', 'infernooverdrive', 'lavaplume'].includes(move.id) || this.field.battlefieldState.transformation >= 2) {
 					this.field.setBattlefield('dimensionalfield')
 					this.hint('The dimension thawed away!')
 				}
@@ -5403,6 +5417,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onFieldStart() {
+				this.field.battlefieldState.transformation = 0;
 				const field = this.field;
 				for (const state of [field.terrainState, ...['gravity', 'magicroom', 'trickroom', 'wonderroom'].map(id => field.pseudoWeather[id])]) {
 					if (state?.duration) {
@@ -5561,7 +5576,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['hurricane', 'thunder'].includes(move.id)) move.accuracy = true;
 				if (move.id === 'mirrormove') move.secondaries = [{chance: 100, self: {boosts: {atk: 1, spa: 1, spe: 1}}}];
 			},
-			onHit(target, source, move) {
+			onAfterMove(source, target, move) {
+				if (source.moveThisTurnResult === false) return;
 				if (['gravapple', 'gravity', 'ingrain', 'smackdown', 'thousandarrows'].includes(move.id)) {
 					this.field.setBattlefield('mountainfield')
 					this.hint('The battle has been brought down to the mountains!')
@@ -5945,6 +5961,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onBasePower(basePower, source, target, move) {
+				if (move.id === 'tectonicrage' || (['bulldoze', 'earthquake', 'fissure', 'magnitude'].includes(move.id) && this.field.battlefieldState.transformation === 1)) {
+					this.chainModify(1.3);
+				}
 				if (['terastarstorm', 'aurorabeam', 'dazzlinggleam', 'diamondstorm', 'doomdesire', 'flashcannon', 'luminacrash', 'lusterpurge', 'mirrorbeam', 'mirrorshot', 'moongeistbeam', 'photongeyser', 'powergem', 'signalbeam', 'technoblast'].includes(move.id)) this.chainModify(1.5);
 				if (move.id === 'prismaticlaser') {
 					this.chainModify(2)
@@ -6056,11 +6075,25 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onModifySpD(spd, pokemon) {
 				if (pokemon.hasType(['Dark', 'Ghost'])) return this.chainModify(1.5);
 			},
+			onFieldStart() {
+				this.field.battlefieldState.transformation = 0;
+			},
+			onAfterMove(source, target, move) {
+				if (!source.moveThisTurnResult) return;
+				if (['bulldoze', 'earthquake', 'fissure', 'magnitude'].includes(move.id)) this.field.battlefieldState.transformation += 1;
+				if (move.id === 'tectonicrage' || this.field.battlefieldState.transformation >= 2) {
+					this.hint('The dark crystals were shattered!');
+					this.field.setBattlefield('cavefield', source);
+				}
+			},
 			onResidualOrder: 5,
 			onResidual(pokemon) {
 				if (this.field.isWeather(['sunnyday', 'desolateland'])) {
 					this.hint('The sun lit up the crystal cavern!')
-					this.field.setBattlefield('crystalcavernfield')
+					if (this.field.setBattlefield('crystalcavernfield', pokemon)) {
+						this.field.battlefieldState.previous = {id: this.effect.id, state: this.effectState, turn: this.turn};
+						this.field.battlefieldState.duration = this.field.weatherState.duration;
+					}
 				}
 			},
 			onFieldResidualOrder: 27,
@@ -6326,9 +6359,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.field.battlefieldState.transformation = 0;
 			},
 			onUpdate(pokemon) {
-				if (this.field.battlefieldState.transformation >1) {
-					this.hint('The crystals were broken up!')
-					this.field.setBattlefield('cavefield')
+				if (this.field.battlefieldState.previous?.id === 'darkcrystalcavernfield' && !this.field.isWeather(['sunnyday', 'desolateland'])) {
+					this.field.clearBattlefield();
 				}
 			},
 			onBasePower(basePower, source, target, move) {
@@ -6367,17 +6399,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'rockpolish') move.boosts = {atk: 1, spa: 1, spe: 2};
 			},
 			onAfterMove(source, target, move) {
-				if (source.moveThisTurnResult === false) return;
+				if (!source.moveThisTurnResult) return;
 				if (['darkpulse', 'darkvoid', 'lightthatburnsthesky', 'nightdaze'].includes(move.id)) {
 					this.hint('The crystals light was warped by the darkness!')
 					this.field.setBattlefield('darkcrystalcavernfield')
 				}
 				if (['bulldoze', 'earthquake', 'fissure', 'magnitude'].includes(move.id)) {
 					this.hint('The crystals are starting to crack...')
-					this.field.battlefieldState.transformation +=1;
+					this.field.battlefieldState.transformation += 1;
 				}
-				if (move.id === 'tectonicrage') {
-					this.field.battlefieldState.transformation +=2;
+				if (move.id === 'tectonicrage' || this.field.battlefieldState.transformation >= 2) {
+					this.hint('The crystals were broken up!');
+					this.field.setBattlefield('cavefield', source);
 				}
 			},
 			onModifyDefPriority: 10,
@@ -6545,7 +6578,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onAfterMove(source, target, move) {
-				if (source.moveThisTurnResult === false) return;
+				if (!source.moveThisTurnResult) return;
 				if (['curse', 'ominouswind', 'phantomforce', 'shadowforce', 'spectralscream', 'trickortreat'].includes(move.id)) {
 					this.field.setBattlefield('hauntedfield')
 				}
@@ -7001,6 +7034,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					move.onTryMove = undefined 
 				}
 			},
+			onAfterMove(source, target, move) {
+				if (move.id === 'lightthatburnsthesky' && source.moveThisTurnResult) this.field.clearBattlefield();
+			},
 			onSwitchIn(pokemon) {
 				if (['illuminate'].includes(pokemon.ability)) {
 					this.hint(`${pokemon.name}'s Illuminate flared up with starlight!`)
@@ -7271,7 +7307,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onHit(target, source, move) {
-				if (move.id === 'geomancy'){
+				if (['geomancy', 'terastarstorm'].includes(move.id)) {
 					 this.field.setBattlefield('starlightarenafield');
 					 this.hint('The world was regenerated!');
 				}
@@ -7279,7 +7315,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onUpdate(pokemon) {
 				if (this.field.getPseudoWeather('gravity')) {
 					this.hint('The world\'s matter reformed');
-					this.field.setBattlefield('starlightarenafield');
+					if (this.field.setBattlefield('starlightarenafield', pokemon)) {
+						this.field.battlefieldState.previous = {id: this.effect.id, state: this.effectState, turn: this.turn};
+						this.field.battlefieldState.duration = this.field.pseudoWeather.gravity.duration;
+					}
 				}
 			},
 			onSwitchIn(pokemon) {
@@ -7850,13 +7889,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onAfterMove(source, target, move) {
+				if (move.flags.charge && !source.moveThisTurnResult) return;
 				if (['blizzard', 'coldtruth', 'sheercold'].includes(move.id)) this.field.battlefieldState.transformation +=1;
 				if (['freezeshock', 'glaciate', 'iceburn'].includes(move.id)) this.field.battlefieldState.transformation +=2;
 				if (move.id === 'precipiceblades') {this.hint('The field went up in flames!'); this.field.setBattlefield('infernalfield'); }
 				if (['purify', 'seedflare'].includes(move.id)) {this.hint('The dimension was purified!'); this.field.clearBattlefield(); }
-			},
-			onUpdate(pokemon) {
-				if (this.field.battlefieldState.transformation >= 2) {this.hint('The dimension froze up!'); this.field.setBattlefield('frozendimensionalfield');}
+				if (this.field.battlefieldState.transformation >= 2) {this.hint('The dimension froze up!'); this.field.setBattlefield('frozendimensionalfield', source);}
 			},
 			onFieldStart(target, source, sourceEffect) {
 				this.field.battlefieldState.transformation = 0;
@@ -9257,7 +9295,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint(`${source.name} couldn't consume much light...`);
 					this.chainModify(0.5);
 				}
-				if (['aurawheel', 'chargebeam', 'discharge', 'gigavolthavoc', 'iondeluge', 'overdrive', 'paraboliccharge', 'superumdmove', 'wildcharge'].includes(move.id)) {
+				if (['aurawheel', 'chargebeam', 'discharge', 'gigavolthavoc', 'iondeluge', 'overdrive', 'paraboliccharge', 'wildcharge'].includes(move.id) ||
+					(move.id === 'superumdmove' && move.category === 'Special')) {
 					this.chainModify(1.3);
 				}
 			},
@@ -9270,8 +9309,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onAfterMove(source, target, move) {
 				if (move.type === 'Electric') this.field.battlefieldState.electricModifierIndex = (this.field.battlefieldState.electricModifierIndex + 1) % 5;
-				if (move.id === 'tidyup' && ++this.field.battlefieldState.tidyUp >= 2) this.field.setBattlefield('factoryfield', source);
-				if (['aurawheel', 'chargebeam', 'discharge', 'gigavolthavoc', 'iondeluge', 'overdrive', 'paraboliccharge', 'superumdmove', 'wildcharge'].includes(move.id)) {
+				if (move.id === 'tidyup' && source.moveThisTurnResult && ++this.field.battlefieldState.tidyUp >= 2) this.field.setBattlefield('factoryfield', source);
+				if (['aurawheel', 'chargebeam', 'discharge', 'gigavolthavoc', 'iondeluge', 'overdrive', 'paraboliccharge', 'wildcharge'].includes(move.id) ||
+					(move.id === 'superumdmove' && move.category === 'Special')) {
 					this.field.setBattlefield('factoryfield')
 				}
 			},
@@ -9818,6 +9858,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						return this.chainModify(1.5);
 					},
 				},
+				seedsower: {
+					onDamagingHit(damage, target, source, move) {
+						if (this.field.battlefieldState.growth < 5) {
+							this.field.battlefieldState.growth += 1;
+						} else {
+							this.field.setTerrain('grassyterrain', target);
+						}
+					},
+				},
 				leafguard: {
 					onSetStatus(status, target, source, effect) {
 						if ((target.species.id === 'leafeon' && target.hasItem('leafeoncrest')) || ['sunnyday', 'desolateland'].includes(target.effectiveWeather()) || this.field.isTerrain('grassyterrain') || (this.field.battlefieldState.growth >= 2)) {
@@ -10002,19 +10051,19 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onAfterMove(source, target, move) {
-				if (['bloomdoom', 'flowershield', 'grassyterrain', 'growth', 'ingrain', 'raindance', 'rototiller', 'sunnyday', 'watersport'].includes(move.id)) {
+				if (this.field.battlefieldState.growth < 5 && ['bloomdoom', 'flowershield', 'grassyterrain', 'growth', 'ingrain', 'raindance', 'rototiller', 'sunnyday', 'watersport'].includes(move.id)) {
 					this.hint('The garden grew a little!')
 					this.field.battlefieldState.growth = Math.min(5, this.field.battlefieldState.growth + (source.hasAbility('ripen') ? 2 : 1));
 				};
-				if (['cut', 'xscissor'].includes(move.id)) {
+				if (this.field.battlefieldState.growth >= 2 && ['breakingswipe', 'cut', 'xscissor'].includes(move.id)) {
 					this.hint('The garden was cut down a bit!')
-					this.field.battlefieldState.growth = Math.max(1, this.field.battlefieldState.growth - 1);
+					this.field.battlefieldState.growth -= 1;
 				}
-				if (this.field.battlefieldState.growth >= 3 && ['eruption', 'firepledge', 'flameburst', 'heatwave', 'infernooverdrive', 'lavaplume', 'mindblown', 'searingshot'].includes(move.id)) {
+				if (this.field.battlefieldState.growth >= 3 && ['burningjealousy', 'eruption', 'firepledge', 'flameburst', 'heatwave', 'infernooverdrive', 'lavaplume', 'mindblown', 'searingshot'].includes(move.id)) {
 					this.hint('The garden caught fire!')
 					this.field.battlefieldState.growth -= 2;
 				}
-				if (move.id === 'aciddownpour') {
+				if (this.field.battlefieldState.growth >= 2 && move.id === 'aciddownpour') {
 					this.hint('The acid melted the bloom!')
 					this.field.battlefieldState.growth = 1;
 				}
@@ -10092,7 +10141,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (type === 'Grass' && typeMod > 0 && this.field.battlefieldState.growth >= 4) return 0;
 			},
 			onSwitchIn(pokemon) {
-				if (pokemon.hasAbility(['drought', 'drizzle', 'flowergift', 'flowerveil'])) {
+				if (pokemon.hasAbility(['drought', 'drizzle', 'flowergift', 'flowerveil', 'grassysurge', 'orichalcumpulse'])) {
 					this.hint(`${pokemon.name}'s ${pokemon.ability} grew the garden!`)
 					this.field.battlefieldState.growth = Math.min(5, this.field.battlefieldState.growth + 1);
 				};
@@ -10103,7 +10152,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onUseItem(item, pokemon) {
-				if (item.id === 'syntheticseed') this.field.battlefieldState.growth = Math.min(5, this.field.battlefieldState.growth + 1);
+				if (item.id === 'syntheticseed') this.field.battlefieldState.growth = Math.min(5, this.field.battlefieldState.growth + (pokemon.hasAbility('ripen') ? 2 : 1));
 			},
 			onFieldStart() {
 				this.field.battlefieldState.growth = 1;
@@ -10258,6 +10307,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'toxicthread') move.status = toID('tox');
 			},
 			onAfterMove(source, target, move) {
+				if (move.flags.charge && !source.moveThisTurnResult) return;
 				if (['purify', 'seedflare', 'solarbeam', 'solarblade'].includes(move.id)) {
 					this.hint('The cave was purified!');
 					this.field.setBattlefield('cavefield');
@@ -10694,7 +10744,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The wide area attack is getting the crowd hyped!');
 					this.field.battlefieldState.hype += 1;
 				};
-				if (!['confide', 'eeriespell', 'grasswhistle', 'healbell', 'perishsong', 'snore'].includes(move.id) && move.flags.sound) {
+				if (!['alluringvoice', 'confide', 'eeriespell', 'grasswhistle', 'healbell', 'perishsong', 'psychicnoise', 'snore', 'torchsong'].includes(move.id) && move.flags.sound) {
 					this.hint('The song is getting the audience hyped!');
 					this.field.battlefieldState.hype += 1;
 				};
@@ -10710,11 +10760,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint("The audience cheers for the explosive finish!!");
 					this.field.battlefieldState.hype = 3;
 				};
-				if (['babydolleyes', 'embargo', 'playnice', 'quash', 'knockoff', 'quash', 'slackoff', 'throatchop', 'tickle', 'yawn'].includes(move.id)) {
+				if (['babydolleyes', 'embargo', 'playnice', 'quash', 'slackoff', 'throatchop', 'tickle', 'yawn'].includes(move.id)) {
 					this.hint("The crowd is booing, they want action!");
 					this.field.battlefieldState.hype -= 1;
 				};
-				if (['sheercold', 'coldtruth'].includes(move.id)) {
+				if (source.moveThisTurnResult && ['sheercold', 'coldtruth'].includes(move.id)) {
 					this.hint("The freezing cold drives the audience away...");
 					this.field.battlefieldState.hype = 0;
 				};
@@ -11227,7 +11277,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onAfterMove(source, target, move) {
 				if (['covet', 'pursuit', 'thief'].includes(move.id)) {
 					this.hint('The criminal ran into a backalley!')
-					this.field.setBattlefield('cityfield');
+					this.field.setBattlefield('backalleyfield');
 				}
 			},
 			onSwitchIn(pokemon) {
@@ -12074,7 +12124,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onFieldStart() {
 				this.field.battlefieldState.flooding = 0;
 			},
-			onUpdate(pokemon) {
+			onAfterMove(source, target, move) {
+				if (!source.moveThisTurnResult) return;
+				if (move.id === 'surf') this.field.battlefieldState.flooding += 1;
+				if (move.id === 'muddywater') this.field.battlefieldState.flooding += 2;
 				if (this.field.battlefieldState.flooding >= 3) {
 					this.hint('The forest became marshy!')
 					this.field.setBattlefield('swampfield');
@@ -12253,7 +12306,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['outrage', 'petaldance', 'thrash'].includes(move.id) && source.volatiles['lockedmove']) {
 					source.removeVolatile('lockedmove');
 				};
-				if (['bounce', 'fly'].includes(move.id)) {
+				if (source.moveThisTurnResult && ['bounce', 'fly'].includes(move.id)) {
 					this.hint('The battle was taken to the skies!');
 					this.field.setBattlefield('skyfield');
 				};
@@ -12612,6 +12665,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return success || this.NOT_FAIL;
 				}
 			},
+			onFieldStart() {
+				this.field.battlefieldState.tidyUp = 0;
+			},
+			onAfterMove(source, target, move) {
+				if (move.id === 'tidyup' && source.moveThisTurnResult && ++this.field.battlefieldState.tidyUp >= 3) this.field.clearBattlefield();
+			},
 			onResidualOrder: 6,
 			onResidual(target, source, effect) {
 				if (target.isGrounded() && target.hasAbility('poisonheal')) {
@@ -12932,8 +12991,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('...Piled on!');
 					this.chainModify(1.5);
 				};
-				if (['diamondstorm', 'powergem', 'terastarstorm', 'aciddownpour', 'sludgewave', 'blizzard', 'subzeroslammer', 'devastatingdrake', 'dracometeor'].includes(move.id)
-					|| (move.id === 'dragonpulse' && this.field.battlefieldState.dragonden === 1) 
+				if (['diamondstorm', 'powergem', 'terastarstorm', 'aciddownpour', 'sludgewave', 'subzeroslammer', 'devastatingdrake', 'dracometeor'].includes(move.id)
+					|| (move.id === 'blizzard' && this.field.battlefieldState.transformation === 1)
+					|| (move.id === 'dragonpulse' && this.field.battlefieldState.dragonden === 1)
 					|| (['eruption', 'feverpitch', 'fusionflare', 'heatwave', 'lavaplume', 'magmadrift', 'overheat'].includes(move.id) && this.field.battlefieldState.volcanic === 1)) 
 					{
 					this.chainModify(1.3);
@@ -12970,7 +13030,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The cave was corrupted!');
 					this.field.setBattlefield('corruptedcavefield');
 				};
-				if (['diamondstorm', 'powergem'].includes(move.id)) {
+				if (['diamondstorm', 'powergem', 'terastarstorm'].includes(move.id)) {
 					this.hint('The cave was littered with crystals!');
 					this.field.setBattlefield('crystalcavernfield');
 				};
@@ -12996,7 +13056,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The draconic energy mutated the field!');
 					this.field.setBattlefield('dragonsdenfield');
 				};
-				if (['blizzard', 'subzeroslammer'].includes(move.id)) {
+				if (move.id === 'blizzard') this.field.battlefieldState.transformation += 1;
+				if (move.id === 'subzeroslammer' || this.field.battlefieldState.transformation >= 2) {
 					this.hint('The cavern froze over!');
 					this.field.setBattlefield('icyfield');
 				};
@@ -13016,6 +13077,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onFieldStart() {
+				this.field.battlefieldState.transformation = 0;
 				this.field.battlefieldState.gravity = 0;
 				this.field.battlefieldState.dragonden = 0;
 				this.field.battlefieldState.volcanic = 0;
@@ -13145,7 +13207,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'thunder') move.accuracy = true;
 			},
 			onAfterMove(source, target, move) {
-				if  (['bounce', 'fly'].includes(move.id)) {
+				if  (source.moveThisTurnResult && ['bounce', 'fly'].includes(move.id)) {
 					this.hint('The battle was taken to the skies!');
 					this.field.setBattlefield('skyfield')
 				};
@@ -13158,12 +13220,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.field.setBattlefield('volcanictopfield')
 				};
 			},
-			onWeather(target, source, effect) {
+			onFieldResidual() {
 				if (['hail', 'snowscape', 'sleet'].includes(this.field.weather)) {
 					this.field.battlefieldState.snow += 1;
 					if (this.field.battlefieldState.snow >= 3) {
 						this.hint('The mountain was covered in snow!');
-						this.field.setBattlefield('snowymountainfield')
+						this.field.setBattlefield('snowymountainfield', this.effectState.source);
 					}
 				}
 			},
@@ -13345,11 +13407,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'thunder') move.accuracy = true;
 			},
 			onAfterMove(source, target, move) {
-				if (['firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) {
+				if (['burningjealousy', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) {
 					this.hint('The snow melted away!');
 					this.field.setBattlefield('mountainfield');
 				};
-				if (['bounce', 'fly'].includes(move.id)) {
+				if (source.moveThisTurnResult && ['bounce', 'fly'].includes(move.id)) {
 					this.hint('The battle was taken to the skies!');
 					this.field.setBattlefield('skyfield');
 				};
@@ -13358,12 +13420,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.field.setBattlefield('volcanictopfield');
 				}
 			},
-			onWeather(target, source, effect) {
-				if (['sunnday', 'desolateland'].includes(this.field.weather)) {
+			onFieldResidual() {
+				if (['sunnyday', 'desolateland'].includes(this.field.weather)) {
 					this.field.battlefieldState.sun += 1;
 					if (this.field.battlefieldState.sun >= 3) {
 						this.hint('The snow melted away!');
-						this.field.setBattlefield('mountainfield')
+						this.field.setBattlefield('mountainfield', this.effectState.source);
 					}
 				};
 			},
