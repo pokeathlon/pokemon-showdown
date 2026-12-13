@@ -34,7 +34,7 @@ export const ModConditions: import('../../../sim/dex-conditions').ModdedConditio
 			this.add('-fieldstart', 'Rainbow Terrain');
 		},
 		onBasePower(basePower, source, target, move) {
-			if (move.category === 'Special' && move.type === 'Normal') this.chainModify(1.3);
+			if (move.category === 'Special' && move.type === 'Normal' && !this.field.isBattlefield(['blessedfield', 'deuxfinalisfield', 'rainbowfield'])) this.chainModify(1.3);
 			if (['aurorabeam', 'dazzlinggleam', 'dragonpulse', 'firepledge', 'fleurcannon', 'grasspledge', 'heartstamp',
 				'hiddenpower', 'judgment', 'luminacrash', 'mirrorbeam', 'mistball', 'moonblast', 'mysticalfire', 'oceanicoperetta',
 				'prismaticlaser', 'relicsong', 'sacredfire', 'secretpower', 'silverwind', 'solarbeam', 'solarblade', 'sparklingaria',

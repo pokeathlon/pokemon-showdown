@@ -3222,7 +3222,14 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onBasePowerPriority: 6,
 			onBasePower(basePower, attacker, defender, move) {
-				if (move.type === 'Electric' && (attacker.isGrounded() || attacker.volatiles['magnetrise']) && !attacker.isSemiInvulnerable()) this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+				if (move.type === 'Electric' && (attacker.isGrounded() || attacker.volatiles['magnetrise']) && !attacker.isSemiInvulnerable()) {
+					if (this.field.isBattlefield('factoryfield')) this.chainModify(1.5 / 1.2);
+					else if (this.field.isBattlefield('murkwatersurfacefield') && defender.isGrounded()) this.chainModify(1.5 / 1.3);
+					else if (!this.field.isBattlefield('underwaterfield') && !(this.field.isBattlefield('watersurfacefield') && defender.isGrounded())) {
+						this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+					}
+				}
+				if (!this.field.battlefield && move.id === 'tectonicrage') this.chainModify(1.3);
 				if (['explosion', 'hurricane', 'muddywater', 'selfdestruct', 'smackdown', 'surf', 'thousandarrows', 'wildboltstorm'].includes(move.id) || (!this.field.battlefield && move.id === 'hydrovortex')) {
 					this.debug('electric terrain boost');
 					return this.chainModify(1.5);
@@ -3483,7 +3490,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onBasePower(basePower, attacker, defender, move) {
 				if (move.type === 'Grass' && attacker.isGrounded()) {
 					this.debug('grassy terrain boost');
-					this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+					if (this.field.isBattlefield('corruptedcavefield')) this.chainModify(1.5 / 1.2);
+					else if (this.field.isBattlefield('swampfield') || this.field.battlefieldState.growth === 3) this.chainModify(1.5 / 1.3);
+					else if (this.field.battlefieldState.growth === 2) this.chainModify(1.5 / 1.1);
+					else if (!this.field.isBattlefield(['forestfield', 'bewitchedwoodsfield']) && !(this.field.battlefieldState.growth >= 4)) {
+						this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+					}
 				}
 				if (!this.field.battlefield && move.type === 'Fire' && defender.isGrounded()) {
 					this.debug('grassy terrain boost');
@@ -3651,18 +3663,23 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (move.type === 'Fairy') {
 					this.debug('misty terrain boost');
-					this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+					if (this.field.isBattlefield('starlightarenafield') && (!this.field.effectiveWeather() || this.field.isWeather('deltastream'))) {
+						this.chainModify(1.5 / 1.3);
+					} else if (!this.field.isBattlefield(['fairytalefield', 'bewitchedwoodsfield']) &&
+						!(move.category === 'Special' && this.field.isBattlefield(['blessedfield', 'deuxfinalisfield']))) {
+						this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+					}
 				}
 				if (['aurasphere', 'clearsmog', 'doomdesire', 'icywind', 'magicalleaf', 'mistball', 'moongeistbeam', 'mysticalfire', 'silverwind', 'smog', 'springtidestorm', 'steameruption', 'strangesteam'].includes(move.id)) {
 					this.debug('misty terrain boost');
-					return this.chainModify(1.5)
+					this.chainModify(1.5);
 				}
 				if (this.field.battlefield) return;
 				if (['darkpulse', 'nightdaze', 'shadowball'].includes(move.id)) {
 					this.debug('misty terrain weaken');
 					return this.chainModify(0.5)
 				}
-				if (['gust', 'hurricane', 'razorwind', 'supersonicskystrike', 'twister', 'aciddownpour'].includes(move.id)) {
+				if (['bleakwindstorm', 'gust', 'hurricane', 'razorwind', 'supersonicskystrike', 'twister', 'aciddownpour'].includes(move.id)) {
 					this.debug('misty terrain boost');
 					return this.chainModify(1.3)
 				}
@@ -3800,7 +3817,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.debug('volcanic field boost');
 					return this.chainModify(1.5);
 				}
-				if (['Grass', 'Ice'].includes(move.type) && defender.isGrounded() && !defender.isSemiInvulnerable()) {
+				if (move.type === 'Ice' || (move.type === 'Grass' && defender.isGrounded() && !defender.isSemiInvulnerable())) {
 					this.debug('volcanic field weaken');
 					return this.chainModify(0.5);
 				}
@@ -3989,10 +4006,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (source.hasAbility('corrosion')) this.chainModify(1.5);
 				if (['acidspray', 'appleacid', 'bubble', 'bubblebeam', 'clearsmog', 'smog', 'sparklingaria'].includes(move.id)) this.chainModify(1.5)
-				if ([
-					'seedflare',
-					'gust', 'hurricane', 'razorwind', 'supersonicskystrike', 'twister'
-					].includes(move.id)) this.chainModify(1.3);
+				if (['bleakwindstorm', 'burningjealousy', 'eruption', 'explosion', 'firepledge', 'flameburst', 'gust',
+					'heatwave', 'hurricane', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'razorwind',
+					'searingshot', 'seedflare', 'selfdestruct', 'supersonicskystrike', 'twister'].includes(move.id)) this.chainModify(1.3);
 				},
 			onEffectiveness(typeMod, target, type, move) {
 				if (['acidspray', 'appleacid', 'bubble', 'bubblebeam', 'clearsmog', 'smog', 'sparklingaria'].includes(move.id)) {
@@ -4156,7 +4172,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['burningjealousy', 'eruption', 'firepledge', 'flameburst', 'heatwave',
 					'incinerate', 'infernooverdrive', 'lavaplume', 'magmadrift',
 					'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) this.chainModify(1.3);
-				if (move.id === 'scald' && this.field.battlefieldState.melting >= 1) this.chainModify(1.3)
+				if (move.id === 'steameruption' || (['hydrosteam', 'matchagotcha', 'scald'].includes(move.id) && this.field.battlefieldState.melting >= 1)) this.chainModify(1.3)
 			},
 			onEffectiveness(typeMod, target, type, move) {
 				if (type === 'Ice' && typeMod > 0 && target?.hasAbility('icescales')) return 0;
@@ -4377,7 +4393,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.2)
 					this.hint('Poison spread through the water!')
 				}
-				if (['anchorshot', 'dive', 'gravapple', 'gravity', 'tripledive',
+				if (['aciddownpour', 'anchorshot', 'dive', 'gravapple', 'gravity', 'tripledive',
 					'blizzard', 'glaciate', 'subzeroslammer'].includes(move.id)) {
 					this.chainModify(1.3)
 				}
@@ -4631,7 +4647,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5);
 					this.hint('Jet-streamed!')
 				}
-				if (['bounce', 'fly', 'dive', 'skydrop', 'aciddownpour'].includes(move.id)) {
+				if (['bounce', 'fly', 'dive', 'tripledive', 'skydrop', 'aciddownpour'].includes(move.id)) {
 					this.chainModify(1.3)
 				}
 				if (move.id === 'sludgewave' && this.field.battlefieldState.pollution > 0) {
@@ -4844,7 +4860,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 					this.hint('The toxic water strengthened the attack!')
 				}
-				if (move.type === 'Electric'){
+				if (move.type === 'Electric' && target.isGrounded()){
 					this.chainModify(1.3)
 					this.hint('The toxic water conducted the attack!')
 				}
@@ -5068,7 +5084,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5)
 					this.hint('Wrath of the Dragon!!!')
 				}
-				if (move.id === 'mistball') {
+				if (['glaciate', 'hydrovortex', 'mistball', 'oceanicoperetta', 'subzeroslammer'].includes(move.id)) {
 					this.chainModify(1.3)
 				}
 			},
@@ -5277,22 +5293,24 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onBasePower(basePower, source, target, move) {
+				if (move.type === 'Ghost') this.chainModify(1.3);
 				if (move.type === 'Dark') {
 					this.chainModify(1.5)
 					this.hint('The darkness is here...')
 				}
 				if (move.type === 'Ice') {
-					this.chainModify(1.2)
+					this.chainModify(1.5)
 					this.hint('The dimension mutated the ice!')
 				}
-				if (['fierywrath', 'freezingglare', 'lashout', 'outrage', 'ragingfury', 'rage', 'roaroftime', 'stompingtantrum', 'thrash'].includes(move.id)) {
+				if (['bitterblade', 'bittermalice', 'blackholeeclipse', 'fierywrath', 'freezingglare', 'lashout', 'outrage',
+					'rage', 'ragingfury', 'roaroftime', 'stompingtantrum', 'thrash'].includes(move.id)) {
 					this.chainModify(1.5)
 					this.hint('The rage continues.')
 				}
 				if (['darkpulse', 'hydropump', 'muddywater', 'nightslash', 'surf', 'waterpulse', 'hyperspacehole', 'hyperspacefury'].includes(move.id)) {
 					this.chainModify(1.2)
 				}
-				if (['eruption', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) {
+				if (['burningjealousy', 'eruption', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot'].includes(move.id)) {
 					this.chainModify(1.3)
 				}
 			},
@@ -6322,15 +6340,17 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The crystal energy strengthened the attack!')
 					this.chainModify(1.5)
 				}
-				if (['judgment', 'multiattack', 'prismaticlaser', 'rockclimb', 'strength', 'ancientpower', 'diamondstorm', 'lusterpurge', 'powergem', 'rocksmash', 'rocktomb'].includes(move.id)) {
+				if (['ancientpower', 'diamondstorm', 'judgment', 'lusterpurge', 'multiattack', 'powergem', 'prismaticlaser',
+					'rockclimb', 'rocksmash', 'rocktomb', 'strength', 'terastarstorm'].includes(move.id)) {
 					this.hint('The crystals strengthened the attack!')
 					this.chainModify(1.5)
 				}
-				if (['aurorabeam', 'dazzlinggleam', 'doomdesire', 'flashcannon', 'menacingmoonrazemaelstrom', 'mirrorbeam', 'mirrorshot', 'moongeistbeam', 'photongeyser', 'signalbeam', 'technoblast'].includes(move.id)) {
+				if (['aurorabeam', 'dazzlinggleam', 'doomdesire', 'flashcannon', 'luminacrash', 'menacingmoonrazemaelstrom',
+					'mirrorbeam', 'mirrorshot', 'moongeistbeam', 'photongeyser', 'signalbeam', 'technoblast'].includes(move.id)) {
 					this.hint('The crystals light strengthened the attack!')
 					this.chainModify(1.3)
 				}
-				if ((['bulldoze', 'earthquake', 'fissure', 'magnitude'].includes(move.id) && this.field.battlefieldState.transformation === 1) || move.id === 'tectonicrage') {
+				if ((['bulldoze', 'earthquake', 'fissure', 'magnitude'].includes(move.id) && this.field.battlefieldState.transformation === 1) || ['darkpulse', 'lightthatburnsthesky', 'nightdaze', 'tectonicrage'].includes(move.id)) {
 					this.chainModify(1.3)
 				}
 			},
@@ -6490,18 +6510,21 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('Legendary power accelerated the attack!')
 					this.chainModify(1.5)
 				}
-				if (['mysticalfire', 'magicalleaf', 'ancientpower', 'sacredsword', 'return'].includes(move.id)) {
+				if (['mysticalfire', 'mysticalpower', 'magicalleaf', 'ancientpower', 'sacredsword', 'return'].includes(move.id)) {
 					this.hint('The holy energy resonated with the attack!')
 					this.chainModify(1.5)
 				}
-				if (['aeroblast', 'behemothblade', 'behemothbash', 'crushgrip', 'diamondstorm', 'dragonascent',
-					'doomdesire', 'dynamaxcannon', 'eternabeam', 'fleurcannon', 'genesissupernova', 'hyperspacehole',
+				if (['aeroblast', 'astralbarrage', 'behemothbash', 'behemothblade', 'bleakwindstorm', 'collisioncourse',
+					'crushgrip', 'diamondstorm', 'doomdesire', 'doubleironbash', 'dragonascent', 'dragonenergy', 'electrodrift',
+					'fleurcannon', 'freezingglare', 'genesissupernova', 'glaciallance', 'hyperspacehole', 'ivycudgel',
 					'landswrath', 'lusterpurge', 'menacingmoonrazemaelstrom', 'mistball', 'moongeistbeam', 'multipulse',
-					'originpulse', 'precipiceblades', 'prismaticlaser', 'psychoboost', 'psystrike', 'relicsong',
-					'roaroftime', 'searingsunrazesmash', 'secretsword', 'spacialrend', 'sunsteelstrike'].includes(move.id)) {
+					'oblivionwing', 'originpulse', 'precipiceblades', 'prismaticlaser', 'psychoboost', 'psystrike', 'relicsong',
+					'roaroftime', 'sandsearstorm', 'searingsunrazesmash', 'secretsword', 'spacialrend', 'springtidestorm',
+					'sunsteelstrike', 'terastarstorm', 'thundercage', 'thunderouskick', 'vcreate', 'wildboltstorm'].includes(move.id)) {
 					this.hint('Legendary power accelerated the attack!')
 					this.chainModify(1.3)
 				}
+				if (['bitterblade', 'eeriespell'].includes(move.id)) this.chainModify(0.5);
 				if (['curse', 'ominouswind', 'phantomforce', 'shadowforce', 'spectralscream', 'trickortreat'].includes(move.id)) {
 					this.hint('Evil spirits gathered!')
 					this.chainModify(1.3)
@@ -6648,7 +6671,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onBasePower(basePower, source, target, move) {
 				if (['armorcannon', 'eeriespell', 'magicalleaf'].includes(move.id)) this.chainModify(1.5);
 				if (source.hasAbility('queenlymajesty')) this.chainModify(1.5);
-				if (move.type === 'Dragon') {
+				if (move.type === 'Dragon' && !move.flags.slicing) {
 					this.hint("The foul beast's attack gained strength!")
 					this.chainModify(2)
 				}
@@ -6668,11 +6691,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The magical energy strengthened the attack!')
 					this.chainModify(2)
 				}
-				if (['airslash', 'aquacutter', 'behemothblade', 'ceaselessedge', 'leafblade', 'nightslash', 'psychocut', 'razorshell', 'smartstrike', 'solarblade', 'stoneaxe'].includes(move.id)) {
+				if (move.flags.slicing && !['Steel', 'Fairy'].includes(move.type)) {
 					this.hint('The blade cuts true!')
 					this.chainModify(1.5)
 				}
-				if (['ancientpower', 'behemothbash', 'fleurcannon', 'magiicalleaf', 'menacingmoonrazemaelstrom', 'moongeistbeam', 'mysticalfire', 'oceanicoperetta', 'relicsong', 'sparklingaria'].includes(move.id)) {
+				if (['ancientpower', 'behemothbash', 'fleurcannon', 'smartstrike', 'menacingmoonrazemaelstrom', 'moongeistbeam', 'mysticalfire', 'oceanicoperetta', 'relicsong', 'sparklingaria'].includes(move.id)) {
 					this.hint('The magical energy strengthened the attack!')
 					this.chainModify(1.5)
 				}
@@ -6887,7 +6910,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onBasePower(basePower, source, target, move) {
+				if (this.field.effectiveWeather() && !this.field.isWeather('deltastream')) return;
 				if (move.id === 'meteorbeam') this.chainModify(2);
+				if (move.id === 'lightthatburnsthesky') this.chainModify(1.3);
 				if (move.type === 'Dark') {
 					this.hint("The night sky boosted the attack!")
 					this.chainModify(1.5)
@@ -6903,11 +6928,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['doomdesire'].includes(move.id)) {
 					this.chainModify(4)
 				}
-				if (['blackholeeclipse', 'cometpunch', 'dracometeor', 'hyperspacefury', 'hyperspacehole', 'lightthatburnsthesky', 'menacingmoonrazemaelstrom', 'meteorassault', 'meteormash', 'moongeistbeam', 'spacialrend', 'searingsunrazesmash', 'sunsteelstrike', 'swift'].includes(move.id)) {
+				if (['blackholeeclipse', 'cometpunch', 'dracometeor', 'hyperspacefury', 'hyperspacehole',
+					'lightthatburnsthesky', 'menacingmoonrazemaelstrom', 'meteorassault', 'meteormash', 'moongeistbeam',
+					'searingsunrazesmash', 'spacialrend', 'sunsteelstrike', 'swift', 'tachyoncutter', 'terastarstorm'].includes(move.id)) {
 					this.hint(`The astral energy boosted the attack!`)
 					this.chainModify(2)
 				}
-				if (['aurorabeam', 'dazzlinggleam', 'flashcannon', 'lusterpurge', 'mirrorbeam', 'mirrorshot', 'moonblast', 'nightdaze', 'nightslash', 'photongeyser', 'prismaticlaser', 'signalbeam', 'technoblast', 'solarbeam'].includes(move.id)) {
+				if (['aurorabeam', 'bloodmoon', 'dazzlinggleam', 'flashcannon', 'luminacrash', 'lusterpurge', 'mirrorbeam',
+					'mirrorshot', 'moonblast', 'nightdaze', 'nightslash', 'photongeyser', 'prismaticlaser', 'signalbeam',
+					'solarbeam', 'technoblast'].includes(move.id)) {
 					this.hint(`Starlight surged through the attack!`)
 					this.chainModify(1.5)
 				}
@@ -7142,16 +7171,31 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onBasePower(basePower, source, target, move) {
 				if (move.id === 'meteorbeam') this.chainModify(2);
+				if (move.id === 'terastarstorm') this.chainModify(1.3);
 				if (move.type === 'Dark') {
 					this.hint("Infinity boosted the attack!")
 					this.chainModify(1.5);
 				}
 				if (move.id === 'doomdesire') this.chainModify(4);
-				if (['ancientpower', 'blackholeeclipse', 'cometpunch', 'dracometeor', 'futuresight', 'hyperspacefury', 'hyperspacehole', 'lightthatburnsthesky', 'meteormash', 'moonblast', 'spacialrend', 'swift', 'vacuumwave'].includes(move.id)) {
+				if (['ancientpower', 'blackholeeclipse', 'bloodmoon', 'cometpunch', 'dracometeor', 'eternabeam', 'futuresight',
+					'hyperspacefury', 'hyperspacehole', 'lightthatburnsthesky', 'meteormash', 'moonblast', 'spacialrend', 'swift',
+					'tachyoncutter', 'terastarstorm', 'vacuumwave'].includes(move.id)) {
 					this.hint('The astral energy boosted the attack!');
 					this.chainModify(2);
 				}
-				if (['aeroblast', 'aurorabeam', 'blueflare', 'boltstrike', 'continentalcrush', 'coreenforcer', 'crushgrip', 'dazzlinggleam', 'diamondstorm', 'dragonascent', 'earthpower', 'eruption', 'flashcannon', 'fleurcannon', 'freezeshock', 'fusionbolt', 'fusionflare', 'genesissupernova', 'iceburn', 'judgment', 'landswrath', 'lusterpurge', 'magmastorm', 'menacingmoonrazemaelstrom', 'mindblown', 'mirrorbeam', 'mirrorshot', 'mistball', 'moongeistbeam', 'multiattack', 'oblivionwing', 'originpulse', 'photongeyser', 'plasmafists', 'powergem', 'precipiceblades', 'prismaticlaser', 'psychoboost', 'psystrike', 'relicsong', 'roaroftime', 'sacredfire', 'sacredsword', 'searingshot', 'searingsunrazesmash', 'secretsword', 'seedflare', 'shadowforce', 'signalbeam', 'soulstealing7starstrike', 'spectralthief', 'steameruption', 'sunsteelstrike', 'technoblast', 'thousandarrows', 'thousandwaves', 'vcreate'].includes(move.id)) {
+				if (['aeroblast', 'astralbarrage', 'aurorabeam', 'behemothbash', 'behemothblade', 'bleakwindstorm', 'blueflare',
+					'boltstrike', 'collisioncourse', 'continentalcrush', 'coreenforcer', 'crushgrip', 'dazzlinggleam',
+					'diamondstorm', 'doubleironbash', 'dragonascent', 'dragonenergy', 'dynamaxcannon', 'earthpower',
+					'electrodrift', 'eruption', 'fierywrath', 'flashcannon', 'fleurcannon', 'freezeshock', 'freezingglare',
+					'fusionbolt', 'fusionflare', 'genesissupernova', 'glaciallance', 'glaciate', 'hydrosteam', 'iceburn',
+					'ivycudgel', 'judgment', 'landswrath', 'luminacrash', 'lusterpurge', 'magmastorm', 'malignantchain',
+					'menacingmoonrazemaelstrom', 'mightycleave', 'mindblown', 'mirrorbeam', 'mirrorshot', 'mistball',
+					'moongeistbeam', 'multiattack', 'mysticalpower', 'oblivionwing', 'originpulse', 'photongeyser', 'plasmafists',
+					'powergem', 'precipiceblades', 'prismaticlaser', 'psyblade', 'psychoboost', 'psystrike', 'relicsong',
+					'roaroftime', 'sacredfire', 'sacredsword', 'sandsearstorm', 'searingshot', 'searingsunrazesmash',
+					'secretsword', 'seedflare', 'shadowforce', 'signalbeam', 'soulstealing7starstrike', 'spectralthief',
+					'springtidestorm', 'steameruption', 'sunsteelstrike', 'surgingstrikes', 'technoblast', 'thousandarrows',
+					'thousandwaves', 'thundercage', 'thunderclap', 'thunderouskick', 'vcreate', 'wickedblow', 'wildboltstorm'].includes(move.id)) {
 					this.hint('The ethereal energy strenghtened the attack!');
 					this.chainModify(1.5)
 				}
@@ -7450,7 +7494,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.type === 'Psychic' && attacker.isGrounded() && !attacker.isSemiInvulnerable()) {
 					this.debug('psychic terrain boost');
 					this.hint("The Psychic Terrain strenghened the attack!")
-					this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+					if (this.field.isBattlefield(['blessedfield', 'glitchfield'])) this.chainModify(1.5 / 1.2);
+					else if (this.field.isBattlefield('deepearthfield')) this.chainModify(1.5 / 1.3);
+					else if (!this.field.isBattlefield('starlightarenafield') || (this.field.effectiveWeather() && !this.field.isWeather('deltastream'))) {
+						this.chainModify(this.field.battlefield ? 1.3 : 1.5);
+					}
 				}
 				if (['aurasphere', 'focusblast', 'hex', 'hiddenpower', 'magicalleaf', 'mindblown', 'moonblast', 'mysticalfire', 'secretpower'].includes(move.id)) {
 					this.hint('The psychic energy boosted the attack!');
@@ -7667,17 +7715,18 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (move.type === 'Ghost') {
 					this.hint("The evil aura powered up the attack...")
-					this.chainModify(1.5);
+					this.chainModify(1.3);
 				}
 				if (move.type === 'Fairy') {
 					this.hint("The evil aura depleted the attack!")
 					this.chainModify(0.5);
 				}
+				if (move.id === 'blackholeeclipse') this.chainModify(2);
 				if (['dynamaxcannon', 'eternabeam', 'hyperspacefury', 'hyperspacehole', 'roaroftime', 'shadowforce', 'spacialrend'].includes(move.id)) {
 					this.hint('The attack has been corrupted');
 					this.chainModify(1.5);
 				}
-				if (['bitterblade', 'bittermalice', 'fierywrath', 'freezingglare', 'lashout', 'outrage', 'ragingfury', 'stompingtantrum', 'thrash', 'thunderouskick'].includes(move.id)) {
+				if (['bitterblade', 'bittermalice', 'fierywrath', 'freezingglare', 'lashout', 'outrage', 'ragingfury', 'stompingtantrum', 'temperflare', 'thrash', 'thunderouskick'].includes(move.id)) {
 					this.hint('The rage continues.');
 					this.chainModify(1.5);
 				}
@@ -8187,7 +8236,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint("Magic aura amplified the attack!");
 					this.chainModify(1.4);
 				};
-				if (['darkpulse', 'moonblast', 'nightdaze'].includes(move.id)) {
+				if (['darkpulse', 'moonblast', 'nightdaze', 'vorpalblade'].includes(move.id)) {
 					this.hint("The forest is cursed with nightfall!");
 					this.chainModify(1.2);
 				}
@@ -8393,8 +8442,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.type === 'Ghost' && target.hasType('Rock')) this.chainModify(0.5);
 				if (['doomdesire', 'lightofruin', 'oblivionwing', 'saltcure'].includes(move.id)) this.chainModify(2);
 				if (['ancientpower', 'bitterblade', 'bittermalice', 'coldtruth', 'diamondstorm', 'dynamaxcannon', 'eternabeam',
-					'flashcannon', 'hydrovortex', 'hyperspacefury', 'hyperspacehole', 'judgment', 'lusterpurge', 'phantomforce',
-					'roaroftime', 'shadowball', 'shadowclaw', 'shadowforce', 'shadowsneak', 'spacialrend', 'terastarstorm'].includes(move.id)) this.chainModify(1.5);
+					'flashcannon', 'hydrovortex', 'hyperspacefury', 'hyperspacehole', 'judgment', 'lusterpurge', 'multipulse', 'phantomforce',
+					'roaroftime', 'shadowball', 'shadowclaw', 'shadowforce', 'shadowsneak', 'spacialrend', 'technoblast', 'terastarstorm'].includes(move.id)) this.chainModify(1.5);
 				if (['brine', 'darkpulse', 'nightdaze', 'radiantclaw'].includes(move.id)) this.chainModify(1.2);
 				if (move.id === 'brine' && target.hp * 2 > target.maxhp) this.chainModify(2);
 				if (move.id === 'smellingsalts' && target.status !== 'par') this.chainModify(2);
@@ -8794,25 +8843,17 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onBasePower(basePower, source, target, move) {
-				if (['blazekick', 'bodyslam', 'bounce', 'brutalswing', 'bulldoze', 'continentalcrush', 
-					'crabhammer', 'doubleironbash', 'dragonhammer', 'dragonrush', 'dualchop', 'earthquake', 
-					'gigaimpact', 'gravapple', 'headlongrush', 'heatcrash', 'heavyslam', 'highhorsepower', 'icehammer', 
-					'iciclecrash', 'irontail', 'magnitude', 'meteormash', 'pound', 'skydrop', 'slam', 'smackdown', 'stomp', 
-					'stompingtantrum', 'strength', 'woodhammer'].includes(move.id) || (move.type === 'Fighting' && move.category === 'Physical')) {
+				if (['behemothbash', 'blazekick', 'bodyslam', 'bounce', 'brutalswing', 'bulldoze', 'continentalcrush',
+					'crabhammer', 'doubleironbash', 'dragonhammer', 'dragonrush', 'dualchop', 'earthquake', 'gigaimpact',
+					'gigatonhammer', 'glaiverush', 'gravapple', 'hardpress', 'headlongrush', 'heatcrash', 'heavyslam',
+					'highhorsepower', 'icehammer', 'iciclecrash', 'irontail', 'ivycudgel', 'magnitude', 'meteormash',
+					'mightycleave', 'pound', 'skydrop', 'slam', 'smackdown', 'stomp', 'stompingtantrum', 'strength',
+					'supercellslam', 'temperflare', 'woodhammer'].includes(move.id) || (move.type === 'Fighting' && move.category === 'Physical')) {
 					this.hint("WHAMMO!")
-					let strikeBoost = 1;
-					let roll = this.random(15)
-					if (['guts', 'hugepower', 'purepower', 'sheerforce'].includes(source.ability)){
-						if (roll >= 9) roll = 15;
-						if (roll < 9) roll = 14;
-					}
-					roll += source.boosts['atk'];
-					if (roll >= 15) strikeBoost = 3;
-					else if ( 13 <= roll && roll < 15) strikeBoost = 2;
-					else if (9 <= roll && roll < 13) strikeBoost = 1.5;
-					else if (3 <= roll && roll < 9) strikeBoost = 1;
-					else if (roll < 3) strikeBoost = 0.5;
-					this.chainModify(strikeBoost);
+					let roll = this.random(14);
+					if (source.hasAbility(['guts', 'hugepower', 'purepower', 'sheerforce'])) roll = roll < 8 ? 13 : 14;
+					roll = this.clampIntRange(roll + source.boosts.atk, 0, 14);
+					this.chainModify([0.5, 0.5, 1, 1, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5, 2, 2, 3][roll]);
 				}
 				if (['payday', 'makeitrain'].includes(move.id)) {
 					this.hint('And a little extra for you, darling!')
@@ -9635,7 +9676,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			reflectMiss(pokemon, target, move) {
 				if (move.ohko || move.flags.contact || move.category !== 'Special' || !['normal', 'adjacentFoe', 'any'].includes(move.target)) return false;
 				if (!this.randomChance(1, 16)) return false;
-				if (['chargebeam', 'solarbeam', 'psybeam', 'triattack', 'icebeam', 'hyperbeam', 'bubblebeam', 'originpulse', 'fleurcannon', 'moongeistbeam'].includes(move.id)) move.basePower *= 2;
 				this.hint('The attack was reflected by the mirror!');
 				return true;
 			},
@@ -9656,6 +9696,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onBasePower(basePower, source, target, move) {
+				if (target.boosts.evasion > 0 && ['bubblebeam', 'chargebeam', 'fleurcannon', 'hyperbeam', 'icebeam', 'moongeistbeam',
+					'originpulse', 'psybeam', 'solarbeam', 'triattack', 'twinbeam'].includes(move.id)) this.chainModify(2);
 				if (move.id === 'mirrorshot') {
 					this.hint('The mirrors strengthened the attack!');
 					this.chainModify(2);
@@ -9906,7 +9948,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						this.hint("The attack infested the garden!");
 						this.chainModify(1.5);
 					}
-					if (['fleurcannon', 'petalblizzard', 'petaldance'].includes(move.id)) {
+					if (['fleurcannon', 'flowertrick', 'springtidestorm', 'petalblizzard', 'petaldance'].includes(move.id)) {
 						this.hint('The fresh scent of flowers boosted the attack!');
 						this.chainModify(1.2);
 					}
@@ -9924,7 +9966,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						this.hint("The attack infested the flowers!");
 						this.chainModify(2);
 					}
-					if (['fleurcannon', 'petalblizzard', 'petaldance'].includes(move.id)) {
+					if (['fleurcannon', 'flowertrick', 'springtidestorm', 'petalblizzard', 'petaldance'].includes(move.id)) {
 						this.hint('The vibrant aroma scent of flowers boosted the attack!');
 						this.chainModify(1.5);
 					}
@@ -9942,7 +9984,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						this.hint("The attack infested the flowers!");
 						this.chainModify(2);
 					}
-					if (['fleurcannon', 'petalblizzard', 'petaldance'].includes(move.id)) {
+					if (['fleurcannon', 'flowertrick', 'springtidestorm', 'petalblizzard', 'petaldance'].includes(move.id)) {
 						this.hint('The vibrant aroma scent of flowers boosted the attack!');
 						this.chainModify(1.5);
 					}
@@ -10352,7 +10394,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					if (move.id === 'reversal') this.hint('For Honor!');
 					this.chainModify(2);
 				};
-				if (['bonerush', 'boneclub', 'bonemerang', 'brutalswing', 'bulletpunch', 'clangingscales', 'electroweb', 'firstimpression', 'leafblade', 'meteorassault', 'meteormash', 'nightslash', 'payback', 'punishment', 'psychocut', 'sacredsword', 'secretsword', 'smackdown', 'smartstrike', 'steamroller', 'submission', 'vinewhip'].includes(move.id)) {
+				if (['bonerush', 'boneclub', 'bonemerang', 'brutalswing', 'bulletpunch', 'clangingscales', 'clangoroussoulblaze', 'electroweb', 'firstimpression', 'leafblade', 'meteorassault', 'meteormash', 'nightslash', 'payback', 'punishment', 'psychocut', 'sacredsword', 'secretsword', 'smackdown', 'smartstrike', 'steamroller', 'submission', 'vinewhip'].includes(move.id)) {
 					this.hint('For Glory!');
 					this.chainModify(1.5);
 				};
@@ -10878,7 +10920,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('This is no place for fairytales...');
 					this.chainModify(0.5);
 				};
-				if (['firstimpression', 'beatup', 'payday', 'shadowsneak', 'smog', 'spectralthief', 'steamroller', 'technoblast'].includes(move.id)) {
+				if (['firstimpression', 'beatup', 'infestation', 'payday', 'shadowsneak', 'smog', 'spectralthief', 'steamroller', 'technoblast'].includes(move.id)) {
 					if (move.id === 'firstimpression') this.hint('An overwhelming first impression!');
 					if (move.id === 'beatup') this.hint('A crowd is gathering!');
 					if (move.id === 'payday') this.hint('Gotta make ends meet somehow...');
@@ -10891,6 +10933,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('A knife glints in the dark!');
 					this.chainModify(1.5);
 				};
+				if (['crushclaw', 'direclaw', 'dragonclaw', 'metalclaw', 'radiantclaw', 'shadowclaw'].includes(move.id)) this.chainModify(1.5);
 				if (['branchpoke', 'drillpeck', 'drillrun', 'falsesurrender', 'fellstinger', 'furyattack', 'gildedarrow', 'gildedhelix', 'glaciallance', 'hornattack', 'hornleech', 'megahorn', 'needlearm', 'peck', 'pinmissile', 'pluck', 'poisonjab', 'poisonsting', 'quicksilverspear', 'twineedle', 'smartstrike'].includes(move.id)) {
 					this.hint('Better watch your back...');
 					this.chainModify(1.5);
@@ -12137,6 +12180,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return 5;
 			},
 			onBasePower(basePower, source, target, move) {
+				if (this.field.isWeather('deltastream') && (move.flags.wind || (move.type === 'Flying' && move.category === 'Special'))) this.chainModify(1.5);
 				if (move.type === 'Rock') this.chainModify(1.5);
 				if (source.hasAbility('longreach')) this.chainModify(1.5);
 				if (move.type === 'Fire') {
@@ -12872,7 +12916,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onBasePower(basePower, source, target, move) {
 				if (['hyperdrill', 'drillrun', 'drumbeating'].includes(move.id)) this.chainModify(1.5);
-				if (move.type === 'Rock') {
+				if (move.type === 'Rock' && !move.flags.sound) {
 					this.hint('The cavern strengthened the attack!');
 					this.chainModify(1.5);
 				};
@@ -12880,7 +12924,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('ECHO-Echo-echo!');
 					this.chainModify(1.5);
 				};
-				if (move.type === 'Flying' && !move.flags.contact) {
+				if (move.type === 'Flying' && !move.flags.contact && !move.flags.sound) {
 					this.hint('The cave choked out the air!');
 					this.chainModify(0.5);
 				};
@@ -12888,7 +12932,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('...Piled on!');
 					this.chainModify(1.5);
 				};
-				if (['diamondstorm', 'powergem', 'aciddownpour', 'sludgewave', 'blizzard', 'subzeroslammer', 'devastatingdrake', 'dracometeor'].includes(move.id) 
+				if (['diamondstorm', 'powergem', 'terastarstorm', 'aciddownpour', 'sludgewave', 'blizzard', 'subzeroslammer', 'devastatingdrake', 'dracometeor'].includes(move.id)
 					|| (move.id === 'dragonpulse' && this.field.battlefieldState.dragonden === 1) 
 					|| (['eruption', 'feverpitch', 'fusionflare', 'heatwave', 'lavaplume', 'magmadrift', 'overheat'].includes(move.id) && this.field.battlefieldState.volcanic === 1)) 
 					{
@@ -13071,7 +13115,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The open air strengthened the attack!');
 					this.chainModify(1.5);
 				};
-				if (move.type === 'Flying' && move.category === 'Special' && this.field.isWeather('deltastream')) {
+				if (this.field.isWeather('deltastream') && (move.flags.wind || (move.type === 'Flying' && move.category === 'Special'))) {
 					this.chainModify(1.5);
 				};
 				if (source.hasAbility('longreach')) {
@@ -13085,16 +13129,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint(`${target.name} was thrown down partway the mountain!`);
 					this.chainModify(1.5);
 				};
-				if (['fairywind', 'icywind', 'mountaingale', 'ominouswind', 'razorwind', 'silverwind', 'twister'].includes(move.id)) {
+				if (['fairywind', 'gust', 'icywind', 'mountaingale', 'ominouswind', 'razorwind', 'silverwind', 'twister'].includes(move.id)) {
 					this.hint('The wind strengthened the attack!');
 					this.chainModify(1.5);
 				};
 				if (move.id === 'hypervoice') {
 					this.hint('Yodelayheehoo~');
-					this.chainModify(1.5);
-				};
-				if (['fairywind', 'gust', 'icywind', 'ominouswind', 'razorwind', 'silverwind', 'twister'].includes(move.id) && this.field.isWeather('deltastream')) {
-					this.hint('The wind strengthened the attack!');
 					this.chainModify(1.5);
 				};
 				if (['bounce', 'fly', 'blizzard', 'glaciate', 'mountaingale', 'subzeroslammer', 'eruption', 'infernooverdrive', 'lavaplume', 'magmadrift'].includes(move.id)) {
@@ -13242,7 +13282,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The open air strengthened the attack!');
 					this.chainModify(1.5);
 				};
-				if (move.type === 'Flying' && move.category === 'Special' && this.field.isWeather('deltastream')) {
+				if (this.field.isWeather('deltastream') && (move.flags.wind || (move.type === 'Flying' && move.category === 'Special'))) {
 					this.chainModify(1.5);
 				};
 				if (move.type === 'Fire') {
@@ -13256,7 +13296,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The frigid wind strengthened the attack!');
 					this.chainModify(2);
 				};
-				if (['avalanche', 'bittermalice', 'glaciate', 'powdersnow'].includes(move.id)) {
+				if (['avalanche', 'bittermalice', 'chillingwater', 'glaciate', 'powdersnow'].includes(move.id)) {
 					this.hint('The snow strengthened the attack!');
 					this.chainModify(1.5);
 				};
@@ -13264,7 +13304,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint(`${target.name} was thrown down partway the mountain!`);
 					this.chainModify(1.5);
 				};
-				if (['fairywind', 'mountaingale', 'ominouswind', 'razorwind', 'silverwind', 'twister'].includes(move.id)) {
+				if (['fairywind', 'gust', 'mountaingale', 'ominouswind', 'razorwind', 'silverwind', 'twister'].includes(move.id)) {
 					this.hint('The wind strengthened the attack!');
 					this.chainModify(1.5);
 				};
@@ -13272,15 +13312,11 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('Yodelayheehoo~');
 					this.chainModify(1.5);
 				};
-				if (['fairywind', 'gust', 'icywind', 'ominouswind', 'razorwind', 'silverwind', 'twister'].includes(move.id) && this.field.isWeather('deltastream')) {
-					this.hint('The wind strengthened the attack!');
-					this.chainModify(1.5);
-				};
-				if (['scald', 'steameruption'].includes(move.id)) {
+				if (['hydrosteam', 'scald', 'steameruption'].includes(move.id)) {
 					this.hint('The cold softened the attack...');
 					this.chainModify(0.5);
 				};
-				if (['firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot', 'bounce', 'fly', 'eruption', 'magmadrift'].includes(move.id)) {
+				if (['burningjealousy', 'firepledge', 'flameburst', 'heatwave', 'incinerate', 'infernooverdrive', 'lavaplume', 'mindblown', 'ragingfury', 'searingshot', 'bounce', 'fly', 'eruption', 'magmadrift'].includes(move.id)) {
 					this.chainModify(1.3);
 				};
 			},
@@ -13463,7 +13499,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.hint('The power of ages gone by...!');
 					this.chainModify(1.5);
 				};
-				if (['bodypress', 'bodyslam', 'dragonrush', 'fling', 'gravapple', 'heatcrash', 'heavyslam', 'iciclecrash', 'steamroller', 'stomp'].includes(move.id)) {
+				if (['bodypress', 'bodyslam', 'dragonrush', 'fling', 'gravapple', 'heatcrash', 'heavyslam', 'iciclecrash', 'steamroller', 'stomp', 'submission'].includes(move.id)) {
 					this.hint('The attack came crashing down!');
 					this.chainModify(1.5);
 				};
@@ -13520,29 +13556,22 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					}
 				};
 				if (['heatcrash', 'heavyslam'].includes(move.id)) {
-					move.damageCallback = function (pokemon, target){
-						const targetWeight = target.getWeight();
-						const pokemonWeight = pokemon.getWeight()*2;
-						let bp;
-						if (pokemonWeight >= targetWeight * 5) {
-							bp = 120;
-						} else if (pokemonWeight >= targetWeight * 4) {
-							bp = 100;
-						} else if (pokemonWeight >= targetWeight * 3) {
-							bp = 80;
-						} else if (pokemonWeight >= targetWeight * 2) {
-							bp = 60;
-						} else {
-							bp = 40;
-						}
-						this.debug(`BP: ${bp}`);
-						return bp;
-					}
+					move.basePowerCallback = function (pokemon, target) {
+						const ratio = Math.floor(pokemon.getWeight() / target.getWeight()) * 2;
+						if (ratio >= 5) return 120;
+						if (ratio >= 4) return 100;
+						if (ratio >= 2) return 60;
+						return 40;
+					};
 				};
 				if (['lowkick', 'grassknot', 'topsyturvy'].includes(move.id)) {
-					if (move.id === 'topsyturvy') move.type = 'Ground';
-					move.damageCallback = function (pokemon, target) {
-						const targetWeight = target.getWeight()*2;
+					if (move.id === 'topsyturvy') {
+						move.type = 'Ground';
+						move.category = 'Physical';
+						move.target = 'allAdjacent';
+					}
+					move.basePowerCallback = function (pokemon, target) {
+						const targetWeight = target.getWeight() * 2;
 						let bp;
 						if (targetWeight >= 2000) {
 							bp = 120;

@@ -298,6 +298,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 			}
 			if (state.crystalTypes) parts.push(`[crystalType] ${state.crystalTypes[state.crystalIndex]}`);
 			if (this.field.terrainState.flooding) parts.push(`[terrainFlooding] ${this.field.terrainState.flooding}`);
+			if (this.field.terrainState.corrosion) parts.push(`[corrosion] ${this.field.terrainState.corrosion}`);
 		}
 		Battle.prototype.add.call(this, ...parts);
 	},
