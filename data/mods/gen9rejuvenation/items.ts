@@ -3036,6 +3036,14 @@ export const ModItems: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 	},
+	mewtwonitex: {
+		inherit: true,
+		isNonstandard: null,
+	},
+	mewtwonitey: {
+		inherit: true,
+		isNonstandard: null,
+	},
 	pidgeotite: {
 		inherit: true,
 		isNonstandard: null,

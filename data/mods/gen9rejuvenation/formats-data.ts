@@ -1,4 +1,14 @@
 export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormatsDataTable = {
+	mewtwomegax: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
+	mewtwomegay: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
+	},
 	kyogreprimal: {
 		inherit: true,
 		isNonstandard: null,
@@ -567,6 +577,11 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		doublesTier: "DOU",
 		natDexTier: "OU",
 	},
+	floetteeternal: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "OU",
+	},
 	floettemega: {
 		inherit: true,
 		isNonstandard: null,
@@ -599,6 +614,11 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "NFE",
 	},
 	aegislash: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "UU",
+	},
+	aegislashblade: {
 		inherit: true,
 		isNonstandard: null,
 		tier: "UU",
@@ -660,6 +680,11 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		inherit: true,
 		isNonstandard: null,
 		tier: "RU",
+	},
+	zygardecomplete: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "Uber",
 	},
 	zygardemega: {
 		inherit: true,
@@ -1662,6 +1687,11 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		isNonstandard: null,
 		tier: "RU",
 	},
+	cherrimsunshine: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
 	buneary: {
 		inherit: true,
 		isNonstandard: null,
@@ -2163,6 +2193,11 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "OU",
 	},
 	wishiwashi: {
+		inherit: true,
+		isNonstandard: null,
+		tier: "RU",
+	},
+	wishiwashischool: {
 		inherit: true,
 		isNonstandard: null,
 		tier: "RU",

@@ -471,7 +471,9 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 				innates: this.ability === 'silvallycrest' || this.itemState.disguiseAbility ?
 					Object.keys(this.volatiles).filter(id => id.startsWith('ability:')).map(id => id.slice(8)) : undefined,
 				mirrorBeamTypes: reflector && this.hasAbility('reflector') ? [...(reflector.types || []), this.baseSpecies.types[0]] : undefined,
-				happiness: this.species.id === 'luvdisc' && this.item === 'luvdisccrest' ? this.happiness : undefined,
+				furyCutter: this.volatiles['furycutter']?.multiplier,
+				happiness: (this.species.id === 'luvdisc' && this.item === 'luvdisccrest') ||
+					this.moveSlots.some(slot => ['pikapapow', 'veeveevolley'].includes(slot.id)) ? this.happiness : undefined,
 			};
 		},
 		getMoveRequestData() {

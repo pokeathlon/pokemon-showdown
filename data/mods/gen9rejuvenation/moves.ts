@@ -178,6 +178,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		basePower: 90,
 	},
+	gyroball: {
+		inherit: true,
+		basePowerCallback(pokemon, target) {
+			return this.clampIntRange(Math.floor(25 * target.getStat('spe') / pokemon.getStat('spe')), 1, 150);
+		},
+		desc: "Power is 25 times the target's Speed divided by the user's Speed, rounded down, from 1 to 150.",
+	},
 	hardpress: {
 		inherit: true,
 		zMove: {basePower: 180},
@@ -217,6 +224,13 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	lifedew: {
 		inherit: true,
 		zMove: {effect: 'heal'},
+	},
+	lightthatburnsthesky: {
+		inherit: true,
+		onModifyMove(move, pokemon, target) {
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
+		},
+		desc: "Uses the higher of the user's Attack and Special Attack. Ignores the target's Ability.",
 	},
 	magicpowder: {
 		inherit: true,
@@ -270,6 +284,40 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	originpulse: {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, pulse: 1, metronome: 1},
+	},
+	photongeyser: {
+		inherit: true,
+		onModifyMove(move, pokemon, target) {
+			const checkDefense = ['shellsidearm', 'superumdmove', 'unleashedpower', 'blindingspeed'].includes(move.id) ||
+				(this.field.isBattlefield('deuxfinalisfield') && ['judgment', 'multipulse', 'multiattack', 'technoblast'].includes(move.id));
+			const unaware = checkDefense && target?.hasAbility('unaware') && !this.suppressingAbility(target);
+			const effect = this.field.isBattlefield('glitchfield') ? this.field.getBattlefield() : move;
+			let atk = this.runEvent('ModifyAtk', pokemon, target, effect, pokemon.getStat('atk', unaware, true));
+			let spa = this.runEvent('ModifySpA', pokemon, target, effect, pokemon.getStat('spa', unaware, true));
+			if (this.field.isBattlefield('glitchfield')) spa = Math.max(spa, pokemon.getStat('spd', unaware));
+			if (pokemon.hasAbility('flareboost') && !this.field.isBattlefield('frozendimensionalfield') &&
+				(pokemon.status === 'brn' || this.field.isBattlefield(['volcanicfield', 'infernalfield']))) spa *= 1.5;
+			for (const ally of pokemon.allies()) {
+				if (ally.hasAbility('battery')) spa *= !this.field.battlefield && this.field.isTerrain('electricterrain') ? 1.5 : 1.3;
+			}
+			if (checkDefense && target) {
+				let def = this.runEvent('ModifyDef', target, pokemon, effect, target.getStat('def', pokemon.hasAbility('unaware'), true));
+				let spd = this.runEvent('ModifySpD', target, pokemon, effect, target.getStat('spd', pokemon.hasAbility('unaware'), true));
+				if (this.field.isBattlefield('glitchfield')) {
+					spd = Math.max(spd, this.runEvent('ModifySpA', target, pokemon, effect, target.getStat('spa', pokemon.hasAbility('unaware'), true)));
+				}
+				if (['shellsidearm', 'superumdmove'].includes(move.id)) {
+					if (pokemon.hasAbility('toughclaws')) atk *= 1.3;
+					if (target.hasAbility('fluffy') && !this.suppressingAbility(target)) def *= 2;
+				}
+				if (target.hasAbility('icescales') && !this.suppressingAbility(target)) spd *= 2;
+				atk -= def;
+				spa -= spd;
+			}
+			move.category = atk > spa ? 'Physical' : 'Special';
+		},
+		shortDesc: "Uses the higher attacking stat. Ignores the target's Ability.",
+		desc: "Uses the higher of the user's Attack and Special Attack. Ignores the target's Ability.",
 	},
 	populationbomb: {
 		inherit: true,
@@ -342,6 +390,15 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		basePower: 85,
 	},
+	shellsidearm: {
+		inherit: true,
+		onModifyMove(move, pokemon, target) {
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
+			if (move.category === 'Physical') move.flags.contact = 1;
+		},
+		shortDesc: "Uses the stronger category. 20% chance to poison.",
+		desc: "Uses Attack minus the target's Defense or Special Attack minus its Special Defense, whichever is greater. Ties use Special Attack. Makes contact if physical. Has a 20% chance to poison the target.",
+	},
 	snowscape: {
 		inherit: true,
 		pp: 5,
@@ -395,10 +452,24 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	terablast: {
 		inherit: true,
 		pp: 5,
+		onModifyType(move, pokemon) {
+			move.type = pokemon.terastallized || pokemon.getTypes()[0];
+		},
+		onModifyMove(move, pokemon, target) {
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
+			if (pokemon.terastallized === 'Stellar') move.self = {boosts: {atk: -1, spa: -1}};
+		},
+		shortDesc: "Uses the user's primary type and higher attacking stat.",
+		desc: "Uses the user's primary type, or its Tera type when Terastallized. Uses the higher attacking stat. Stellar Tera raises power to 100 and lowers Attack and Special Attack by 1 stage.",
 	},
 	terastarstorm: {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, nosketch: 1},
+		onModifyMove(move, pokemon, target) {
+			if (pokemon.species.id !== 'terapagosstellar') return;
+			move.target = 'allAdjacentFoes';
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
+		},
 	},
 	tidyup: {
 		inherit: true,
@@ -462,9 +533,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		zMove: {basePower: 190},
 		onModifyMove(move, pokemon, target) {
 			if (!target || pokemon.species.baseSpecies !== 'Silvally' || !pokemon.hasAbility('silvallycrest')) return;
-			if (pokemon.getStat('spa') * target.getStat('def') > pokemon.getStat('atk') * target.getStat('spd')) {
-				move.category = 'Special';
-			}
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
 		},
 	},
 	spitup: {
@@ -769,7 +838,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		condition: {
 			duration: 5,
-			durationCallback(source, effect) {
+			durationCallback(target, source, effect) {
 				let modifiedDuration = 5;
 				if (source?.hasItem('lightclay')) {
 					modifiedDuration += 3;
@@ -1337,7 +1406,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		condition: {
 			duration: 5,
-			durationCallback(source, effect) {
+			durationCallback(target, source, effect) {
 				let modifiedDuration = 5;
 				if (source?.hasItem('lightclay')) {
 					modifiedDuration += 3;
@@ -1367,7 +1436,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		condition: {
 			duration: 5,
-			durationCallback(source, effect) {
+			durationCallback(target, source, effect) {
 				let modifiedDuration = 5;
 				if (source?.hasItem('lightclay')) {
 					modifiedDuration += 3;
@@ -2359,8 +2428,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			chance: 30,
 			status: 'psn',
 		},
-		desc: "The user recovers 1/2 the HP lost by the target, rounded half up. If Big Root is held by the user, the HP recovered is 1.3x normal, rounded half down.",
-		shortDesc: "User recovers 50% of the damage dealt.",
+		desc: "Restores half the damage dealt and has a 30% chance to poison the target.",
+		shortDesc: "Drains 50% of damage dealt. 30% chance to poison.",
 		target: "normal",
 		type: "Ghost",
 		contestType: "Clever",
@@ -2615,12 +2684,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			chance: 50,
 			self: {
 				boosts: {
-					spa: 1,
+					atk: 1,
 				},
 			},
 		},
-		desc: "Has a 50% chance to raise the user's Special Attack by 1 stage.",
-		shortDesc: "50% chance to raise the user's Sp. Atk by 1.",
+		desc: "Has a 50% chance to raise the user's Attack by 1 stage.",
+		shortDesc: "50% chance to raise the user's Atk by 1.",
 		target: "normal",
 		type: "Fire",
 		contestType: "Cool",
@@ -2668,12 +2737,12 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		accuracy: 100,
 		basePower: 40,
 		basePowerCallback(pokemon, target, move) {
-			if (!pokemon.volatiles['stackingshot'] || move.hit === 1 ||
+			if (!pokemon.volatiles['furycutter'] || move.hit === 1 ||
 				(move.hit > 1 && ((pokemon.species.id === 'ledian' && pokemon.hasItem('lediancrest')) ||
 				(move.hit === 2 && pokemon.species.id === 'cinccino' && pokemon.hasItem('cinccinocrest'))))) {
-				pokemon.addVolatile('stackingshot');
+				pokemon.addVolatile('furycutter');
 			}
-			const bp = this.clampIntRange(move.basePower * pokemon.volatiles['stackingshot'].multiplier, 1, 160);
+			const bp = this.clampIntRange(move.basePower * pokemon.volatiles['furycutter'].multiplier, 1, 160);
 			this.debug('BP: ' + bp);
 			return bp;
 		},
@@ -2682,20 +2751,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, punch: 1},
-		condition: {
-			duration: 2,
-			onStart() {
-				this.effectState.multiplier = 1;
-			},
-			onRestart() {
-				if (this.effectState.multiplier < 4) {
-					this.effectState.multiplier <<= 1;
-				}
-				this.effectState.duration = 2;
-			},
-		},
-		desc: "Power doubles with each successful hit, up to a maximum of 160 power. The power is reset if this move misses or another move is used.",
-		shortDesc: "Power doubles with each hit, up to 160.",
+		desc: "Consecutive successful uses of this move or Fury Cutter double the power, up to 160.",
+		shortDesc: "Shares Fury Cutter's power increases, up to 160.",
 		target: "normal",
 		type: "Fighting",
 		contestType: "Cool",
@@ -2714,22 +2771,16 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		onModifyMove(move, pokemon, target) {
 			if (!target) return;
-			const atk = pokemon.getStat('atk', false, true);
-			const spa = pokemon.getStat('spa', false, true);
-			const def = target.getStat('def', false, true);
-			const spd = target.getStat('spd', false, true);
-			const physical = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * 90 * atk) / def) / 50);
-			const special = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * 90 * spa) / spd) / 50);
-			if (physical > special || (physical === special && this.randomChance(1, 2))) {
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
+			if (move.category === 'Physical') {
 				move.flags.contact = 1;
 				move.secondaries = [{chance: 20, boosts: {def: -1}}];
 			} else {
-				move.category = 'Special';
 				move.secondaries = [{chance: 20, boosts: {spd: -1}}];
 			}
 		},
-		desc: "This move becomes a special attack if the value of ((((2 * the user's level / 5 + 2) * 90 * X) / Y) / 50), where X is the user's SpAtk stat and Y is the target's SpDef stat, is greater than the same value where X is the user's Attack stat and Y is the target's Defense stat. No stat modifiers other than stat stage changes are considered for this purpose. If the two values are equal, this move chooses a damage category at random.",
-		shortDesc: "Special if it would be stronger.",
+		desc: "Uses Attack minus the target's Defense or Special Attack minus its Special Defense, whichever is greater. Ties use Special Attack. Has a 20% chance to lower the corresponding defense by 1 stage.",
+		shortDesc: "20% chance to lower the defense it targets.",
 		target: "normal",
 		type: "Steel",
 	},
@@ -2816,14 +2867,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		num: 38,
 		accuracy: 100,
 		basePower: 90,
-		basePowerCallback(pokemon, target, move) {
-			// You can't get here unless the pursuit succeeds
-			if (target.beingCalledBack || target.switchFlag) {
-				this.debug('Vile Assault damage boost');
-				return move.basePower * 2;
-			}
-			return move.basePower;
-		},
 		category: "Physical",
 		name: "Vile Assault",
 		pp: 15,
@@ -2880,8 +2923,8 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 		},
-		desc: "If an opposing Pokemon switches out this turn, this move hits that Pokemon before it leaves the field, even if it was not the original target. If the user moves after an opponent using Flip Turn, Parting Shot, Teleport, U-turn, or Volt Switch, but not Baton Pass, it will hit that opponent before it leaves the field. Power doubles and no accuracy check is done if the user hits an opponent switching out, and the user's turn is over; if an opponent faints from this, the replacement Pokemon does not become active until the end of the turn.",
-		shortDesc: "If a foe is switching out, hits it at 2x power.",
+		desc: "Hits a switching foe before it leaves the field, skipping the accuracy check.",
+		shortDesc: "Hits a switching foe before it leaves the field.",
 		target: "normal",
 		type: "Poison",
 		contestType: "Clever",
@@ -3680,7 +3723,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'hydrosteam') this.chainModify(1.5);
 				if (!this.field.battlefield && move.type === 'Dragon') {
 					this.debug('misty terrain weaken');
-					return this.chainModify(0.5);
+					this.chainModify(0.5);
 				}
 				if (move.type === 'Fairy') {
 					this.debug('misty terrain boost');
@@ -4439,6 +4482,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'ceaselessedge') {
+					delete move.onAfterHit;
+					delete move.onAfterSubDamage;
+				}
 				if (move.id === 'takeheart') move.onHit = function (pokemon) {
 					const boosted = !!this.boost({spa: 2, spd: 2});
 					return pokemon.cureStatus() || boosted;
@@ -4905,6 +4952,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['whirlpool', 'blizzard', 'glaciate', 'subzeroslammer'].includes(move.id)) this.chainModify(1.3)
 			},
 			onModifyMove(move, pokemon, target) {
+				if (move.id === 'ceaselessedge') {
+					delete move.onAfterHit;
+					delete move.onAfterSubDamage;
+				}
 				if (move.id === 'sludgewave') move.fieldType = 'Water';
 				else if (move.type === 'Water' || ['mudbarrage', 'mudbomb', 'mudshot', 'mudslap', 'thousandwaves', 'appleacid', 'smackdown'].includes(move.id)) move.fieldType = 'Poison';
 				if (['barbbarrage', 'venoshock'].includes(move.id)) move.onBasePower = function () { return this.chainModify(2); };
@@ -5400,7 +5451,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					}
 				};
 				if (['freezeshock', 'iceburn'].includes(move.id)) move.onTryMove = undefined;
-				if (move.id === 'powertrip') move.basePowerCallback = (source, target, move) => move.basePower + 40 * source.positiveBoosts();
+				if (move.id === 'powertrip') move.basePowerCallback = (source, target, move) => 40 * (1 + source.positiveBoosts());
 				if (move.id === 'darkvoid') move.accuracy = 100;
 				if (move.id === 'dragonrage') move.damage = 140;
 				if (move.id === 'rage') {
@@ -5938,7 +5989,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (['Ground', 'Rock', 'Steel'].includes(move.type)) move.fieldType = 'Fire';
 				if (['aurasphere', 'frustration', 'spiritbreak'].includes(move.id)) move.fieldType = 'Dark';
 				if (move.id === 'infernalparade') move.secondaries = [{chance: 100, status: 'brn'}];
-				if (move.id === 'hex') move.basePowerCallback = (pokemon, target, move) => move.basePower * 2;
+				if (['hex', 'irritation', 'ravage'].includes(move.id)) move.basePowerCallback = (pokemon, target, move) => move.basePower * 2;
 				if (['darkvoid', 'inferno', 'willowisp'].includes(move.id)) move.accuracy = true;
 				if (move.id === 'nastyplot') move.boosts = {spa: 3};
 			},
@@ -8609,7 +8660,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'clangingscales') delete move.self;
 				if (move.id === 'scaleshot' && move.self?.boosts) delete move.self.boosts.def;
 				if (target && ['judgment', 'multipulse', 'multiattack', 'technoblast'].includes(move.id)) {
-					move.category = pokemon.getStat('spa') * target.getStat('def') > pokemon.getStat('atk') * target.getStat('spd') ? 'Special' : 'Physical';
+					ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
 				}
 				if (move.id === 'purify') move.onHit = function (target, source) {
 					const cured = target.cureStatus();
@@ -9655,15 +9706,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (checkDefense || ['photongeyser', 'lightthatburnsthesky', 'terablast', 'beasthunter'].includes(move.id) ||
 					(move.id === 'multiattack' && pokemon.species.baseSpecies === 'Silvally' && pokemon.hasAbility('silvallycrest')) ||
 					(move.id === 'terastarstorm' && pokemon.species.id === 'terapagosstellar')) {
-					let atk = this.runEvent('ModifyAtk', pokemon, target, {...this.effect}, pokemon.getStat('atk', false, true));
-					let spa = this.runEvent('ModifySpA', pokemon, target, {...this.effect}, pokemon.getStat('spa', false, true));
-					spa = Math.max(spa, pokemon.getStat('spd'));
-					if (checkDefense && target) {
-						const targetSpa = this.runEvent('ModifySpA', target, pokemon, {...this.effect}, target.getStat('spa', false, true));
-						atk -= target.getStat('def');
-						spa -= Math.max(targetSpa, target.getStat('spd'));
-					}
-					move.category = atk > spa ? 'Physical' : 'Special';
+					ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
 					if (['shellsidearm', 'superumdmove'].includes(move.id)) {
 						if (move.category === 'Physical') move.flags.contact = 1;
 						else delete move.flags.contact;
@@ -9671,9 +9714,6 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					if (move.id === 'superumdmove') {
 						move.secondaries = [{chance: 20, boosts: move.category === 'Physical' ? {def: -1} : {spd: -1}}];
 					}
-					if (move.id === 'beasthunter') move.onPrepareHit = function (target, source, move) {
-						this.attrLastMove('[anim] Beast Hunter ' + move.category);
-					};
 				} else if (move.category !== 'Status') {
 					move.category = this.field.getBattlefield().specialTypes!.includes(move.type) ? 'Special' : 'Physical';
 				}
@@ -9799,7 +9839,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			fieldConditions: {
 				auroraveil: {
-					durationCallback(source, effect) {
+					durationCallback(target, source, effect) {
 						let modifiedDuration = 5;
 						if (source?.hasItem('lightclay')) {
 							modifiedDuration += 3;
@@ -9809,7 +9849,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 				reflect: {
-					durationCallback(source, effect) {
+					durationCallback(target, source, effect) {
 						let modifiedDuration = 5;
 						if (source?.hasItem('lightclay')) {
 							modifiedDuration += 3;
@@ -9819,7 +9859,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					},
 				},
 				lightscreen: {
-					durationCallback(source, effect) {
+					durationCallback(target, source, effect) {
 						let modifiedDuration = 5;
 						if (source?.hasItem('lightclay')) {
 							modifiedDuration += 3;
@@ -10788,67 +10828,30 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (move.id === 'screech') move.boosts = {def: -3};
 				if (move.id === 'sing') move.accuracy = 100;
 				if (move.id === 'workup') move.boosts = {atk: 2, spa: 2};
-				// moves with variable BP:
-				if (this.field.battlefieldState.hype === 0) {
-					if (move.id === 'magnitude') {
-						move.basePower = 60;
-						move.onModifyMove = undefined;
-					}
-					if (['spitup'].includes(move.id)) {
-						move.basePower = 100;
-						move.basePowerCallback = undefined;
-					}
-					if (['heatcrash', 'heavyslam', 'electroball', 'furycutter', 'trumpcard'].includes(move.id)) {
-						move.basePower = 40;
-						move.basePowerCallback = undefined;
-					}
-					if (['grassknot', 'lowkick', 'reversal', 'flail'].includes(move.id)) {
-						move.basePower = 20;
-						move.basePowerCallback = undefined;
-					}
-					if (['crushgrip', 'dragonenergy', 'eruption', 'waterspout', 'bloomdoom', 'hardpress', 'pikapapow', 'veeveevolley', 'wringout', 'return', 'frustration', 'gyroball'].includes(move.id)) {
-						move.basePower = 1;
-						move.basePowerCallback = undefined;
-					}
-				};
+				if (move.id === 'magnitude' && [0, 3].includes(this.field.battlefieldState.hype)) {
+					move.magnitude = this.field.battlefieldState.hype === 3 ? 10 : 4;
+					move.basePower = move.magnitude === 10 ? 150 : 10;
+				}
 				if (this.field.battlefieldState.hype === 3) {
-					if (['magnitude', 'gyroball'].includes(move.id)) {
-						move.basePower = 150;
-						move.onModifyMove = undefined;
+					let bp = 0;
+					if (move.id === 'spitup') bp = 300;
+					if (['trumpcard', 'reversal', 'flail'].includes(move.id)) bp = 200;
+					if (['electroball', 'gyroball', 'dragonenergy', 'eruption', 'waterspout'].includes(move.id)) bp = 150;
+					if (['heatcrash', 'heavyslam', 'grassknot', 'lowkick', 'crushgrip', 'wringout'].includes(move.id)) bp = 120;
+					if (move.id === 'hardpress') bp = 100;
+					if (['pikapapow', 'veeveevolley', 'return', 'frustration'].includes(move.id)) bp = 102;
+					if (bp) {
+						move.basePower = bp;
 						move.basePowerCallback = undefined;
 					}
-					if (['spitup'].includes(move.id)) {
-						move.basePower = 300;
-						move.basePowerCallback = undefined;
-					}
-					if (['trumpcard', 'reversal', 'flail'].includes(move.id)) {
-						move.basePower = 200;
-						move.basePowerCallback = undefined;
-					}
-					if (['furycutter'].includes(move.id)) {
-						move.basePower = 160;
-						move.basePowerCallback = undefined;
-					}
-					if (['electroball', 'eruption', 'waterspout', 'bloomdoom'].includes(move.id)) {
-						move.basePower = 150;
-						move.basePowerCallback = undefined;
-					}
-					if (['heatcrash', 'heavyslam', 'grassknot', 'lowkick', 'crushgrip', 'dragonenergy', 'hardpress', 'wringout'].includes(move.id)) {
-						move.basePower = 120;
-						move.basePowerCallback = undefined;
-					}
-					if (['pikapapow', 'veeveevolley', 'return', 'frustration'].includes(move.id)) {
-						move.basePower = 102;
-						move.basePowerCallback = undefined;
-					}
-				};
+				}
 				if (move.id === 'fling') {
 					move.onPrepareHit = function (target, source, move) {
 						if (source.ignoringItem(true)) return false;
 						const item = source.getItem();
 						if (!this.singleEvent('TakeItem', item, source.itemState, source, source, move, item)) return false;
 						if (!item.fling) return false;
-						move.basePower = this.field.battlefieldState.hype === 0? 10 : (this.field.battlefieldState.hype === 3? 130 : item.fling.basePower);
+						move.basePower = this.field.battlefieldState.hype === 3 ? 130 : item.fling.basePower;
 						this.debug(`BP: ${move.basePower}`);
 						if (item.isBerry) {
 							move.onHit = function (foe) {
@@ -10876,7 +10879,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						if (pokemon.ignoringItem()) return false;
 						const item = pokemon.getItem();
 						if (!item.naturalGift) return false;
-							move.basePower = this.field.battlefieldState.hype === 0? 80 : (this.field.battlefieldState.hype === 3? 100 : item.naturalGift.basePower);
+							move.basePower = this.field.battlefieldState.hype === 3 ? 100 : item.naturalGift.basePower;
 						this.debug(`BP: ${move.basePower}`);
 						pokemon.setItem('');
 						pokemon.lastItem = item.id;
@@ -11150,7 +11153,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.3);
 				}
 				const item = target.getItem();
-				if (['covet', 'thief'].includes(move.id) && !source.item && target.item && this.singleEvent('TakeItem', item, target.itemState, target, target, move, item)) {
+				if (['covet', 'thief'].includes(move.id) && !source.item && target.item &&
+					(!target.volatiles['substitute'] || move.infiltrates) && (!target.hasAbility('stickyhold') || this.suppressingAbility(target)) &&
+					this.singleEvent('TakeItem', item, target.itemState, target, source, move, item) &&
+					this.singleEvent('TakeItem', item, target.itemState, source, target, move, item)) {
 					this.chainModify(2);
 				};
 			},
@@ -11890,7 +11896,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onDamagingHit(damage, target, source, move) {
 				if (target.hasAbility('sandspit')) {
 					for (const pokemon of this.getAllActive()) {
-						pokemon.boostBy({accuracy: -1});
+						if (!pokemon.isSemiInvulnerable() && !pokemon.volatiles['commanding']) this.boost({accuracy: -1}, pokemon, null);
 					}
 				}
 			},
@@ -12965,19 +12971,19 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onAfterMove(source, target, move) {
-				if (move.type === 'Flying' || ['firespin', 'leaftornado', 'razorwind', 'twister', 'whirlpool'].includes(move.id)) {
+				if (move.flags.wind || ['airslash', 'firespin', 'leaftornado'].includes(move.id)) {
 					for (const pokemon of this.getAllActive()) {
-						pokemon.boostBy({accuracy: -1});
-					};
-				};
+						if (!pokemon.isSemiInvulnerable() && !pokemon.volatiles['commanding']) this.boost({accuracy: -1}, pokemon, null);
+					}
+				}
 			},
 			onDamagingHit(damage, target, source, move) {
 				if (move.type === 'Water' && target.hasAbility('watercompaction')) {
-					this.boost({ spd: 2 });
+					this.boost({spd: 2}, target);
 				};
 				if (target.hasAbility('sandspit')) {
 					for (const pokemon of this.getAllActive()) {
-						pokemon.boostBy({accuracy: -1});
+						if (!pokemon.isSemiInvulnerable() && !pokemon.volatiles['commanding']) this.boost({accuracy: -1}, pokemon, null);
 					}
 				};
 			},
@@ -13684,6 +13690,9 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.chainModify(1.5);
 				};
 			},
+			onModifyPriority(priority, pokemon, target, move) {
+				if (move.id === 'coreenforcer') return priority - 1;
+			},
 			onModifyMove(move, pokemon, target) {
 				if (move.id === 'magneticflux') move.onHitSide = function (side, source, move) {
 					const targets = side.allies().filter(ally => (ally.hasAbility(['plus', 'minus']) &&
@@ -13697,11 +13706,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					}
 					return didSomething;
 				};
-				if (move.id === 'coreenforcer') move.priority = -1;
 				if (move.id === 'autotomize') move.boosts = {spe: 3};
 				if (move.id === 'eerieimpulse') move.boosts = {spa: -3};
-				if (move.id === 'crushgrip') {
-					move.basePower = 120;
+				if (['crushgrip', 'wringout', 'hardpress'].includes(move.id)) {
+					move.basePower = move.id === 'hardpress' ? 100 : 120;
 					move.basePowerCallback = undefined;
 				};
 				if (move.id === 'gyroball') {
@@ -13910,8 +13918,10 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+		onModifyMove(move, pokemon, target) {
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
+		},
 		onPrepareHit(target, source, move) {
-			this.dex.moves.get('unleashedpower').onModifyMove!.call(this, move, source, target);
 			this.attrLastMove('[anim] Beast Hunter ' + move.category);
 		},
 		onAfterMoveSecondarySelf(source, target, move) {
@@ -13919,7 +13929,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		target: "allAdjacentFoes",
 		type: "Dragon",
-		shortDesc: "Uses the category that would deal more damage. Deals 1/4 damage through protection.",
+		shortDesc: "Uses the higher attacking stat. Deals 1/4 damage through protection.",
 	},
 	ravage: {
 		num: 0,
@@ -13931,7 +13941,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0,
 		flags: {protect: 1, mirror: 1, metronome: 1},
 		basePowerCallback(pokemon, target, move) {
-			return target.status ? move.basePower * 2 : move.basePower;
+			return target.status || target.hasAbility('comatose') ? move.basePower * 2 : move.basePower;
 		},
 		target: "normal",
 		type: "Dark",
@@ -13952,14 +13962,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			move.type = pokemon.hpType || 'Normal';
 		},
 		onModifyMove(move, pokemon, target) {
-			if (!target) return;
-			const atk = pokemon.getStat('atk', false, true);
-			const spa = pokemon.getStat('spa', false, true);
-			const def = target.getStat('def', false, true);
-			const spd = target.getStat('spd', false, true);
-			const physical = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * move.basePower * atk) / def) / 50);
-			const special = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * move.basePower * spa) / spd) / 50);
-			move.category = physical > special || (physical === special && this.randomChance(1, 2)) ? 'Physical' : 'Special';
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
 		},
 		onTryHit(pokemon) {
 			// will shatter screens through sub, before you hit
@@ -13991,14 +13994,7 @@ export const ModMoves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			move.type = type;
 		},
 		onModifyMove(move, pokemon, target) {
-			if (!target) return;
-			const atk = pokemon.getStat('atk', false, true);
-			const spa = pokemon.getStat('spa', false, true);
-			const def = target.getStat('def', false, true);
-			const spd = target.getStat('spd', false, true);
-			const physical = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * move.basePower * atk) / def) / 50);
-			const special = Math.floor(Math.floor(Math.floor(Math.floor(2 * pokemon.level / 5 + 2) * move.basePower * spa) / spd) / 50);
-			move.category = physical > special || (physical === special && this.randomChance(1, 2)) ? 'Physical' : 'Special';
+			ModMoves.photongeyser.onModifyMove!.call(this, move, pokemon, target);
 		},
 		onAfterMove(source, target, move) {
 			if (this.gameType !== 'doubles' || !source.moveThisTurnResult) return;
