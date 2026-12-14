@@ -123,6 +123,10 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		inherit: true,
 		changesFrom: undefined,
 	},
+	ursalunabloodmoon: {
+		inherit: true,
+		prevo: "Ursaring",
+	},
 	gumshoos: {
 		inherit: true,
 		otherFormes: undefined,
@@ -2082,6 +2086,7 @@ export const ModPokedex: import('../../../sim/dex-species').ModdedSpeciesDataTab
 		heightm: 1.2,
 		weightkg: 17,
 		color: "Blue",
+		prevo: "Spewpa",
 		eggGroups: ["Rejuvenation"],
 		tier: "OU",
 		natDexTier: "OU",
