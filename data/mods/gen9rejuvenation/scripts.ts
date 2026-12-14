@@ -417,7 +417,7 @@ export const Scripts: ModdedBattleScriptsData & Pick<Battle, 'add'> & {pokemon: 
 						this.battle.singleEvent('FieldStart', this.getBattlefield(), previous.state, this, previous.state.source);
 					}
 					this.battlefieldState.duration = remaining;
-					this.battle.add('-fieldstart', 'move: ' + this.getBattlefield().name);
+					this.battle.add('-fieldstart', 'move: ' + this.getBattlefield().name, ...(!remaining ? ['[permanent]'] : []));
 					this.battle.eachEvent('BattlefieldChange');
 					break;
 				}

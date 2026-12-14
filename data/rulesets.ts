@@ -93,7 +93,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 	randomterrain: {
 		effectType: 'Rule',
 		name: 'Random Terrain',
-		desc: "Starts the battle on a random battlefield or terrain from the current mod.",
+		desc: "Starts the battle on a random battlefield or terrain from the current mod until replaced or removed.",
 		onBattleStart() {
 			let id = this.ruleTable.valueRules.get('initialfield');
 			const rule = this.dex.formats.get(id ? 'initialfield' : 'randomterrain');
@@ -112,18 +112,18 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 				id = this.sample([...fields]);
 			}
 			const source = this.sample(this.sides).pokemon[0];
+			this.add('rule', rule.name + ': The initial battlefield or terrain lasts until replaced or removed');
 			if (this.dex.conditions.get(id).effectType === 'Battlefield') {
-				this.field.setBattlefield(id, source, rule);
-			} else {
-				this.field.setTerrain(id, source, rule);
-				this.field.terrainState.duration ||= 5;
+				if (this.field.setBattlefield(id, source, rule)) this.field.battlefieldState.duration = 0;
+			} else if (this.field.setTerrain(id, source, rule)) {
+				this.field.terrainState.duration = 0;
 			}
 		},
 	},
 	initialfield: {
 		effectType: 'Rule',
 		name: 'Initial Field',
-		desc: "Starts the battle on a chosen terrain or battlefield.",
+		desc: "Starts the battle on a chosen terrain or battlefield until replaced or removed.",
 		hasValue: true,
 		onValidateRule(value) {
 			if (this.ruleTable.has('randomterrain')) throw new Error('Initial Field cannot be combined with Random Terrain.');
