@@ -226,6 +226,14 @@ export const DefaultText: { [id: IDEntry]: DefaultText } = {
 		endFromItem: "  {POKEMON}'s {ITEM} cured its poison!",
 		damage: "  {POKEMON} was hurt by poison!",
 	},
+	ptr: {
+		start: "  {POKEMON} was petrified!",
+		startFromItem: "  {POKEMON} was petrified by the {ITEM}!",
+		alreadyStarted: "  {POKEMON} is already petrified!",
+		end: "  {POKEMON} was cured of petrification!",
+		endFromItem: "  {POKEMON}'s {ITEM} cured its petrification!",
+		damage: "  {POKEMON}'s HP was drained by petrification!",
+	},
 	tox: {
 		start: "  {POKEMON} was badly poisoned!",
 		startFromItem: "  {POKEMON} was badly poisoned by the {ITEM}!",

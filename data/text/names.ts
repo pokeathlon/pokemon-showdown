@@ -99,6 +99,7 @@ export const StatusNames: { [id: string]: TranslationString } = {
 	slp: "Asleep",
 	frz: "Frozen",
 	psn: "Poisoned",
+	ptr: "Petrified",
 	tox: "Badly Poisoned",
 	fnt: "Fainted",
 	confusion: "Confused",

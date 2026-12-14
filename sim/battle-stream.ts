@@ -368,6 +368,15 @@ export class BattleStream extends Streams.ObjectReadWriteStream<string> {
 			battle.field.setTerrain(toID(terrain), 'debug');
 			break;
 		}
+		case 'battlefield':
+		case 'bf': {
+			if (targets.length !== 1 || battle.dex.conditions.get(targets[0]).effectType !== 'Battlefield') {
+				battle.add("||<<< Error: Format should be: battlefield BATTLEFIELD");
+				return;
+			}
+			battle.field.setBattlefield(toID(targets[0]), 'debug');
+			break;
+		}
 		case 'reseed': {
 			battle.resetRNG(target as PRNGSeed);
 			if (targets.length) battle.add(`||Reseeded to ${targets.join(',')}`);

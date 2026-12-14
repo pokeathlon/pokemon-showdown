@@ -1701,7 +1701,7 @@ export const commands: Chat.ChatCommands = {
 		`/editbattle terrain [terrain]`,
 		`/editbattle battlefield [battlefield]`,
 		`/editbattle reseed [optional seed]`,
-		`Short forms: /ebat h OR s OR pp OR b OR v OR sc OR fc OR w OR t`,
+		`Short forms: /ebat h OR s OR pp OR b OR v OR sc OR fc OR w OR t OR bf`,
 		`[player] must be a username or number, [pokemon] must be species name or party slot number (not nickname), [move] must be move name.`,
 	],
 };
