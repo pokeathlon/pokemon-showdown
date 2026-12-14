@@ -745,7 +745,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Infinity Formats",
-		column: 2,
+		column: 3,
 	},
 	{
 		name: "[Gen 6] Inf Random Battle",
@@ -850,7 +850,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 	},
 	{
 		section: "Soulstones 2 Formats",
-		column: 2,
+		column: 3,
 	},
 	{
 		name: "[Gen 9] Soulstones OU",
@@ -891,12 +891,12 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 	},
 	{
 		section: "Rejuvenation Formats",
-		column: 2,
+		column: 3,
 	},
 	{
 		name: "[Gen 9] Rejuv OU",
 		mod: 'gen9rejuvenation',
-		ruleset: ['Standard', 'Min Source Gen = 9', '+LGPE', 'Terastal Clause', 'Z-Move Clause', 'Species Reveal Clause', 'Mega Forme Clause'],
+		ruleset: ['Standard', 'Min Source Gen = 9', '+LGPE', 'Terastal Clause', 'Z-Move Clause', 'Species Reveal Clause', 'Mega Forme Clause', 'Random Terrain'],
 		banlist: [
 			'Uber', 'AG', 'move:batonpass', 'move:lastrespects', 'move:shedtail',
 			'ability:arenatrap', 'ability:moody', 'ability:shadowtag',
@@ -904,9 +904,9 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		],
 	},
 	{
-		name: "[Gen 9] Rejuv OU (Random Terrain)",
+		name: "[Gen 9] Rejuv OU (Fieldless)",
 		mod: 'gen9rejuvenation',
-		ruleset: ['[Gen 9] Rejuv OU', 'Random Terrain'],
+		ruleset: ['[Gen 9] Rejuv OU', '!Random Terrain'],
 	},
 	{
 		name: "[Gen 9] Rejuv UU",
@@ -916,21 +916,20 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		banlist: ['OU', 'UUBL'],
 	},
 	{
-		name: "[Gen 9] Rejuv LC",
+		name: "[Gen 9] Rejuv UU (Fieldless)",
 		mod: 'gen9rejuvenation',
 		searchShow: false,
-		ruleset: ['[Gen 9] Rejuv OU', 'Little Cup'],
-		banlist: ['move:stickyweb'],
+		ruleset: ['[Gen 9] Rejuv UU', '!Random Terrain'],
 	},
 	{
 		name: "[Gen 9] Rejuv AG",
 		mod: 'gen9rejuvenation',
-		ruleset: ['Min Source Gen = 9', 'Obtainable', 'Team Preview', 'HP Percentage Mod', 'Cancel Mod', 'Endless Battle Clause', '+LGPE', 'Species Reveal Clause'],
+		ruleset: ['Min Source Gen = 9', 'Obtainable', 'Team Preview', 'HP Percentage Mod', 'Cancel Mod', 'Endless Battle Clause', '+LGPE', 'Species Reveal Clause', 'Random Terrain'],
 	},
 	{
-		name: "[Gen 9] Rejuv AG (Random Terrain)",
+		name: "[Gen 9] Rejuv AG (Fieldless)",
 		mod: 'gen9rejuvenation',
-		ruleset: ['[Gen 9] Rejuv AG', 'Random Terrain'],
+		ruleset: ['[Gen 9] Rejuv AG', '!Random Terrain'],
 	},
 	{
 		name: "[Gen 9] Rejuv Doubles AG",
@@ -940,19 +939,25 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		ruleset: ['[Gen 9] Rejuv AG'],
 	},
 	{
+		name: "[Gen 9] Rejuv Doubles AG (Fieldless)",
+		mod: 'gen9rejuvenation',
+		searchShow: false,
+		gameType: 'doubles',
+		ruleset: ['[Gen 9] Rejuv Doubles AG', '!Random Terrain'],
+	},
+	{
 		name: "[Gen 9] Rejuv VGC",
 		mod: 'gen9rejuvenation',
 		bestOfDefault: true,
 		gameType: 'doubles',
-		ruleset: ['Obtainable', 'Min Source Gen = 9', '+LGPE', 'Team Preview', 'Species Clause', 'Nickname Clause', 'Item Clause = 1', 'Picked Team Size = Auto', 'Cancel Mod', 'Adjust Level = 50', 'VGC Timer', 'Terastal Clause', 'Z-Move Clause', 'Mega Forme Clause'],
+		ruleset: ['Obtainable', 'Min Source Gen = 9', '+LGPE', 'Team Preview', 'Species Clause', 'Nickname Clause', 'Item Clause = 1', 'Picked Team Size = Auto', 'Cancel Mod', 'Adjust Level = 50', 'VGC Timer', 'Terastal Clause', 'Z-Move Clause', 'Mega Forme Clause', 'Random Terrain'],
 	},
 	{
-		name: "[Gen 9] Rejuv Free-for-all",
+		name: "[Gen 9] Rejuv VGC (Fieldless)",
 		mod: 'gen9rejuvenation',
-		searchShow: false,
-		gameType: 'freeforall',
-		rated: false,
-		ruleset: ['[Gen 9] Rejuv AG'],
+		bestOfDefault: true,
+		gameType: 'doubles',
+		ruleset: ['[Gen 9] Rejuv VGC', '!Random Terrain'],
 	},
 	{
 		name: "[Gen 9] Rejuv Custom Game",
@@ -962,12 +967,22 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		debug: true,
 		battle: {trunc: Math.trunc},
 
-		ruleset: ['Team Preview', 'Cancel Mod', 'Max Team Size = 24', 'Max Move Count = 24', 'Max Level = 9999', 'Default Level = 100', 'Overflow Stat Mod', 'Species Reveal Clause'],
+		ruleset: ['Team Preview', 'Cancel Mod', 'Max Team Size = 24', 'Max Move Count = 24', 'Max Level = 9999', 'Default Level = 100', 'Overflow Stat Mod', 'Species Reveal Clause', 'Random Terrain'],
+	},
+	{
+		name: "[Gen 9] Rejuv Custom Game (Fieldless)",
+
+		mod: 'gen9rejuvenation',
+		searchShow: false,
+		debug: true,
+		battle: {trunc: Math.trunc},
+
+		ruleset: ['[Gen 9] Rejuv Custom Game', '!Random Terrain'],
 	},
 
 	{
 		section: "Pokéathlon: Full Dex",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA Random Battle",
@@ -1024,7 +1039,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Pokéathlon: Season 2",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA OU S2",
@@ -1058,7 +1073,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Pokéathlon: Doubles",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA Doubles AG",
@@ -1100,7 +1115,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Pokéathlon: Extras",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA Fusions",
@@ -1141,7 +1156,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Chaos",
-		column: 4,
+		column: 5,
 	},
 	{
 		name: "[Gen 9] Chaos Random Battle",
@@ -1247,7 +1262,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Chaos: Extras",
-		column: 4,
+		column: 5,
 	},
 	{
 		name: "[Gen 9] Chaos Doubles Randbat",
