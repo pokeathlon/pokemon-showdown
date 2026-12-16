@@ -1,5 +1,11 @@
 export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDataTable = {
 	// Additions
+	gem: {
+		inherit: true,
+		onBasePower(basePower, user, target, move) {
+			return this.chainModify(1.5);
+		},
+	},
 	acidrain: {
 		name: 'Acid Rain',
 		effectType: 'Weather',

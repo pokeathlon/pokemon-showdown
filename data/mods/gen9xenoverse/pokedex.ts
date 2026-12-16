@@ -77,6 +77,14 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		inherit: true,
 		types: ["Normal", "Sound"],
 	},
+	audinomega: {
+		inherit: true,
+		types: ["Sound", "Fairy"],
+	},
+	aggronmega: {
+		inherit: true,
+		abilities: {0: "Technician"},
+	},
 	alomomola: {
 		inherit: true,
 		abilities: {0: "Hydration", 1: "Healer", H: "Regenerator"},
@@ -215,6 +223,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	linoone: {
 		inherit: true,
 		cosmeticFormes: ["Linoone-Vortail"],
+		otherFormes: ["Linoone-Mega"],
+		formeOrder: ["Linoone", "Linoone-Mega"],
 	},
 	torracat: {
 		inherit: true,
@@ -456,8 +466,69 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		inherit: true,
 		evoCondition: "Level up on Shinobi Island with Bisharp-X and exactly three Pawniard in the party",
 	},
+	abomasnow: {
+		inherit: true,
+		requiredItem: "Abomasite",
+	},
+	banette: {
+		inherit: true,
+		requiredItem: "Banettite",
+	},
+	diancie: {
+		inherit: true,
+		requiredItem: "Diancite",
+	},
+	latias: {
+		inherit: true,
+		requiredItem: "Latiasite",
+	},
+	latios: {
+		inherit: true,
+		requiredItem: "Latiosite",
+	},
+	manectric: {
+		inherit: true,
+		requiredItem: "Manectite",
+	},
+	medicham: {
+		inherit: true,
+		requiredItem: "Medichamite",
+	},
+	pidgeot: {
+		inherit: true,
+		requiredItem: "Pidgeotite",
+	},
+	pinsir: {
+		inherit: true,
+		requiredItem: "Pinsirite",
+	},
+	sableye: {
+		inherit: true,
+		requiredItem: "Sablenite",
+	},
+	salamence: {
+		inherit: true,
+		requiredItem: "Salamencite",
+	},
 
 	// Additions
+	linoonemega: {
+		num: 264,
+		name: "Linoone-Mega",
+		baseSpecies: "Linoone",
+		forme: "Mega",
+		types: ["Normal"],
+		baseStats: {hp: 50, atk: 195, def: 125, spa: 55, spd: 105, spe: 50},
+		abilities: {0: "Huge Power"},
+		heightm: 0.5,
+		weightkg: 32.5,
+		color: "White",
+		eggGroups: ["Xenoverse"],
+		requiredItem: "Linoonite",
+		tier: "Uber",
+		natDexTier: "Uber",
+		doublesTier: "DUber",
+	},
 	hypnomega: {
 		num: 97,
 		name: "Hypno-Mega",
@@ -560,7 +631,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		weightkg: 59.65,
 		color: "Brown",
 		eggGroups: ["Xenoverse"],
-		requiredItem: "Shiftryite X",
+		requiredItem: "Shiftryite",
 		tags: ["Xenoverse"],
 		tier: "UU",
 		natDexTier: "RU",

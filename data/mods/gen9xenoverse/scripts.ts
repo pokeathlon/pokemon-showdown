@@ -8,7 +8,8 @@ export const Scripts: ModdedBattleScriptsData = {
 		for (const id in this.data.Pokedex) {
 			const species = this.modData('Pokedex', id);
 			if (!species.tags && species.eggGroups?.includes('Xenoverse')) species.tags = ['Xenoverse'];
-			if (cutDex[id] || species.tags?.includes('Xenoverse')) {
+			const item = this.data.Items[this.toID(species.requiredItem)];
+			if (cutDex[id] || species.tags?.includes('Xenoverse') || (item?.megaStone && !item.isNonstandard)) {
 				species.isNonstandard = null;
 				species.gen = 9;
 			} else {
@@ -21,12 +22,21 @@ export const Scripts: ModdedBattleScriptsData = {
 		this.data.Rulesets.obtainable = {
 			...this.data.Rulesets.obtainable,
 			onChangeSet(set) {
-				if (!set.teraType && this.dex.species.get(set.species).types[0] === 'Sound') set.teraType = 'Normal';
+				const species = this.dex.species.get(set.species);
+				const item = this.dex.items.get(set.item);
+				if (!set.teraType && species.types[0] === 'Sound') set.teraType = 'Normal';
+				if ((item.id === 'terrestrialring' || item.id === 'xenoversalring') && item.itemUser?.includes(species.name) &&
+					set.ability !== species.abilities.H) {
+					set.species = species.name + (item.id === 'terrestrialring' ? '-Terrestrial' : '-Xenoversal');
+					if (set.ability === species.abilities[0]) set.ability = this.dex.species.get(set.species).abilities[0];
+				}
 			},
 		};
 		for (const id in this.data.Items) {
 			const item = this.data.Items[id];
-			if (item.onPlate && !item.zMove) this.modData('Items', id).forcedForme = 'Bidoof-Legend-' + item.onPlate;
+			if (!item.onPlate || item.zMove) continue;
+			this.modData('Items', id).forcedForme = 'Bidoof-Legend-' + item.onPlate;
+			this.modData('Items', id).onTakeItem = this.data.Items.soundplate.onTakeItem;
 		}
 	},
 	pokemon: {

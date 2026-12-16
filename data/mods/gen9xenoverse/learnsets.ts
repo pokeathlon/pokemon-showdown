@@ -2,13 +2,14 @@ import type { MoveSource } from '../../../sim/dex-species';
 import { Learnsets as Base } from '../../learnsets';
 import { Learnsets as Child } from '../gen5xenoverse/learnsets';
 import { cutDex } from '../gen5xenoverse/pokedex';
+import { Pokedex } from './pokedex';
 
 export const Learnsets: import('../../../sim/dex-species').ModdedLearnsetDataTable = {};
 
 for (const key in { ...Base, ...Child }) {
 	const id = key as keyof typeof Child;
 	Learnsets[id] = {};
-	if (!cutDex[id] || !Child[id]?.learnset) continue;
+	if ((!cutDex[id] && !Pokedex[id]) || !Child[id]?.learnset) continue;
 
 	Learnsets[id].learnset = {};
 	for (const movekey in Child[id].learnset) {
