@@ -1,4 +1,5 @@
 import { Moves as Base } from '../../moves';
+import { Learnsets } from './learnsets';
 
 export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	// Modded - most of these need type changed to Sound + bypasssub + sound flags
@@ -552,19 +553,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 80, 
 		category: "Special", 
 		name: "Sound Pledge", 
-		pp: 10, 
-		priority: 0, 
-		flags: {protect: 1, mirror: 1, metronome: 1},
-		target: "normal", 
-		shortDesc: "No additional effect.",
-	},
-	soundimpact: { 
-		num: 0, 
-		type: "Sound", 
-		accuracy: 100, 
-		basePower: 80, 
-		category: "Special", 
-		name: "Sound Impact", 
 		pp: 10, 
 		priority: 0, 
 		flags: {protect: 1, mirror: 1, sound: 1, bypasssub: 1, metronome: 1},
@@ -1210,9 +1198,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		shortDesc: "OHKOs the target. Fails if user is a lower level.",
 	},
 };
+const moves = new Set(Object.values(Learnsets).flatMap(entry => Object.keys(entry.learnset || {})));
 for (const key in Base) {
 	const id = key as keyof typeof Base;
-	if (Moves[id]) continue;
-
-	Moves[id] = { ...Base[id], gen: 9, isNonstandard: null };
+	if (!Moves[id]) Moves[id] = {inherit: true};
+	Moves[id].isNonstandard = moves.has(id) || id.startsWith('hiddenpower') || id === 'struggle' ? null : "Custom";
 }

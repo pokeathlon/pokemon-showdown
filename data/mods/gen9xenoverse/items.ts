@@ -1,4 +1,18 @@
 export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
+	soundplate: {
+		name: "Sound Plate",
+		spritenum: -1,
+		onPlate: 'Sound',
+		onBasePowerPriority: 15,
+		onBasePower(basePower, user, target, move) {
+			if (move.type === 'Sound') return this.chainModify([4915, 4096]);
+		},
+		onTakeItem(item, pokemon, source) {
+			if (source?.baseSpecies.baseSpecies === 'Bidoof-Legend' || pokemon.baseSpecies.baseSpecies === 'Bidoof-Legend') return false;
+			return true;
+		},
+		num: 0,
+	},
 	luxrayite: {
 		name: "Luxrayite",
 		desc: "If held by a Luxray, this item allows it to Mega Evolve in battle.",

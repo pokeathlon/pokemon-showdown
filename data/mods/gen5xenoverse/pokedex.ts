@@ -5,7 +5,7 @@ import { Pokedex as Parent } from '../gen9xenoverse/pokedex';
 export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable = Utils.deepClone(Parent);
 
 // Regional Dex Data
-const cutDex: {[k: string]: number} = {
+export const cutDex: {[k: string]: number} = {
 	"shyleon": 1,
 	"shyleonterrestrial": 1,
 	"shyleonxenoversal": 1,
@@ -423,7 +423,7 @@ const cutDex: {[k: string]: number} = {
 	"nosepass": 333,
 	"probopass": 334,
 	"rattata": 335,
-	"rattataalola": 336,
+	"rattataalola": 335,
 	"raticate": 336,
 	"raticatealola": 336,
 	"cyndaquil": 337,
@@ -431,6 +431,7 @@ const cutDex: {[k: string]: number} = {
 	"quilava": 338,
 	"quilavaswap": 338,
 	"typhlosion": 339,
+	"typhlosionhisui": 339,
 	"typhlosionswap": 339,
 	"gulpin": 340,
 	"swalot": 341,
@@ -476,6 +477,9 @@ const cutDex: {[k: string]: number} = {
 	"hooh": 381,
 	"celebi": 382,
 	"deoxys": 383,
+	"deoxysattack": 383,
+	"deoxysdefense": 383,
+	"deoxysspeed": 383,
 	"heatran": 384,
 	"cresselia": 385,
 	"darkrai": 386,
@@ -591,6 +595,7 @@ const cutDex: {[k: string]: number} = {
 	"swampert": 487,
 	"toxel": 488,
 	"toxtricity": 489,
+	"toxtricitylowkey": 489,
 	"castform": 490,
 	"foongus": 491,
 	"amoonguss": 492,

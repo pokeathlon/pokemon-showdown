@@ -1,6 +1,34 @@
+import { Species } from '../../../sim/dex-species';
+import { cutDex } from '../gen5xenoverse/pokedex';
+
 export const Scripts: ModdedBattleScriptsData = {
 	gen: 9,
 	inherit: 'gen9',
+	init() {
+		for (const id in this.data.Pokedex) {
+			const species = this.modData('Pokedex', id);
+			if (!species.tags && species.eggGroups?.includes('Xenoverse')) species.tags = ['Xenoverse'];
+			if (cutDex[id] || species.tags?.includes('Xenoverse')) {
+				species.isNonstandard = null;
+				species.gen = 9;
+			} else {
+				species.isNonstandard = 'Custom';
+				species.tier = 'Illegal';
+			}
+			if (this.data.FormatsData[id]?.isNonstandard) this.modData('FormatsData', id).isNonstandard = species.isNonstandard;
+		}
+		this.species.speciesCache.set('mewtwox' as ID, new Species(this.data.Pokedex.mewtwox));
+		this.data.Rulesets.obtainable = {
+			...this.data.Rulesets.obtainable,
+			onChangeSet(set) {
+				if (!set.teraType && this.dex.species.get(set.species).types[0] === 'Sound') set.teraType = 'Normal';
+			},
+		};
+		for (const id in this.data.Items) {
+			const item = this.data.Items[id];
+			if (item.onPlate && !item.zMove) this.modData('Items', id).forcedForme = 'Bidoof-Legend-' + item.onPlate;
+		}
+	},
 	pokemon: {
 		transformInto(pokemon, effect) {
 			const species = pokemon.species;
