@@ -3376,6 +3376,20 @@ export const Pokedex: ModdedSpeciesDataTable = {
 		natDexTier: "OU",
 		doublesTier: "DOU",
 	},
+	nodomest: {
+		num: 3211,
+		name: "Nodomest",
+		types: ["Fairy"],
+		baseStats: {hp: 130, atk: 61, def: 62, spa: 105, spd: 81, spe: 47},
+		abilities: {0: "Sap Sipper", 1: "Pastel Veil", H: "Unaware"},
+		heightm: 1.1,
+		weightkg: 12.1,
+		color: "Pink",
+		eggGroups: ["Pokeathlon", "POA"],
+		tier: "OU",
+		natDexTier: "OU",
+		doublesTier: "DOU",
+	},
 
 };
 
