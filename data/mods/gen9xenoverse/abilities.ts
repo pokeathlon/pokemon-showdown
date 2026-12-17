@@ -1,68 +1,199 @@
+import { Abilities as Gen7 } from '../gen7/abilities';
+
 export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTable = {
-	dirtypool: {
+	aerilate: {
+		inherit: true,
+		onBasePower(basePower, pokemon, target, move) {
+			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
+		},
+		shortDesc: "This Pokemon's Normal-type moves become Flying type and have 1.3x power.",
+	},
+	disguise: {
+		inherit: true,
+		onUpdate: Gen7.disguise.onUpdate,
+		shortDesc: "If Mimikyu, the first damaging hit breaks its disguise instead of dealing damage.",
+	},
+	drizzle: {
+		inherit: true,
 		onStart(pokemon) {
-			if (pokemon.baseSpecies.baseSpecies !== 'Chimaooze' || pokemon.transformed) return;
-			if (pokemon.level > 20 && pokemon.hp > pokemon.maxhp / 4) {
-				if (pokemon.species.forme !== 'Monster') {
-					pokemon.formeChange('Chimaooze-Monster');
-				}
-			} else {
-				if (pokemon.species.forme === 'Monster') {
-					pokemon.formeChange(pokemon.set.species);
-				}
+			if (this.field.setWeather('raindance')) this.field.weatherState.duration = 0;
+		},
+		shortDesc: "On switch-in, rain begins until replaced.",
+	},
+	drought: {
+		inherit: true,
+		onStart(pokemon) {
+			if (this.field.setWeather('sunnyday')) this.field.weatherState.duration = 0;
+		},
+		shortDesc: "On switch-in, harsh sunlight begins until replaced.",
+	},
+	galewings: {
+		inherit: true,
+		onModifyPriority(priority, pokemon, target, move) {
+			if (move?.type === 'Flying') return priority + 1;
+		},
+		shortDesc: "This Pokemon's Flying-type moves have +1 priority.",
+	},
+	galvanize: {
+		inherit: true,
+		onBasePower(basePower, pokemon, target, move) {
+			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
+		},
+		shortDesc: "This Pokemon's Normal-type moves become Electric type and have 1.3x power.",
+	},
+	innerfocus: {
+		inherit: true,
+		onTryBoost: undefined,
+		shortDesc: "This Pokemon cannot flinch.",
+	},
+	moody: {
+		inherit: true,
+		onResidual: Gen7.moody.onResidual,
+		shortDesc: "Each turn, raises a random stat by 2 and lowers another by 1. Includes accuracy and evasion.",
+	},
+	oblivious: {
+		inherit: true,
+		onTryBoost: undefined,
+		shortDesc: "This Pokemon cannot be infatuated or Taunted.",
+	},
+	owntempo: {
+		inherit: true,
+		onTryBoost: undefined,
+		shortDesc: "This Pokemon cannot be confused.",
+	},
+	pixilate: {
+		inherit: true,
+		onBasePower(basePower, pokemon, target, move) {
+			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
+		},
+		shortDesc: "This Pokemon's Normal-type moves become Fairy type and have 1.3x power.",
+	},
+	prankster: {
+		inherit: true,
+		onModifyPriority(priority, pokemon, target, move) {
+			if (move?.category === 'Status') return priority + 2;
+		},
+		shortDesc: "This Pokemon's status moves have +2 priority.",
+	},
+	protean: {
+		inherit: true,
+		onPrepareHit(source, target, move) {
+			if (move.hasBounced || move.flags['futuremove'] || move.sourceEffect === 'snatch' || move.callsMove) return;
+			if (move.type && move.type !== '???' && !source.hasType(move.type)) {
+				if (!source.setType(move.type)) return;
+				this.add('-start', source, 'typechange', move.type, '[from] ability: Protean');
 			}
 		},
-		onResidualOrder: 29,
-		onResidual(pokemon) {
-			if (pokemon.baseSpecies.baseSpecies !== 'Chimaooze' || pokemon.transformed || !pokemon.hp) return;
-			if (pokemon.level > 20 && pokemon.hp > pokemon.maxhp / 4) {
-				if (pokemon.species.forme !== 'Monster') {
-					pokemon.formeChange('Chimaooze-Monster');
-				}
-			} else {
-				if (pokemon.species.forme === 'Monster') {
-					pokemon.formeChange(pokemon.set.species);
-				}
+		shortDesc: "Before using a move of a different type, this Pokemon changes to that type.",
+	},
+	punkrock: {
+		inherit: true,
+		onBasePower(basePower, pokemon, target, move) {
+			if (move.flags.sound) return this.chainModify([4915, 4096]);
+		},
+		onSourceModifyDamage: undefined,
+		onSourceBasePower(basePower, source, target, move) {
+			if (move.flags.sound) return this.chainModify(0.5);
+		},
+		shortDesc: "This Pokemon's sound moves have 1.2x power. Incoming sound moves have 0.5x power.",
+	},
+	rattled: {
+		inherit: true,
+		onAfterBoost: undefined,
+		shortDesc: "Raises Speed by 1 when hit by a Bug, Dark, or Ghost attack.",
+	},
+	refrigerate: {
+		inherit: true,
+		onBasePower(basePower, pokemon, target, move) {
+			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
+		},
+		shortDesc: "This Pokemon's Normal-type moves become Ice type and have 1.3x power.",
+	},
+	sandstream: {
+		inherit: true,
+		onStart(pokemon) {
+			if (this.field.setWeather('sandstorm')) this.field.weatherState.duration = 0;
+		},
+		shortDesc: "On switch-in, a sandstorm begins until replaced.",
+	},
+	scrappy: {
+		inherit: true,
+		onTryBoost: undefined,
+		shortDesc: "This Pokemon can hit Ghost types with Normal- and Fighting-type moves.",
+	},
+	snowwarning: {
+		inherit: true,
+		onStart(pokemon) {
+			if (this.field.setWeather('hail')) this.field.weatherState.duration = 0;
+		},
+		shortDesc: "On switch-in, hail begins until replaced.",
+	},
+	toughclaws: {
+		inherit: true,
+		onBasePower(basePower, pokemon, target, move) {
+			if (move.flags.contact) return this.chainModify([4, 3]);
+		},
+		shortDesc: "This Pokemon's contact moves have 4/3 power.",
+	},
+	watercompaction: {
+		inherit: true,
+		onDamagingHit: undefined,
+		onTryHit(target, source, move) {
+			if (target !== source && move.type === 'Water' && this.boost({def: 1}, target)) return null;
+		},
+		flags: {breakable: 1},
+		shortDesc: "Absorbs Water-type moves to raise Defense by 1 unless already at +6.",
+	},
+	weakarmor: {
+		inherit: true,
+		onDamagingHit(damage, target, source, move) {
+			if (move.category === 'Physical') this.boost({def: -1, spe: 1}, target, target);
+		},
+		shortDesc: "Physical hits lower this Pokemon's Defense by 1 and raise its Speed by 1.",
+	},
+
+	dirtypool: {
+		onUpdate(pokemon) {
+			if (this.activeMove || pokemon.baseSpecies.baseSpecies !== 'Chimaooze' || pokemon.transformed || !pokemon.hp) return;
+			if (pokemon.level >= 20 && pokemon.hp > pokemon.maxhp / 4) {
+				if (pokemon.species.forme !== 'Monster') pokemon.formeChange('Chimaooze-Monster');
+			} else if (pokemon.species.forme === 'Monster') {
+				pokemon.formeChange('Chimaooze');
 			}
 		},
 		flags: {},
 		name: "Dirty Pool",
-		shortDesc: "If Chimaooze, switch-in/end of turn it changes to Monster at 1/2 max HP or less.",
+		shortDesc: "At level 20 or higher, Chimaooze enters Monster Form above 1/4 HP.",
 		rating: 4,
 		num: 0,
 	},
 
 	holyguard: {
-		// Add "<Pokemon> senses the opponents strengths!" message on trigger
 		onStart(pokemon) {
-			let totalatk = 0;
-			let totalspa = 0;
-			for (const target of pokemon.foes()) {
-				totalatk += target.getStat('atk', false, true);
-				totalspa += target.getStat('spa', false, true);
-			}
-			if (totalatk && totalatk >= totalspa) {
+			const target = pokemon.side.foe.active[pokemon.position];
+			if (!target?.hp) return;
+			this.add('-ability', pokemon, 'Holy Guard');
+			if (target.storedStats.atk > target.storedStats.spa) {
 				this.boost({def: 1});
-			} else if (totalspa) {
+			} else {
 				this.boost({spd: 1});
 			}
 		},
 		flags: {},
 		name: "Holy Guard",
-		shortDesc: "On switch-in, Defense or Sp. Def is raised 1 stage based on the foes' stronger Attack.",
+		shortDesc: "Raises Defense if the opposing Pokemon's Atk exceeds its Sp. Atk, otherwise Sp. Def.",
 		rating: 4,
 		num: 0,
 	},
 	mysticwind: {
-		onSourceModifyDamage(damage, source, target, move) {
+		onSourceBasePower(basePower, source, target, move) {
 			if (move.type === 'Dragon' || move.type === 'Bug' || move.type === 'Dark' || move.type === 'Fighting') {
-				this.debug('Mystic Wind weaken');
 				return this.chainModify(0.5);
 			}
 		},
-		flags: {breakable: 1},
+		flags: {},
 		name: "Mystic Wind",
-		shortDesc: "This Pokémon takes on the resistances of the Fairy type.",
+		shortDesc: "Halves the power of incoming Dragon, Bug, Dark, and Fighting attacks.",
 		rating: 4,
 		num: 0,
 	},
@@ -74,35 +205,29 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		rating: 0,
 		num: 0,
 	},
-	raptor: { //Need to make it work for doubles, currently it just doesn't work (on purpose, to avoid a crash)
-		onModifyPriority(priority, source, pokemon, move) {
-			let target = source.getMoveTargets(move, pokemon).targets
-			if (target.length > 1) {
-				console.log("more than 1 target")
-				return;
-			}
-			if (source && target[0].hp) {
-				if (target[0].hp <= Math.floor(target[0].maxhp/4)) return priority + 1;
-			}
+	raptor: {
+		onModifyPriority(priority, pokemon, target, move) {
+			if (!target?.hp || !['normal', 'any', 'adjacentFoe', 'randomNormal'].includes(move.target)) return;
+			if (target.hp <= target.maxhp / 4) return priority + 1;
 		},
 		flags: {},
 		name: "Raptor",
-		shortDesc: "+1 priority if target has 1/4 HP or less.",
+		shortDesc: "+1 priority for single-target moves against a target at 1/4 HP or less.",
 		rating: 4.5,
 		num: 0,
 	},
 	synthesizer: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Sound') {
-				if (!this.heal(target.baseMaxhp / 4)) {
-					this.add('-immune', source, '[from] ability: Synthesizer');
+				if (!this.heal(target.baseMaxhp / 4, target)) {
+					this.add('-immune', target, '[from] ability: Synthesizer');
 				}
 				return null;
 			}
 		},
 		flags: {breakable: 1},
 		name: "Synthesizer",
-		shortDesc: "This Pokemon heals 1/4 of its max HP when hit by Sound moves; Sound immunity.",
+		shortDesc: "This Pokemon heals 1/4 of its max HP when hit by a Sound-type move. Immune to Sound.",
 		rating: 3.5,
 		num: 0,
 	},
@@ -153,34 +278,17 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	},
 
 	cloudburst: {
-		onStart(pokemon) {
-			if (pokemon.baseSpecies.baseSpecies !== 'Rapidash-X' || pokemon.transformed) return;
-			if (pokemon.hp < pokemon.maxhp / 2) {
-				if (pokemon.species.forme !== 'Storm') {
-					pokemon.formeChange('Rapidash-X-Storm');
-				}
-			} else {
-				if (pokemon.species.forme === 'Storm') {
-					pokemon.formeChange(pokemon.set.species);
-				}
-			}
-		},
-		onResidualOrder: 29,
-		onResidual(pokemon) {
-			if (pokemon.baseSpecies.baseSpecies !== 'Rapidash-X' || pokemon.transformed || !pokemon.hp) return;
-			if (pokemon.hp < pokemon.maxhp / 2) {
-				if (pokemon.species.forme !== 'Storm') {
-					pokemon.formeChange('Rapidash-X-Storm');
-				}
-			} else {
-				if (pokemon.species.forme === 'Storm') {
-					pokemon.formeChange(pokemon.set.species);
-				}
+		onUpdate(pokemon) {
+			if (this.activeMove || pokemon.baseSpecies.baseSpecies !== 'Rapidash-X' || pokemon.transformed || !pokemon.hp) return;
+			if (pokemon.hp <= pokemon.maxhp / 2) {
+				if (pokemon.species.forme !== 'Storm') pokemon.formeChange('Rapidash-X-Storm');
+			} else if (pokemon.species.forme === 'Storm') {
+				pokemon.formeChange('Rapidash-X');
 			}
 		},
 		flags: {},
 		name: "Cloud Burst",
-		shortDesc: "If Rapidash-X, switch-in/end of turn it changes to Storm at 1/2 max HP or less.",
+		shortDesc: "Rapidash-X enters Storm Form at 1/2 HP or less.",
 		rating: 4,
 		num: 0,
 	},
@@ -199,11 +307,11 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		onBasePowerPriority: 23,
 		onBasePower(basePower, pokemon, target, move) {
-			if (move.typeChangerBoosted === this.effect) return this.chainModify([4915, 4096]);
+			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
 		flags: {},
 		name: "Equalize",
-		shortDesc: "This Pokemon's Normal-type moves become Sound type and have 1.2x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Sound type and have 1.3x power.",
 		rating: 4,
 		num: 0,
 	},
@@ -221,43 +329,37 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		onBasePowerPriority: 23,
 		onBasePower(basePower, pokemon, target, move) {
-			if (move.typeChangerBoosted === this.effect) return this.chainModify([4915, 4096]);
+			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
 		flags: {},
 		name: "Scalate",
-		shortDesc: "This Pokemon's Normal-type moves become Dragon type and have 1.2x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Dragon type and have 1.3x power.",
 		rating: 4,
 		num: 0,
 	},
 	titan: {
-		onSwitchIn(source) {
-			var type;
-			switch (source.item) {
-				case 'heatrock':
-					type = 'Fire';
-					break;
-				case 'damprock':
-					type = 'Water';
-					break;
-				case 'smoothrock':
-					type = 'Electric';
-					break;
-				case 'icyrock':
-					type = 'Ice';
-					break;
-				case 'kingsrock':
-					type = 'Rock';
-					break;
-				default:
-					type = false;
-					break;
-				}
-				if (type) {
-				this.add('-start', source, 'typeadd', type, '[from] ability: Titan');
-				}
+		onType(types, pokemon) {
+			if (types.length !== 1 || types[0] !== 'Normal') return;
+			switch (pokemon.item) {
+			case 'heatrock':
+				return ['Normal', 'Fire'];
+			case 'damprock':
+				return ['Normal', 'Water'];
+			case 'smoothrock':
+				return ['Normal', 'Electric'];
+			case 'icyrock':
+				return ['Normal', 'Ice'];
+			case 'kingsrock':
+				return ['Normal', 'Rock'];
+			}
+		},
+		onStart(pokemon) {
+			const type = pokemon.getTypes(true)[1];
+			if (type) this.add('-start', pokemon, 'typeadd', type, '[from] ability: Titan');
 		},
 		flags: {},
 		name: "Titan",
+		shortDesc: "Heat, Damp, Smooth, Icy, or King's Rock adds Fire, Water, Electric, Ice, or Rock typing.",
 		rating: 4,
 		num: 0,
 	},
@@ -267,51 +369,43 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		onDeductPP(target, source) {
 			if (target.isAlly(source)) return;
-			return 2;
+			return 3;
 		},
 		flags: {},
 		name: "Dread Space",
-		shortDesc: "If this Pokemon is the target of a foe's move, that move loses two additional PP.",
+		shortDesc: "If this Pokemon is the target of a foe's move, that move loses three additional PP.",
 		rating: 4,
 		num: 0,
 	},
 	solarprominence: {
-		onSourceModifyDamage(damage, source, target, move) {
-				this.debug('Solar Prominence weaken');
-				return this.chainModify(0.7);
+		onSourceBasePower(basePower, source, target, move) {
+			return this.chainModify(0.7);
 		},
 		flags: {breakable: 1},
 		name: "Solar Prominence",
-		shortDesc: "This Pokemon takes x0.7 damage.",
+		shortDesc: "Incoming attacks have 0.7x power.",
 		rating: 5,
 		num: 0,
 	},
 	creamshield: {
-		onSourceModifyDamage(damage, source, target, move) {
-				this.debug('Cream Shield weaken');
-				let targethpRatio = target.hp/target.maxhp;
-				var dmgReduction =  (1 - 0.7*targethpRatio);
-				return this.chainModify(dmgReduction);
+		onSourceBasePower(basePower, source, target, move) {
+			const hp = Math.floor(target.hp * 100 / target.maxhp);
+			return this.chainModify([Math.floor(100 - 0.7 * hp), 100]);
 		},
 		flags: {breakable: 1},
 		name: "Cream Shield",
-		shortDesc: "This Pokemon takes reduced damage, the higher its health.",
+		shortDesc: "Reduces incoming attack power by up to 70% based on remaining HP.",
 		rating: 3.5,
 		num: 0,
 	},
-	waterstream: { //TEST - not sure if source is source of move or you
-		onSourceModifyDamage(damage, source, target, move) {
-			if (target.speed > source.speed) {
-				this.debug('Water Stream weaken');
-				var dmgReduction = (source.speed/target.speed)
-				if (dmgReduction > 1) dmgReduction = 1;
-				if (dmgReduction < 0.3) dmgReduction = 0.3;
-				return this.chainModify(dmgReduction);
-			}
+	waterstream: {
+		onSourceBasePower(basePower, source, target, move) {
+			const speed = Math.floor(source.getStat('spe') * 100 / target.getStat('spe'));
+			if (speed < 100) return this.chainModify([Math.max(30, speed), 100]);
 		},
-		flags: {},
+		flags: {breakable: 1},
 		name: "Water Stream",
-		shortDesc: "This Pokemon takes reduced damage if faster than the opponent.",
+		shortDesc: "Slower foes' attacks have reduced power based on Speed, down to 30%.",
 		rating: 2.5,
 		num: 0,
 	},
@@ -322,10 +416,10 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				return;
 			}
 
-			const dazzlingHolder = this.effectState.target;
-			if ((source.isAlly(dazzlingHolder) || move.target === 'all') && move.priority > 0.1) {
+			const auraHolder = this.effectState.target;
+			if ((source?.isAlly(auraHolder) || move.target === 'all') && move.priority > 0.1) {
 				this.attrLastMove('[still]');
-				this.add('cant', dazzlingHolder, 'ability: Majestic Aura', move, '[of] ' + target);
+				this.add('cant', auraHolder, 'ability: Majestic Aura', move, '[of] ' + target);
 				return false;
 			}
 		},

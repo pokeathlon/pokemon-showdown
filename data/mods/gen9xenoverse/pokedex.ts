@@ -2248,7 +2248,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		num: 7801,
 		name: "Chimaooze-Monster",
 		types: ["Poison", "Ground"],
-		baseStats: {hp: 45, atk: 140, def: 130, spa: 135, spd: 140, spe: 30},
+		baseStats: {hp: 45, atk: 130, def: 140, spa: 135, spd: 140, spe: 30},
 		abilities: {0: "Dirty Pool"},
 		heightm: 0.3,
 		weightkg: 0.1,
