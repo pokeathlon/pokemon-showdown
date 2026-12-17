@@ -48,6 +48,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	},
 	multitype: {
 		inherit: true,
+		shortDesc: "Bidoof-Legend's type matches its Plate. Blocks Soak, Forest's Curse, and Trick-or-Treat.",
 		onTryHit(target, source, move) {
 			if (['soak', 'forestscurse', 'trickortreat'].includes(move.id)) return false;
 		},
@@ -102,6 +103,10 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (move.flags.sound) return this.chainModify(0.5);
 		},
 		shortDesc: "This Pokemon's sound moves have 1.2x power. Incoming sound moves have 0.5x power.",
+	},
+	quickfeet: {
+		inherit: true,
+		shortDesc: "Speed is 1.5x with a status condition. Ignores the Speed drop from paralysis.",
 	},
 	rattled: {
 		inherit: true,

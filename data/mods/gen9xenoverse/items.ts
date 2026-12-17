@@ -348,6 +348,18 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		isNonstandard: "Custom",
 	},
 
+	bindingband: {
+		inherit: true,
+		desc: "Holder's binding moves deal 1/8 of the target's max HP each turn instead of 1/16.",
+	},
+	gripclaw: {
+		inherit: true,
+		desc: "Holder's binding moves last 5 turns.",
+	},
+	normalgem: {
+		inherit: true,
+		desc: "Holder's first successful Normal-type attack has 1.5x power. Single use.",
+	},
 	armorfossil: {
 		inherit: true,
 		isNonstandard: null,
@@ -371,6 +383,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	buggem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Bug-type attack has 1.5x power. Single use.",
 	},
 	burndrive: {
 		inherit: true,
@@ -399,6 +412,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	darkgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Dark-type attack has 1.5x power. Single use.",
 	},
 	deepseascale: {
 		inherit: true,
@@ -419,6 +433,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	dragongem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Dragon-type attack has 1.5x power. Single use.",
 	},
 	durinberry: {
 		inherit: true,
@@ -427,22 +442,27 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	electricgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Electric-type attack has 1.5x power. Single use.",
 	},
 	fairygem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Fairy-type attack has 1.5x power. Single use.",
 	},
 	fightinggem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Fighting-type attack has 1.5x power. Single use.",
 	},
 	firegem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Fire-type attack has 1.5x power. Single use.",
 	},
 	flyinggem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Flying-type attack has 1.5x power. Single use.",
 	},
 	fullincense: {
 		inherit: true,
@@ -451,14 +471,17 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	ghostgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Ghost-type attack has 1.5x power. Single use.",
 	},
 	grassgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Grass-type attack has 1.5x power. Single use.",
 	},
 	groundgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Ground-type attack has 1.5x power. Single use.",
 	},
 	helixfossil: {
 		inherit: true,
@@ -467,6 +490,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	icegem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Ice-type attack has 1.5x power. Single use.",
 	},
 	jawfossil: {
 		inherit: true,
@@ -523,10 +547,12 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	poisongem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Poison-type attack has 1.5x power. Single use.",
 	},
 	psychicgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Psychic-type attack has 1.5x power. Single use.",
 	},
 	quickpowder: {
 		inherit: true,
@@ -547,6 +573,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	rockgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Rock-type attack has 1.5x power. Single use.",
 	},
 	rockincense: {
 		inherit: true,
@@ -587,6 +614,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	steelgem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Steel-type attack has 1.5x power. Single use.",
 	},
 	stick: {
 		inherit: true,
@@ -599,6 +627,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	watergem: {
 		inherit: true,
 		isNonstandard: null,
+		desc: "Holder's first successful Water-type attack has 1.5x power. Single use.",
 	},
 	watmelberry: {
 		inherit: true,
@@ -804,12 +833,14 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 
 	throatspray: {
 		inherit: true,
+		desc: "Raises Sp. Atk by 1 after using a sound move or a Sound-type move. Single use.",
 		onAfterMoveSecondarySelf(target, source, move) {
 			if (move.type === 'Sound' || move.flags.sound) target.useItem();
 		},
 	},
 	lightball: {
 		inherit: true,
+		desc: "If held by Pikachu, Pikachu-Surfing, or Pikachu-Flying, its Attack and Special Attack are doubled.",
 		onModifyAtk(atk, pokemon) {
 			if (['Pikachu', 'Pikachu-Surfing', 'Pikachu-Flying'].includes(pokemon.baseSpecies.baseSpecies)) {
 				return this.chainModify(2);
@@ -1001,42 +1032,49 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	xenoball: {
 		name: "Xeno Ball",
+		desc: "A Poke Ball for catching X Pokemon.",
 		spritenum: -1,
 		isPokeball: true,
 		num: 0,
 	},
 	terrorball: {
 		name: "Terror Ball",
+		desc: "A Poke Ball for catching Ghost-, Dark-, and Poison-type Pokemon.",
 		spritenum: -1,
 		isPokeball: true,
 		num: 0,
 	},
 	geoball: {
 		name: "Geo Ball",
+		desc: "A Poke Ball for catching Ground-, Rock-, and Fire-type Pokemon.",
 		spritenum: -1,
 		isPokeball: true,
 		num: 0,
 	},
 	silvaball: {
 		name: "Silva Ball",
+		desc: "A Poke Ball for catching Grass-, Flying-, and Bug-type Pokemon.",
 		spritenum: -1,
 		isPokeball: true,
 		num: 0,
 	},
 	oldball: {
 		name: "Old Ball",
+		desc: "An old Poke Ball used in the Hero's Trial.",
 		spritenum: -1,
 		isPokeball: true,
 		num: 0,
 	},
 	edenberry: {
 		name: "Eden Berry",
+		desc: "A mysterious Berry from another planet. No effect when held.",
 		spritenum: -1,
 		isBerry: true,
 		num: 0,
 	},
 	everstone: {
 		name: "Everstone",
+		desc: "Prevents evolution outside battle.",
 		spritenum: -1,
 		fling: {
 			basePower: 30,
@@ -1045,6 +1083,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	smokeball: {
 		name: "Smoke Ball",
+		desc: "Allows the holder to flee from wild Pokemon.",
 		spritenum: -1,
 		fling: {
 			basePower: 30,
@@ -1053,6 +1092,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	luckyegg: {
 		name: "Lucky Egg",
+		desc: "Increases the experience earned by the holder.",
 		spritenum: -1,
 		fling: {
 			basePower: 30,
@@ -1061,6 +1101,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	expshare: {
 		name: "Exp. Share",
+		desc: "Shares experience with the holder.",
 		spritenum: -1,
 		fling: {
 			basePower: 30,
@@ -1069,6 +1110,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	amuletcoin: {
 		name: "Amulet Coin",
+		desc: "Doubles prize money if the holder takes part in battle.",
 		spritenum: -1,
 		fling: {
 			basePower: 30,
@@ -1077,6 +1119,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	soothebell: {
 		name: "Soothe Bell",
+		desc: "Increases the friendship gained by the holder.",
 		spritenum: -1,
 		fling: {
 			basePower: 10,
@@ -1085,6 +1128,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	cleansetag: {
 		name: "Cleanse Tag",
+		desc: "Reduces wild encounters if the holder leads the party.",
 		spritenum: -1,
 		fling: {
 			basePower: 30,
@@ -1093,6 +1137,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	luckincense: {
 		name: "Luck Incense",
+		desc: "Doubles prize money if the holder takes part in battle.",
 		spritenum: -1,
 		fling: {
 			basePower: 10,
@@ -1101,6 +1146,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	pureincense: {
 		name: "Pure Incense",
+		desc: "Reduces wild encounters if the holder leads the party.",
 		spritenum: -1,
 		fling: {
 			basePower: 10,
@@ -1109,161 +1155,193 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	},
 	ancientstone: {
 		name: "Ancient Stone",
+		desc: "Evolves certain Pokemon into their Hisuian forms.",
 		spritenum: -1,
 		num: 0,
 	},
 	poisonstone: {
 		name: "Poison Stone",
+		desc: "Evolves Weepinbell-Vintage into Bellmit.",
 		spritenum: -1,
 		num: 0,
 	},
 	pinkstone: {
 		name: "Pink Stone",
+		desc: "Evolves certain Pokemon outside battle.",
 		spritenum: -1,
 		num: 0,
 	},
 	xenolith: {
 		name: "Xenolith",
+		desc: "Evolves certain X Pokemon.",
 		spritenum: -1,
 		num: 0,
 	},
 	dreadpendant: {
 		name: "Dread Pendant",
+		desc: "Evolves Puppillon into Hangead or Nunvil into Whisteract.",
 		spritenum: -1,
 		num: 0,
 	},
 	spareparts: {
 		name: "Spare Parts",
+		desc: "Evolves Vroombug into Skravroom.",
 		spritenum: -1,
 		num: 0,
 	},
 	spacefossil: {
 		name: "Space Fossil",
+		desc: "A fossil that can be revived outside battle.",
 		spritenum: -1,
 		num: 0,
 	},
 	printfossil: {
 		name: "Print Fossil",
+		desc: "A fossil that can be revived outside battle.",
 		spritenum: -1,
 		num: 0,
 	},
 	psiupdate: {
 		name: "Psi Update",
+		desc: "Evolves Kadabra into Alakazam.",
 		spritenum: -1,
 		num: 0,
 	},
 	megaupdate: {
 		name: "Mega Update",
+		desc: "Evolves Machoke into Machamp.",
 		spritenum: -1,
 		num: 0,
 	},
 	megatonupdate: {
 		name: "Megaton Update",
+		desc: "Evolves Graveler into Golem.",
 		spritenum: -1,
 		num: 0,
 	},
 	shadowupdate: {
 		name: "Shadow Update",
+		desc: "Evolves Haunter into Gengar.",
 		spritenum: -1,
 		num: 0,
 	},
 	ironupdate: {
 		name: "Iron Update",
+		desc: "Evolves Onix into Steelix.",
 		spritenum: -1,
 		num: 0,
 	},
 	pincerupdate: {
 		name: "Pincer Update",
+		desc: "Evolves Scyther into Scizor.",
 		spritenum: -1,
 		num: 0,
 	},
 	virtualupdate: {
 		name: "Virtual Update",
+		desc: "Evolves Porygon into Porygon2.",
 		spritenum: -1,
 		num: 0,
 	},
 	deepseaupdate: {
 		name: "Deep Sea Update",
+		desc: "Evolves Clamperl into Huntail.",
 		spritenum: -1,
 		num: 0,
 	},
 	southseaupdate: {
 		name: "South Sea Update",
+		desc: "Evolves Clamperl into Gorebyss.",
 		spritenum: -1,
 		num: 0,
 	},
 	drillupdate: {
 		name: "Drill Update",
+		desc: "Evolves Rhydon into Rhyperior.",
 		spritenum: -1,
 		num: 0,
 	},
 	thunderboltupdate: {
 		name: "Thunderbolt Update",
+		desc: "Evolves Electabuzz into Electivire.",
 		spritenum: -1,
 		num: 0,
 	},
 	compressedupdate: {
 		name: "Compressed Update",
+		desc: "Evolves Boldore into Gigalith.",
 		spritenum: -1,
 		num: 0,
 	},
 	muscularupdate: {
 		name: "Muscular Update",
+		desc: "Evolves Gurdurr into Conkeldurr.",
 		spritenum: -1,
 		num: 0,
 	},
 	meringueupdate: {
 		name: "Meringue Update",
+		desc: "Evolves Swirlix into Slurpuff.",
 		spritenum: -1,
 		num: 0,
 	},
 	elderupdate: {
 		name: "Elder Update",
+		desc: "Evolves Phantump into Trevenant.",
 		spritenum: -1,
 		num: 0,
 	},
 	tenderupdate: {
 		name: "Tender Update",
+		desc: "Evolves Feebas into Milotic.",
 		spritenum: -1,
 		num: 0,
 	},
 	errorupdate: {
 		name: "Error Update",
+		desc: "Evolves Porygon2 into Porygon-Z.",
 		spritenum: -1,
 		num: 0,
 	},
 	wesupdate: {
 		name: "WES Update",
+		desc: "Evolves Porygon2 into Porygon-WES.",
 		spritenum: -1,
 		num: 0,
 	},
 	blastupdate: {
 		name: "Blast Update",
+		desc: "Evolves Magmar into Magmortar.",
 		spritenum: -1,
 		num: 0,
 	},
 	dragonupdate: {
 		name: "Dragon Update",
+		desc: "Evolves Seadra into Kingdra.",
 		spritenum: -1,
 		num: 0,
 	},
 	gripperupdate: {
 		name: "Gripper Update",
+		desc: "Evolves Dusclops into Dusknoir.",
 		spritenum: -1,
 		num: 0,
 	},
 	royalupdate: {
 		name: "Royal Update",
+		desc: "Evolves Slowpoke into Slowking.",
 		spritenum: -1,
 		num: 0,
 	},
 	shellupdate: {
 		name: "Shell Update",
+		desc: "Evolves Shelmet into Accelgor.",
 		spritenum: -1,
 		num: 0,
 	},
 	cavalryupdate: {
 		name: "Cavalry Update",
+		desc: "Evolves Karrablast into Escavalier.",
 		spritenum: -1,
 		num: 0,
 	},

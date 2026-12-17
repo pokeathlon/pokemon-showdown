@@ -11,6 +11,9 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (cutDex[id] || species.eggGroups?.includes('Xenoverse') || (item?.megaStone && !item.isNonstandard)) {
 				species.isNonstandard = null;
 				species.gen = 9;
+				if (this.data.FormatsData[id]?.tier === 'Illegal' && this.data.FormatsData[id].natDexTier) {
+					this.modData('FormatsData', id).tier = this.data.FormatsData[id].natDexTier;
+				}
 			} else {
 				species.isNonstandard = 'Custom';
 				species.tier = 'Illegal';

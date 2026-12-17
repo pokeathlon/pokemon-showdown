@@ -745,7 +745,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Infinity Formats",
-		column: 2,
+		column: 3,
 	},
 	{
 		name: "[Gen 6] Inf Random Battle",
@@ -850,7 +850,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 	},
 	{
 		section: "Soulstones 2 Formats",
-		column: 2,
+		column: 3,
 	},
 	{
 		name: "[Gen 9] Soulstones OU",
@@ -892,18 +892,58 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Xenoverse Formats",
-		column: 2,
+		column: 3,
+	},
+	{
+		name: "[Gen 9] Xenoverse OU",
+		mod: 'gen9xenoverse',
+		ruleset: ['Standard', 'Min Source Gen = 9', 'No Event Moves', 'Terastal Clause', 'Z-Move Clause', 'Species Reveal Clause', 'Mega Forme Clause', '+ Future'],
+		banlist: [
+			'Uber', 'AG', 'move:batonpass', 'move:lastrespects', 'move:shedtail',
+			'ability:arenatrap', 'ability:moody', 'ability:shadowtag',
+			'item:razorfang', 'item:kingsrock', 'item:focusband', 'item:quickclaw', 'item:lightclay',
+		],
+	},
+	{
+		name: "[Gen 9] Xenoverse UU",
+		mod: 'gen9xenoverse',
+		searchShow: false,
+		ruleset: ['[Gen 9] Xenoverse OU'],
+		banlist: ['OU', 'UUBL'],
 	},
 	{
 		name: "[Gen 9] Xenoverse AG",
-		searchShow: false,
 		mod: 'gen9xenoverse',
 		ruleset: ['Obtainable', 'Team Preview', 'Endless Battle Clause', 'HP Percentage Mod', 'Cancel Mod', 'No Event Moves', 'Species Reveal Clause', 'Terastal Clause', '+ Future'],
+	},
+	{
+		name: "[Gen 9] Xenoverse Doubles AG",
+		mod: 'gen9xenoverse',
+		searchShow: false,
+		gameType: 'doubles',
+		ruleset: ['[Gen 9] Xenoverse AG'],
+	},
+	{
+		name: "[Gen 9] Xenoverse VGC",
+		mod: 'gen9xenoverse',
+		bestOfDefault: true,
+		gameType: 'doubles',
+		ruleset: ['Obtainable', 'Min Source Gen = 9', 'No Event Moves', 'Team Preview', 'Species Clause', 'Nickname Clause', 'Item Clause = 1', 'Picked Team Size = Auto', 'Cancel Mod', 'Adjust Level = 50', 'VGC Timer', 'Terastal Clause', 'Z-Move Clause', 'Mega Forme Clause', '+ Future'],
+	},
+	{
+		name: "[Gen 9] Xenoverse Custom Game",
+
+		mod: 'gen9xenoverse',
+		searchShow: false,
+		debug: true,
+		battle: {trunc: Math.trunc},
+
+		ruleset: ['Team Preview', 'Cancel Mod', 'Max Team Size = 24', 'Max Move Count = 24', 'Max Level = 9999', 'Default Level = 100', 'Overflow Stat Mod', 'Species Reveal Clause'],
 	},
 
 	{
 		section: "Pokéathlon: Full Dex",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA Random Battle",
@@ -960,7 +1000,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Pokéathlon: Season 2",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA OU S2",
@@ -994,7 +1034,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Pokéathlon: Doubles",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA Doubles AG",
@@ -1036,7 +1076,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Pokéathlon: Extras",
-		column: 3,
+		column: 4,
 	},
 	{
 		name: "[Gen 9] PoA Fusions",
@@ -1077,7 +1117,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Chaos",
-		column: 4,
+		column: 5,
 	},
 	{
 		name: "[Gen 9] Chaos Random Battle",
@@ -1183,7 +1223,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 
 	{
 		section: "Chaos: Extras",
-		column: 4,
+		column: 5,
 	},
 	{
 		name: "[Gen 9] Chaos Doubles Randbat",

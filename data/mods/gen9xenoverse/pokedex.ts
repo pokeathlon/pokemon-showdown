@@ -4369,6 +4369,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		color: "Green",
 		eggGroups: ["Xenoverse"],
 		evos: ["Xatu-Vintage"],
+		tier: "LC",
 		natDexTier: "LC",
 		doublesTier: "LC",
 	},

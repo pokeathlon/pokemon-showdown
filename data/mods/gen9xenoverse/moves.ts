@@ -99,6 +99,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	boomburst: {
 		inherit: true,
+		desc: "Deals double damage to a target using Dive.",
 		basePower: 100,
 		type: "Sound",
 	},
@@ -110,10 +111,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	minimize: {
 		inherit: true,
+		desc: "Raises evasion by 2. Stomp and Steamroller deal double damage. Body Slam, Flying Press, Phantom Force, and Flavor Test also deal double damage and cannot miss.",
 		pp: 20,
 		volatileStatus: 'minimize',
 		condition: {
 			noCopy: true,
+			onStart(pokemon) {
+				this.add('-start', pokemon, 'move: Minimize', '[silent]');
+			},
 			onRestart: () => null,
 			onSourceModifyDamage(damage, source, target, move) {
 				const boostedMoves = [
@@ -234,6 +239,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	defog: {
 		inherit: true,
+		shortDesc: "Lowers evasion by 1. Clears hazards, screens and Acid Rain.",
 		flags: {protect: 1, reflectable: 1, mirror: 1, bypasssub: 1, metronome: 1},
 		onHit(target, source, move) {
 			let success = false;
@@ -283,6 +289,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, contact: 1},
 	},
+	armthrust: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
 	aromatherapy: {
 		inherit: true,
 		flags: {snatch: 1, distance: 1, metronome: 1, sound: 1, bypasssub: 1},
@@ -299,6 +309,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, reflectable: 1, mirror: 1, allyanim: 1, metronome: 1, snatch: 1},
 	},
+	banefulbunker: {
+		inherit: true,
+		desc: "Protects the user and poisons attackers that make contact. Success rate halves with each consecutive use.",
+	},
+	barrage: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
 	barrier: {
 		inherit: true,
 		pp: 30,
@@ -307,6 +325,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {mirror: 1, bypasssub: 1, allyanim: 1, noassist: 1, failcopycat: 1, protect: 1},
 	},
+	bind: {
+		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+	},
 	bitterblade: {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, heal: 1, metronome: 1, slicing: 1},
@@ -314,6 +336,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	block: {
 		inherit: true,
 		flags: {reflectable: 1, mirror: 1, metronome: 1, protect: 1},
+	},
+	bonerush: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
+	bulletseed: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	burnup: {
 		inherit: true,
@@ -330,7 +360,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	clamp: {
 		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
 		pp: 10,
+	},
+	cometpunch: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	cottonspore: {
 		inherit: true,
@@ -346,12 +381,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	darkvoid: {
 		inherit: true,
+		shortDesc: "Puts adjacent foes to sleep.",
 		accuracy: 80,
 		onTry: undefined,
 		flags: {protect: 1, reflectable: 1, mirror: 1, metronome: 1},
 	},
 	detect: {
 		inherit: true,
+		desc: "Protects the user. Success rate halves with each consecutive use.",
 		priority: 3,
 	},
 	diamondstorm: {
@@ -362,6 +399,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	dive: {
 		inherit: true,
+		desc: "Dives on turn 1 and attacks on turn 2. Surf, Whirlpool, Boomburst, and Thunder Cage hit for double damage while underwater.",
 		condition: {
 			...Base.dive.condition,
 			onInvulnerability(target, source, move) {
@@ -372,6 +410,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 	},
+	doubleslap: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
 	dracometeor: {
 		inherit: true,
 		basePower: 140,
@@ -380,8 +422,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, distance: 1, metronome: 1},
 	},
+	dragonrush: {
+		inherit: true,
+		desc: "20% chance to make the target flinch.",
+	},
 	endure: {
 		inherit: true,
+		desc: "The user survives attacks this turn with at least 1 HP. Success rate halves with each consecutive use.",
 		priority: 3,
 	},
 	extrasensory: {
@@ -399,6 +446,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, metronome: 1, noparentalbond: 1, contact: 1},
 	},
+	firespin: {
+		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+	},
 	flyingpress: {
 		inherit: true,
 		flags: {contact: 1, protect: 1, mirror: 1, distance: 1, nonsky: 1, metronome: 1, minimize: 1},
@@ -412,6 +463,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		secondary: undefined,
 		shortDesc: "Super effective against Water.",
 	},
+	furyattack: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
 	furycutter: {
 		inherit: true,
 		basePowerCallback(pokemon, target, move) {
@@ -422,15 +477,24 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		condition: {
 			duration: 2,
-			onStart() {
+			onStart(pokemon) {
 				this.effectState.multiplier = 2;
+				this.add('-start', pokemon, 'move: Fury Cutter', this.effectState.multiplier, '[silent]');
 			},
-			onRestart() {
+			onRestart(pokemon) {
 				this.effectState.multiplier = Math.min(8, this.effectState.multiplier * 2);
 				this.effectState.duration = 2;
+				this.add('-start', pokemon, 'move: Fury Cutter', this.effectState.multiplier, '[silent]');
+			},
+			onEnd(pokemon) {
+				this.add('-end', pokemon, 'move: Fury Cutter', '[silent]');
 			},
 		},
 		shortDesc: "Power doubles with each hit, up to 320.",
+	},
+	furyswipes: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	glare: {
 		inherit: true,
@@ -452,13 +516,30 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, reflectable: 1, distance: 1, heal: 1, allyanim: 1, metronome: 1},
 	},
+	heatcrash: {
+		inherit: true,
+		desc: "Power increases with the user's weight relative to the target, from 40 to 120.",
+	},
+	heavyslam: {
+		inherit: true,
+		desc: "Power increases with the user's weight relative to the target, from 40 to 120.",
+	},
+	iciclespear: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
 	infestation: {
 		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
 		pp: 25,
 	},
 	iondeluge: {
 		inherit: true,
 		flags: {metronome: 1, pulse: 1},
+	},
+	kingsshield: {
+		inherit: true,
+		desc: "Protects against attacks and lowers a contact attacker's Attack by 1. Success rate halves with each consecutive use.",
 	},
 	leaftornado: {
 		inherit: true,
@@ -484,6 +565,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	magmastorm: {
 		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
 		basePower: 120,
 	},
 	meanlook: {
@@ -543,8 +625,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		category: "Special",
 	},
+	phantomforce: {
+		inherit: true,
+		desc: "Disappears on turn 1 and hits through protection on turn 2. Cannot miss and deals double damage after Minimize.",
+	},
 	pinmissile: {
 		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 		accuracy: 85,
 	},
 	playnice: {
@@ -566,6 +653,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	protect: {
 		inherit: true,
+		desc: "Protects the user. Star Burst deals half damage through Protect. Success rate halves with each consecutive use.",
 		condition: {
 			...Base.protect.condition,
 			onSourceModifyDamage(damage, source, target, move) {
@@ -576,6 +664,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	psychoshift: {
 		inherit: true,
 		accuracy: 90,
+	},
+	quickguard: {
+		inherit: true,
+		desc: "Protects the user's side from priority moves this turn. Affects the success rate of subsequent protection moves.",
 	},
 	ragepowder: {
 		inherit: true,
@@ -589,6 +681,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 10,
 	},
+	rockblast: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
 	rocktomb: {
 		inherit: true,
 		pp: 10,
@@ -601,6 +697,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	sacredsword: {
 		inherit: true,
 		pp: 20,
+	},
+	sandtomb: {
+		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
 	},
 	shoreup: {
 		inherit: true,
@@ -639,6 +739,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	soak: {
 		inherit: true,
+		desc: "Changes the target to a pure Water type. Fails against Multitype.",
 		accuracy: true,
 	},
 	softboiled: {
@@ -648,6 +749,22 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	sparklingaria: {
 		inherit: true,
 		target: "normal",
+	},
+	spikecannon: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
+	spikyshield: {
+		inherit: true,
+		desc: "Protects the user and damages contact attackers for 1/8 max HP. Success rate halves with each consecutive use.",
+	},
+	steamroller: {
+		inherit: true,
+		desc: "30% chance to make the target flinch. Deals double damage after Minimize.",
+	},
+	stomp: {
+		inherit: true,
+		desc: "30% chance to make the target flinch. Deals double damage after Minimize.",
 	},
 	submission: {
 		inherit: true,
@@ -660,6 +777,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	swordsdance: {
 		inherit: true,
 		pp: 30,
+	},
+	tailslap: {
+		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	tailwind: {
 		inherit: true,
@@ -675,6 +796,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	thief: {
 		inherit: true,
 		pp: 10,
+	},
+	thundercage: {
+		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band. Deals double damage against Dive.",
 	},
 	topsyturvy: {
 		inherit: true,
@@ -698,6 +823,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	watershuriken: {
 		inherit: true,
+		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 		category: "Physical",
 	},
 	watersport: {
@@ -711,14 +837,26 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		target: "self",
 		shortDesc: "Fire moves have 1/3 power while the user is active.",
 	},
+	whirlpool: {
+		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band. Deals double damage against Dive.",
+	},
 	whirlwind: {
 		inherit: true,
 		accuracy: 100,
 		flags: {reflectable: 1, mirror: 1, bypasssub: 1, allyanim: 1, metronome: 1, noassist: 1, failcopycat: 1, wind: 1, protect: 1},
 	},
+	wideguard: {
+		inherit: true,
+		desc: "Protects the user's side from spread moves this turn. Affects the success rate of subsequent protection moves.",
+	},
 	wonderroom: {
 		inherit: true,
 		priority: -7,
+	},
+	wrap: {
+		inherit: true,
+		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
 	},
 
 	// Additions
