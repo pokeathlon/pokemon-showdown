@@ -1,5 +1,29 @@
+import { Conditions as Gen6 } from '../gen6/conditions';
+
 export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDataTable = {
-	// Additions
+	brn: {
+		inherit: true,
+		onResidual: Gen6.brn.onResidual,
+	},
+	par: {
+		inherit: true,
+		onModifySpe: Gen6.par.onModifySpe,
+	},
+	confusion: {
+		inherit: true,
+		onBeforeMove: Gen6.confusion.onBeforeMove,
+	},
+	stall: {
+		inherit: true,
+		counterMax: 65536,
+		onStart() {
+			this.effectState.counter = 2;
+		},
+		onRestart() {
+			if (this.effectState.counter < (this.effect as Condition).counterMax!) this.effectState.counter *= 2;
+			this.effectState.duration = 2;
+		},
+	},
 	gem: {
 		inherit: true,
 		onBasePower(basePower, user, target, move) {
@@ -34,33 +58,6 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onFieldEnd() {
 			this.add('-fieldend', 'move: Acid Rain');
-		},
-	},
-	bidoof: {
-		name: 'Bidoof-Legend',
-		onBeforeSwitchIn(pokemon) {
-			pokemon.setType('Normal');
-		},
-		onSwitchIn(pokemon) {
-			if (pokemon.baseSpecies.id === 'bidooflegend') {
-				const item = pokemon.getItem();
-				const targetForme = (item?.onPlate ? 'Bidoof-' + item.onPlate : 'Bidoof-Legend');
-				if (pokemon.species.name !== targetForme) {
-					pokemon.formeChange(targetForme);
-				}
-			}
-		},
-		onTypePriority: 1,
-		onType(types, pokemon) {
-			if (pokemon.transformed || pokemon.ability !== 'multitype' && this.gen >= 8 || !['arceus', 'bidooflegend'].includes(pokemon.baseSpecies.id)) return types;
-			let type: string | undefined = 'Normal';
-			if (pokemon.ability === 'multitype' || pokemon.baseSpecies.id == 'bidooflegend') {
-				type = pokemon.getItem().onPlate;
-				if (!type) {
-					type = 'Normal';
-				}
-			}
-			return [type];
 		},
 	},
 };

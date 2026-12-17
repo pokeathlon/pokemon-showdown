@@ -898,7 +898,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		name: "[Gen 9] Xenoverse AG",
 		searchShow: false,
 		mod: 'gen9xenoverse',
-		ruleset: ['Obtainable', 'Team Preview', 'Endless Battle Clause', 'HP Percentage Mod', 'Cancel Mod', 'No Event Moves', 'Species Reveal Clause', '+ Future'],
+		ruleset: ['Obtainable', 'Team Preview', 'Endless Battle Clause', 'HP Percentage Mod', 'Cancel Mod', 'No Event Moves', 'Species Reveal Clause', 'Terastal Clause', '+ Future'],
 	},
 
 	{

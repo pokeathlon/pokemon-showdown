@@ -70,10 +70,6 @@ export const Tags: { [id: IDEntry]: TagData } = {
 		name: "Uranium",
 		speciesFilter: species => species.tags.includes("Uranium"),
 	},
-	xenoverse: {
-		name: "Xenoverse",
-		speciesFilter: species => species.tags.includes("Xenoverse"),
-	},
 	infinity: {
 		name: "Infinity",
 		speciesFilter: species => species.tags.includes("Infinity"),

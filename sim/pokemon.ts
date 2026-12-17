@@ -1402,8 +1402,6 @@ export class Pokemon {
 	}
 
 	xtransformInto(target: Pokemon, effect?: Effect) { 
-		// the plan is the following:
-		//Generate a list of xSpecies by filtering the dex for mons with the tag "Xenoverse" and "-X" in their NAME, not ID
 		//Remove Mewtwo-X, Tyranitar-X, Bisharp-X, Raichu-X, Scoville-X, and Ditto-X from that list for some reason
 		//Sample that list to select 1 mon.
 		//Same logic as the learnset stuff for morph for the moves, though looking at the script it LOOKS like it takes the FIRST 4 moves learned by level...
@@ -1412,7 +1410,7 @@ export class Pokemon {
 		let currSpecies;
 		for (const species in battleDex) {
 			currSpecies = this.battle.dex.species.get(species);
-			if (currSpecies.name.includes("-X") && currSpecies.tags.includes("Xenoverse") &&
+			if (currSpecies.name.includes("-X") && currSpecies.eggGroups.includes("Xenoverse") &&
 				!["mewtwox", "tyranitarx", "bisharpx", "raichux", "scovillex", "dittox"].includes(currSpecies.id)) {
 				xenoDex.push(currSpecies)
 			}

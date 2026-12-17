@@ -46,6 +46,12 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onTryBoost: undefined,
 		shortDesc: "This Pokemon cannot flinch.",
 	},
+	multitype: {
+		inherit: true,
+		onTryHit(target, source, move) {
+			if (['soak', 'forestscurse', 'trickortreat'].includes(move.id)) return false;
+		},
+	},
 	moody: {
 		inherit: true,
 		onResidual: Gen7.moody.onResidual,
@@ -232,6 +238,11 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		num: 0,
 	},
 	junglespirit: {
+		onStart(pokemon) {
+			if (pokemon.species.name === 'Shyleon' && !pokemon.transformed) {
+				pokemon.formeChange('Shyleon-Astral', this.effect, true);
+			}
+		},
 		onModifySTAB(stab, source, target, move) {
 			if (move.forceSTAB || source.hasType(move.type)) {
 				if (stab === 2) {
@@ -242,11 +253,16 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Jungle Spirit",
-		shortDesc: "This Pokemon's same-type attack bonus (STAB) is 2 instead of 1.5.",
+		shortDesc: "Shyleon enters Astral Form on switch-in. Same-type attacks deal 2x damage.",
 		rating: 4,
 		num: 0,
 	},
 	voicetuning: {
+		onStart(pokemon) {
+			if (pokemon.species.name === 'Trishout' && !pokemon.transformed) {
+				pokemon.formeChange('Trishout-Astral', this.effect, true);
+			}
+		},
 		onModifySTAB(stab, source, target, move) {
 			if (move.forceSTAB || source.hasType(move.type)) {
 				if (stab === 2) {
@@ -257,11 +273,16 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Voice Tuning",
-		shortDesc: "This Pokemon's same-type attack bonus (STAB) is 2 instead of 1.5.",
+		shortDesc: "Trishout enters Astral Form on switch-in. Same-type attacks deal 2x damage.",
 		rating: 4,
 		num: 0,
 	},
 	dragonarmor: {
+		onStart(pokemon) {
+			if (pokemon.species.name === 'Shulong' && !pokemon.transformed) {
+				pokemon.formeChange('Shulong-Astral', this.effect, true);
+			}
+		},
 		onModifySTAB(stab, source, target, move) {
 			if (move.forceSTAB || source.hasType(move.type)) {
 				if (stab === 2) {
@@ -272,7 +293,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Dragon Armor",
-		shortDesc: "This Pokemon's same-type attack bonus (STAB) is 2 instead of 1.5.",
+		shortDesc: "Shulong enters Astral Form on switch-in. Same-type attacks deal 2x damage.",
 		rating: 4,
 		num: 0,
 	},

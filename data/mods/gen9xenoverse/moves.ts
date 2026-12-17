@@ -1,4 +1,5 @@
 import { Moves as Base } from '../../moves';
+import { Moves as Gen5 } from '../gen5/moves';
 import { Learnsets } from './learnsets';
 
 export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
@@ -510,6 +511,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		secondary: {chance: 10, boosts: {spa: -1}},
 		shortDesc: "10% chance to lower the target's Sp. Atk by 1.",
 	},
+	mudsport: {
+		inherit: true,
+		pseudoWeather: undefined,
+		volatileStatus: 'mudsport',
+		condition: Gen5.mudsport.condition,
+		onTry() {
+			if (this.getAllActive().some(pokemon => pokemon.volatiles['mudsport'])) return false;
+		},
+		target: "self",
+		shortDesc: "Electric moves have 1/3 power while the user is active.",
+	},
 	naturepower: {
 		inherit: true,
 		onTryHit(target, pokemon) {
@@ -687,6 +699,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	watershuriken: {
 		inherit: true,
 		category: "Physical",
+	},
+	watersport: {
+		inherit: true,
+		pseudoWeather: undefined,
+		volatileStatus: 'watersport',
+		condition: Gen5.watersport.condition,
+		onTry() {
+			if (this.getAllActive().some(pokemon => pokemon.volatiles['watersport'])) return false;
+		},
+		target: "self",
+		shortDesc: "Fire moves have 1/3 power while the user is active.",
 	},
 	whirlwind: {
 		inherit: true,
@@ -991,9 +1014,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, mirror: 1, pulse: 1},
 		target: "normal", 
 		multihit: [2, 5],
-		onModifyMove(move, pokemon) {
-			move.multihit = pokemon.hasAbility('skilllink') ? 5 : this.sample([2, 2, 3, 3, 4, 5]);
-		},
 		desc: "Hits two to five times. Two and three hits are each twice as likely as four or five hits. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times.",
 		shortDesc: "Hits 2-5 times in one turn.",
 	},
