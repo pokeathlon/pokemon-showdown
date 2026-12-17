@@ -5,6 +5,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	// Modded - most of these need type changed to Sound + bypasssub + sound flags
 	chatter: {
 		inherit: true,
+		secondary: undefined,
+		shortDesc: "No additional effect.",
 		type: "Sound",
 	},
 	hypervoice: {
@@ -13,6 +15,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	uproar: {
 		inherit: true,
+		basePower: 65,
 		type: "Sound",
 	},
 	relicsong: {
@@ -38,7 +41,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	bellydrum: {
 		inherit: true,
-		flags: {protect: 1, metronome: 1, sound: 1, bypasssub: 1},
+		flags: {metronome: 1, sound: 1, bypasssub: 1, snatch: 1},
 		type: "Sound",
 	},
 	growl: {
@@ -51,6 +54,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	howl: {
 		inherit: true,
+		target: "self",
+		shortDesc: "Raises the user's Attack by 1.",
 		flags: {snatch: 1, sound: 1, metronome: 1, bypasssub: 1},
 		type: "Sound",
 	},
@@ -60,6 +65,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	roar: {
 		inherit: true,
+		accuracy: 100,
+		flags: {reflectable: 1, mirror: 1, sound: 1, bypasssub: 1, allyanim: 1, metronome: 1, noassist: 1, failcopycat: 1, protect: 1},
 		type: "Sound",
 	},
 	screech: {
@@ -72,6 +79,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	sleeptalk: {
 		inherit: true,
+		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failmimic: 1, failinstruct: 1, sound: 1, bypasssub: 1},
 		type: "Sound",
 	},
 	supersonic: {
@@ -80,6 +88,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	synchronoise: {
 		inherit: true,
+		pp: 15,
 		flags: {protect: 1, mirror: 1, metronome: 1, sound: 1, bypasssub: 1},
 		type: "Sound",
 	},
@@ -89,21 +98,25 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	boomburst: {
 		inherit: true,
+		basePower: 100,
 		type: "Sound",
 	},
 	confide: {
 		inherit: true,
+		pp: 25,
+		flags: {mirror: 1, sound: 1, bypasssub: 1, metronome: 1},
 		type: "Sound",
 	},
 	minimize: {
 		inherit: true,
+		pp: 20,
 		volatileStatus: 'minimize',
 		condition: {
 			noCopy: true,
 			onRestart: () => null,
 			onSourceModifyDamage(damage, source, target, move) {
 				const boostedMoves = [
-					'stomp', 'steamroller', 'bodyslam', 'flyingpress', 'dragonrush', 'heatcrash', 'heavyslam', 'maliciousmoonsault', 'flavortest',
+					'stomp', 'steamroller', 'bodyslam', 'flyingpress', 'phantomforce', 'flavortest',
 				];
 				if (boostedMoves.includes(move.id)) {
 					return this.chainModify(2);
@@ -111,7 +124,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onAccuracy(accuracy, target, source, move) {
 				const boostedMoves = [
-					'stomp', 'steamroller', 'bodyslam', 'flyingpress', 'dragonrush', 'heatcrash', 'heavyslam', 'maliciousmoonsault', 'flavortest,'
+					'bodyslam', 'flyingpress', 'phantomforce', 'flavortest',
 				];
 				if (boostedMoves.includes(move.id)) {
 					return true;
@@ -125,6 +138,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	rapidspin: {
 		inherit: true,
+		secondary: undefined,
+		shortDesc: "Frees the user from hazards, binding and Leech Seed.",
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		onAfterHit(target, pokemon, move) {
 			if (!move.hasSheerForce) {
@@ -135,12 +150,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				for (const condition of sideConditions) {
 					if (pokemon.hp && pokemon.side.removeSideCondition(condition)) {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
-					}
-				}
-				const foesideConditions = ['hawthorns'];
-				for (const condition of foesideConditions) {
-					if (pokemon.hp && target.side.removeSideCondition(condition)) {
-						this.add('-sideend', target.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
 					}
 				}
 				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
@@ -159,12 +168,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
 					}
 				}
-				const foesideConditions = ['hawthorns'];
-				for (const condition of foesideConditions) {
-					if (pokemon.hp && target.side.removeSideCondition(condition)) {
-						this.add('-sideend', target.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
-					}
-				}
 				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
 					pokemon.removeVolatile('partiallytrapped');
 				}
@@ -178,7 +181,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			for (const active of this.getAllActive()) {
 				if (active.removeVolatile('substitute')) success = true;
 			}
-			const removeAll = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'scorchedashes', 'velvetscales', 'hawthorns'];
+			const removeAll = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'scorchedashes', 'velvetscales'];
 			const sides = [pokemon.side, ...pokemon.side.foeSidesWithConditions()];
 			for (const side of sides) {
 				for (const sideCondition of removeAll) {
@@ -203,13 +206,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				const sideConditions = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'scorchedashes', 'velvetscales'];
 				for (const condition of sideConditions) {
 					if (pokemon.hp && pokemon.side.removeSideCondition(condition)) {
-						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
-					}
-				}
-				const foesideConditions = ['hawthorns'];
-				for (const condition of foesideConditions) {
-					if (pokemon.hp && target.side.removeSideCondition(condition)) {
-						this.add('-sideend', target.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
+						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Mortal Spin', '[of] ' + pokemon);
 					}
 				}
 				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
@@ -225,13 +222,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				const sideConditions = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'scorchedashes', 'velvetscales'];
 				for (const condition of sideConditions) {
 					if (pokemon.hp && pokemon.side.removeSideCondition(condition)) {
-						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
-					}
-				}
-				const foesideConditions = ['hawthorns'];
-				for (const condition of foesideConditions) {
-					if (pokemon.hp && target.side.removeSideCondition(condition)) {
-						this.add('-sideend', target.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
+						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Mortal Spin', '[of] ' + pokemon);
 					}
 				}
 				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
@@ -248,16 +239,16 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if (!target.volatiles['substitute'] || move.infiltrates) success = !!this.boost({evasion: -1});
 			const removeTarget = [
 				'reflect', 'lightscreen', 'auroraveil', 'safeguard', 'mist', 'spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge',
-				'velvetscales', 'scorchedashes', 'hawthorns', 'soundbarrier', 'dragonendurance', 'magicwall', 'benevolence',
+				'velvetscales', 'scorchedashes',
 			];
 			const removeAll = [
-				'spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'velvetscales', 'scorchedashes', 'hawthorns'
+				'spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'velvetscales', 'scorchedashes',
 			];
 			for (const targetCondition of removeTarget) {
 				if (target.side.removeSideCondition(targetCondition)) {
+					success = true;
 					if (!removeAll.includes(targetCondition)) continue;
 					this.add('-sideend', target.side, this.dex.conditions.get(targetCondition).name, '[from] move: Defog', '[of] ' + source);
-					success = true;
 				}
 			}
 			for (const sideCondition of removeAll) {
@@ -266,35 +257,445 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					success = true;
 				}
 			}
-			this.field.clearTerrain();
+			if (this.field.removePseudoWeather('acidrain')) success = true;
 			return success;
 		},
 	},
-	psychicfangs: {
+
+	absorb: {
 		inherit: true,
-		onTryHit(pokemon) {
-			// will shatter screens through sub, before you hit
-			pokemon.side.removeSideCondition('reflect');
-			pokemon.side.removeSideCondition('lightscreen');
-			pokemon.side.removeSideCondition('auroraveil');
-			pokemon.side.removeSideCondition('soundbarrier');
-			pokemon.side.removeSideCondition('magicwall');
-			pokemon.side.removeSideCondition('dragonendurance');
-			pokemon.side.removeSideCondition('benevolence');
+		basePower: 40,
+	},
+	acidarmor: {
+		inherit: true,
+		pp: 40,
+	},
+	airslash: {
+		inherit: true,
+		pp: 20,
+	},
+	allyswitch: {
+		inherit: true,
+		priority: 1,
+	},
+	armorcannon: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, contact: 1},
+	},
+	aromatherapy: {
+		inherit: true,
+		flags: {snatch: 1, distance: 1, metronome: 1, sound: 1, bypasssub: 1},
+	},
+	assurance: {
+		inherit: true,
+		basePower: 50,
+	},
+	aurasphere: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, distance: 1, metronome: 1, bullet: 1},
+	},
+	babydolleyes: {
+		inherit: true,
+		flags: {protect: 1, reflectable: 1, mirror: 1, allyanim: 1, metronome: 1, snatch: 1},
+	},
+	barrier: {
+		inherit: true,
+		pp: 30,
+	},
+	bestow: {
+		inherit: true,
+		flags: {mirror: 1, bypasssub: 1, allyanim: 1, noassist: 1, failcopycat: 1, protect: 1},
+	},
+	bitterblade: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, heal: 1, metronome: 1, slicing: 1},
+	},
+	block: {
+		inherit: true,
+		flags: {reflectable: 1, mirror: 1, metronome: 1, protect: 1},
+	},
+	burnup: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, metronome: 1},
+		self: {
+			onHit(pokemon) {
+				const types = pokemon.getTypes(true);
+				if (types[0] === 'Fire') types[0] = 'Normal';
+				pokemon.setType(types.filter(type => type !== 'Fire'));
+				this.add('-start', pokemon, 'typechange', pokemon.getTypes().join('/'));
+			},
+		},
+		shortDesc: "Replaces primary Fire with Normal or loses secondary Fire.",
+	},
+	clamp: {
+		inherit: true,
+		pp: 10,
+	},
+	cottonspore: {
+		inherit: true,
+		target: "normal",
+	},
+	covet: {
+		inherit: true,
+		pp: 40,
+	},
+	darkpulse: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, distance: 1, metronome: 1},
+	},
+	darkvoid: {
+		inherit: true,
+		accuracy: 80,
+		onTry: undefined,
+		flags: {protect: 1, reflectable: 1, mirror: 1, metronome: 1},
+	},
+	detect: {
+		inherit: true,
+		priority: 3,
+	},
+	diamondstorm: {
+		inherit: true,
+		target: "normal",
+		self: {chance: 50, boosts: {def: 1}},
+		shortDesc: "50% chance to raise the user's Defense by 1.",
+	},
+	dive: {
+		inherit: true,
+		condition: {
+			...Base.dive.condition,
+			onInvulnerability(target, source, move) {
+				if (!['surf', 'whirlpool', 'boomburst', 'thundercage'].includes(move.id)) return false;
+			},
+			onSourceModifyDamage(damage, source, target, move) {
+				if (['surf', 'whirlpool', 'boomburst', 'thundercage'].includes(move.id)) return this.chainModify(2);
+			},
 		},
 	},
-	brickbreak: {
+	dracometeor: {
 		inherit: true,
-		onTryHit(pokemon) {
-			// will shatter screens through sub, before you hit
-			pokemon.side.removeSideCondition('reflect');
-			pokemon.side.removeSideCondition('lightscreen');
-			pokemon.side.removeSideCondition('auroraveil');
-			pokemon.side.removeSideCondition('soundbarrier');
-			pokemon.side.removeSideCondition('magicwall');
-			pokemon.side.removeSideCondition('dragonendurance');
-			pokemon.side.removeSideCondition('benevolence');
+		basePower: 140,
+	},
+	dragonpulse: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, distance: 1, metronome: 1},
+	},
+	endure: {
+		inherit: true,
+		priority: 3,
+	},
+	extrasensory: {
+		inherit: true,
+		pp: 30,
+	},
+	fellstinger: {
+		inherit: true,
+		onAfterMoveSecondarySelf(pokemon, target, move) {
+			if (target && !target.hp) this.boost({atk: 2}, pokemon, pokemon, move);
 		},
+		shortDesc: "Raises the user's Attack by 2 if it KOs the target.",
+	},
+	finalgambit: {
+		inherit: true,
+		flags: {protect: 1, metronome: 1, noparentalbond: 1, contact: 1},
+	},
+	flyingpress: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, distance: 1, nonsky: 1, metronome: 1, minimize: 1},
+	},
+	followme: {
+		inherit: true,
+		priority: 3,
+	},
+	freezedry: {
+		inherit: true,
+		secondary: undefined,
+		shortDesc: "Super effective against Water.",
+	},
+	furycutter: {
+		inherit: true,
+		basePowerCallback(pokemon, target, move) {
+			return move.basePower * (pokemon.volatiles['furycutter']?.multiplier || 1);
+		},
+		self: {
+			volatileStatus: 'furycutter',
+		},
+		condition: {
+			duration: 2,
+			onStart() {
+				this.effectState.multiplier = 2;
+			},
+			onRestart() {
+				this.effectState.multiplier = Math.min(8, this.effectState.multiplier * 2);
+				this.effectState.duration = 2;
+			},
+		},
+		shortDesc: "Power doubles with each hit, up to 320.",
+	},
+	glare: {
+		inherit: true,
+		accuracy: 90,
+	},
+	growth: {
+		inherit: true,
+		pp: 40,
+	},
+	gunkshot: {
+		inherit: true,
+		accuracy: 70,
+	},
+	gyroball: {
+		inherit: true,
+		pp: 10,
+	},
+	healpulse: {
+		inherit: true,
+		flags: {protect: 1, reflectable: 1, distance: 1, heal: 1, allyanim: 1, metronome: 1},
+	},
+	infestation: {
+		inherit: true,
+		pp: 25,
+	},
+	iondeluge: {
+		inherit: true,
+		flags: {metronome: 1, pulse: 1},
+	},
+	leaftornado: {
+		inherit: true,
+		secondary: {chance: 30, boosts: {accuracy: -1}},
+		shortDesc: "30% chance to lower the target's accuracy by 1.",
+	},
+	leechlife: {
+		inherit: true,
+		pp: 15,
+	},
+	lowsweep: {
+		inherit: true,
+		secondary: undefined,
+		boosts: {spe: -1},
+	},
+	lusterpurge: {
+		inherit: true,
+		basePower: 70,
+	},
+	magicroom: {
+		inherit: true,
+		priority: -7,
+	},
+	magmastorm: {
+		inherit: true,
+		basePower: 120,
+	},
+	meanlook: {
+		inherit: true,
+		flags: {reflectable: 1, mirror: 1, metronome: 1, protect: 1},
+	},
+	megadrain: {
+		inherit: true,
+		basePower: 60,
+	},
+	meteormash: {
+		inherit: true,
+		accuracy: 85,
+	},
+	milkdrink: {
+		inherit: true,
+		pp: 10,
+	},
+	mistball: {
+		inherit: true,
+		basePower: 70,
+	},
+	moonblast: {
+		inherit: true,
+		secondary: {chance: 10, boosts: {spa: -1}},
+		shortDesc: "10% chance to lower the target's Sp. Atk by 1.",
+	},
+	naturepower: {
+		inherit: true,
+		onTryHit(target, pokemon) {
+			this.actions.useMove('triattack', pokemon, {target});
+			return null;
+		},
+		shortDesc: "Uses Tri Attack.",
+	},
+	nuzzle: {
+		inherit: true,
+		secondary: undefined,
+		status: 'par',
+	},
+	outrage: {
+		inherit: true,
+		pp: 15,
+	},
+	petalblizzard: {
+		inherit: true,
+		category: "Special",
+	},
+	pinmissile: {
+		inherit: true,
+		accuracy: 85,
+	},
+	playnice: {
+		inherit: true,
+		flags: {mirror: 1, bypasssub: 1, metronome: 1, snatch: 1},
+	},
+	poisonfang: {
+		inherit: true,
+		secondary: {chance: 30, status: 'tox'},
+		shortDesc: "30% chance to badly poison the target.",
+	},
+	poisongas: {
+		inherit: true,
+		accuracy: 80,
+	},
+	poweruppunch: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, snatch: 1},
+	},
+	protect: {
+		inherit: true,
+		condition: {
+			...Base.protect.condition,
+			onSourceModifyDamage(damage, source, target, move) {
+				if (move.id === 'starburst') return this.chainModify(0.5);
+			},
+		},
+	},
+	psychoshift: {
+		inherit: true,
+		accuracy: 90,
+	},
+	ragepowder: {
+		inherit: true,
+		priority: 3,
+	},
+	recover: {
+		inherit: true,
+		pp: 10,
+	},
+	rest: {
+		inherit: true,
+		pp: 10,
+	},
+	rocktomb: {
+		inherit: true,
+		pp: 10,
+		accuracy: 80,
+	},
+	roost: {
+		inherit: true,
+		pp: 10,
+	},
+	sacredsword: {
+		inherit: true,
+		pp: 20,
+	},
+	shoreup: {
+		inherit: true,
+		pp: 10,
+	},
+	skullbash: {
+		inherit: true,
+		basePower: 100,
+		pp: 15,
+	},
+	shelltrap: {
+		inherit: true,
+		target: "scripted",
+		condition: {
+			duration: 1,
+			onStart(pokemon) {
+				this.add('-singleturn', pokemon, 'move: Shell Trap');
+			},
+			onDamagingHit(damage, target, source, move) {
+				if (!target.isAlly(source) && move.category === 'Physical') {
+					this.effectState.gotHit = true;
+					this.effectState.slot = source.getSlot();
+				}
+			},
+			onRedirectTargetPriority: -1,
+			onRedirectTarget(target, source, source2, move) {
+				if (move.id !== 'shelltrap' || source !== this.effectState.target || !this.effectState.slot) return;
+				return this.getAtSlot(this.effectState.slot);
+			},
+		},
+		shortDesc: "Hits the last foe to strike the user physically this turn.",
+	},
+	slackoff: {
+		inherit: true,
+		pp: 10,
+	},
+	soak: {
+		inherit: true,
+		accuracy: true,
+	},
+	softboiled: {
+		inherit: true,
+		pp: 10,
+	},
+	sparklingaria: {
+		inherit: true,
+		target: "normal",
+	},
+	submission: {
+		inherit: true,
+		pp: 25,
+	},
+	swagger: {
+		inherit: true,
+		accuracy: 90,
+	},
+	swordsdance: {
+		inherit: true,
+		pp: 30,
+	},
+	tailwind: {
+		inherit: true,
+		pp: 30,
+	},
+	teleport: {
+		inherit: true,
+		priority: 0,
+		selfSwitch: false,
+		onTry: false,
+		shortDesc: "Fails in a Trainer battle.",
+	},
+	thief: {
+		inherit: true,
+		pp: 10,
+	},
+	topsyturvy: {
+		inherit: true,
+		accuracy: 100,
+	},
+	trickortreat: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, allyanim: 1, metronome: 1, snatch: 1},
+	},
+	venomdrench: {
+		inherit: true,
+		target: "normal",
+	},
+	vinewhip: {
+		inherit: true,
+		pp: 15,
+	},
+	waterpulse: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, distance: 1, metronome: 1},
+	},
+	watershuriken: {
+		inherit: true,
+		category: "Physical",
+	},
+	whirlwind: {
+		inherit: true,
+		accuracy: 100,
+		flags: {reflectable: 1, mirror: 1, bypasssub: 1, allyanim: 1, metronome: 1, noassist: 1, failcopycat: 1, wind: 1, protect: 1},
+	},
+	wonderroom: {
+		inherit: true,
+		priority: -7,
 	},
 
 	// Additions
@@ -323,28 +724,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0, 
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		basePowerCallback(pokemon, target, move) {
-			if (!pokemon.volatiles['papercut'] || move.hit === 1) {
-				pokemon.addVolatile('papercut');
-			}
-			const bp = this.clampIntRange(move.basePower * pokemon.volatiles['papercut'].multiplier, 1, 160);
-			this.debug('BP: ' + bp);
-			return bp;
+			return move.basePower * (pokemon.volatiles['furycutter']?.multiplier || 1);
+		},
+		self: {
+			volatileStatus: 'furycutter',
 		},
 		target: "normal",
-		condition: {
-			duration: 2,
-			onStart() {
-				this.effectState.multiplier = 1;
-			},
-			onRestart() {
-				if (this.effectState.multiplier < 4) {
-					this.effectState.multiplier <<= 1;
-				}
-				this.effectState.duration = 2;
-			},
-		},
-		desc: "Power doubles with each successful hit, up to a maximum of 160 power. The power is reset if this move misses or another move is used.",
-		shortDesc: "Power doubles with each hit, up to 160.",
+		shortDesc: "Power doubles with each hit, up to 240.",
 	},
 	hotchilipepper: { 
 		num: 0, 
@@ -364,8 +750,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		desc: "Has a 30% chance to burn the target.",
 		shortDesc: "30% chance to burn the target.",
 	},
-	bremandrhapsody: { // The more bremand the stronger the move, but not coded into the gamae
-		num: 0, 
+	bremandrhapsody: {
+		num: 0,
+		isNonstandard: "Custom",
 		type: "Sound", 
 		accuracy: 100, 
 		basePower: 35, 
@@ -441,9 +828,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Noise Burst", 
 		pp: 5, 
 		priority: 0, 
-		flags: {protect: 1, mirror: 1, sound: 1, bypasssub: 1, cantusetwice: 1, metronome: 1},
+		flags: {protect: 1, mirror: 1, sound: 1, bypasssub: 1, recharge: 1, metronome: 1},
 		target: "normal", 
-		shortDesc: "Cannot be selected the turn after it's used.",
+		self: {
+			volatileStatus: 'mustrecharge',
+		},
+		shortDesc: "User cannot move next turn.",
 	},
 	perfectglare: { 
 		num: 0, 
@@ -456,10 +846,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 1, 
 		flags: {protect: 1, reflectable: 1, mirror: 1, metronome: 1},
 		target: "normal", 
-		secondary: {
-			chance: 100,
-			status: 'par',
-		},
+		status: 'par',
 		desc: "Usually goes first. Paralyzes the target.",
 		shortDesc: "Usually goes first. Paralyzes the target.",
 	},
@@ -516,7 +903,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0, 
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		target: "normal", 
-		recoil: [33,100],
+		recoil: [1, 3],
 		desc: "If the target lost HP, the user takes recoil damage equal to 1/3 the HP lost by the target, rounded half up, but not less than 1 HP.",
 		shortDesc: "Has 1/3 recoil.",
 	},
@@ -589,8 +976,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		target: "normal", 
 		volatileStatus: 'partiallytrapped',
-		desc: "Prevents the target from switching for four or five turns (seven turns if the user is holding Grip Claw). Causes damage to the target equal to 1/8 of its maximum HP (1/6 if the user is holding Binding Band), rounded down, at the end of each turn during effect. The target can still switch out if it is holding Shed Shell or uses Baton Pass, Flip Turn, Parting Shot, Shed Tail, Teleport, U-turn, or Volt Switch. The effect ends if either the user or the target leaves the field, or if the target uses Mortal Spin, Rapid Spin, or Substitute successfully. This effect is not stackable or reset by using this or another binding move.",
-		shortDesc: "Traps and damages the target for 4-5 turns.",
+		desc: "Traps the target for 4-5 turns, or 5 with Grip Claw. Until released, the target loses 1/16 of its maximum HP per turn, or 1/8 with Binding Band.",
+		shortDesc: "Traps the target for 4-5 turns.",
 	},
 	tidaldragoon: { 
 		num: 0, 
@@ -604,7 +991,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, mirror: 1, pulse: 1},
 		target: "normal", 
 		multihit: [2, 5],
-		desc: "Hits two to five times. Has a 35% chance to hit two or three times and a 15% chance to hit four or five times. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times.",
+		onModifyMove(move, pokemon) {
+			move.multihit = pokemon.hasAbility('skilllink') ? 5 : this.sample([2, 2, 3, 3, 4, 5]);
+		},
+		desc: "Hits two to five times. Two and three hits are each twice as likely as four or five hits. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times.",
 		shortDesc: "Hits 2-5 times in one turn.",
 	},
 	darkeningbolt: { 
@@ -638,14 +1028,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0, 
 		flags: {protect: 1, reflectable: 1, mirror: 1, sound: 1, bypasssub: 1},
 		target: "allAdjacentFoes",
-		secondary: {
-			chance: 100,
-			boosts: {
-				spd: -2,
-			},
-		},
-		desc: "Has a 100% chance to lower the target's Sp. Defense by 2 stages.",
-		shortDesc: "100% chance to lower the foe(s) Sp. Defense by 2.",
+		boosts: {spd: -2},
+		desc: "Lowers the target's Sp. Defense by 2 stages.",
+		shortDesc: "Lowers foes' Sp. Defense by 2.",
 	},
 	discofever: { 
 		num: 0, 
@@ -656,12 +1041,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Disco Fever", 
 		pp: 10, 
 		priority: 0, 
-		flags: {protect: 1, reflectable: 1, mirror: 1, metronome: 1},
+		flags: {protect: 1, reflectable: 1, mirror: 1, sound: 1, bypasssub: 1, metronome: 1},
 		target: "normal", 
-		secondary: {
-			chance: 100,
-			volatileStatus: 'confusion',
-		},
+		volatileStatus: 'confusion',
 		desc: "Causes the target to become confused.",
 		shortDesc: "Confuses the target.",
 	},
@@ -676,10 +1058,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0, 
 		flags: {protect: 1, reflectable: 1, mirror: 1, sound: 1, bypasssub: 1, metronome: 1},
 		target: "normal", 
-		secondary: {
-			chance: 100,
-			status: 'par',
-		},
+		status: 'par',
 		desc: "Paralyzes the target.",
 		shortDesc: "Paralyzes the target.",
 	},
@@ -762,9 +1141,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		target: "normal", 
 		willCrit: true,
 		desc: "This move is always a critical hit unless the target is under the effect of Lucky Chant or has the Battle Armor or Shell Armor Abilities. This move does not check accuracy.",
-		shortDesc: "Always results in a critical hit. This mvoe does not check accuracy.",
+		shortDesc: "Always results in a critical hit. This move does not check accuracy.",
 	},
-	starburst: { // Needs tooltip
+	starburst: {
 		num: 0, 
 		type: "Fairy", 
 		accuracy: 90, 
@@ -773,25 +1152,26 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Star Burst", 
 		pp: 5, 
 		priority: 0, 
-		flags: {mirror: 1, cantusetwice: 1},
-		onModifyMove(move, pokemon) {
-			if (pokemon.getStat('atk', false, true) > pokemon.getStat('spa', false, true)) move.category = 'Physical';
+		flags: {mirror: 1},
+		onModifyMove(move, pokemon, target) {
+			if (!target) return;
+			let physical = pokemon.getStat('atk') / target.getStat('def');
+			const special = pokemon.getStat('spa') / target.getStat('spd');
+			if (pokemon.status === 'brn' && !pokemon.hasAbility('guts')) physical /= 2;
+			if (physical > special) move.category = 'Physical';
 		},
-		onModifyType(move, pokemon, target) {
-			switch (pokemon.species.baseSpecies) { // Requires these to be base species and the others forms
-				case 'Trishout':
-					move.type = 'Sound';
-					break;
-				case 'Shulong':
-					move.type = 'Dragon';
-					break;
-				default:
-					move.type = 'Fairy';
-				}
+		onModifyType(move, pokemon) {
+			if (pokemon.species.baseSpecies === 'Trishout') {
+				move.type = 'Sound';
+				move.flags.sound = 1;
+				move.flags.bypasssub = 1;
+			} else if (pokemon.species.baseSpecies === 'Shulong') {
+				move.type = 'Dragon';
+			}
 		},
-		target: "normal", 
-		desc: "This move becomes a physical attack if the user's Attack is greater than its Special Attack, including stat stage changes. This move and its effects ignore the Abilities of other Pokemon. This move's type depends on the user's species. This move will be Sound-type if the user is Trishout, Dragon-type if the user is Shulong.",
-		shortDesc: "Physical if user's Atk > Sp. Atk. Ignores Abilities. Sound-type if Trishout, Dragon-type if Shulong, otherwise Fairy-type",
+		target: "normal",
+		desc: "Uses the stronger attacking category against the target. Sound type for Trishout, Dragon type for Shulong, and Fairy type otherwise. Deals half damage through Protect.",
+		shortDesc: "Varies by user. Hits through Protect for half damage.",
 	},
 	firekunai: { 
 		num: 0, 
@@ -802,14 +1182,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Fire Kunai", 
 		pp: 10, 
 		priority: 1, 
-		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+		flags: {contact: 1, protect: 1, mirror: 1, defrost: 1, metronome: 1},
 		target: "normal", 
-		thawsTarget: true,
 		willCrit: true,
 		desc: "Will always result in a critical hit. Thaws user.",
 		shortDesc: "Nearly always goes first. Always crits. Thaws user.",
 	},
-	xtransform: { //in Pokemon.ts
+	xtransform: {
 		num: 0, 
 		type: "Normal", 
 		accuracy: true, 
@@ -820,13 +1199,50 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0, 
 		flags: {allyanim: 1, failencore: 1, noassist: 1, failcopycat: 1, failmimic: 1, failinstruct: 1},
 		target: "self",
-		onHit(target, pokemon) {
-			if (!pokemon.xtransformInto(target)) {
-				return false;
+		onHit(pokemon, source, move) {
+			if (pokemon.transformed) return false;
+			let species = this.sample([
+				'elekidx', 'electabuzzx', 'electaburst', 'spiritombx', 'carvanhax', 'sharpedox', 'pyukumukux', 'pikachux',
+				'joltikx', 'galvantulax', 'smearglex', 'chientilly', 'gastlyx', 'haunterx', 'gengarx', 'yamaskx', 'cofagrigusx',
+				'ponytax', 'rapidashx', 'cacneax', 'cacturnex', 'swirlixx', 'slurpuffx', 'budewx', 'roseliax', 'roseradex',
+				'mareaniex', 'toxapexx', 'greninjax', 'aegislashx', 'tapufinix', 'tapulelex', 'tapukokox', 'tapubulux',
+				'dragaliskx', 'shyleonx', 'trishoutx', 'shulongx',
+			]);
+			if (species === 'pikachux' && this.randomChance(1, 2)) species = 'pikachufx';
+			if (!pokemon.formeChange(species, move)) return false;
+			pokemon.transformed = true;
+			pokemon.removeVolatile('disable');
+			const stats = this.spreadModify(pokemon.species.baseStats, {
+				...pokemon.set,
+				nature: this.sample(this.dex.natures.all()).name,
+				evs: {hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0},
+				ivs: {hp: 0, atk: this.random(32), def: this.random(32), spa: this.random(32), spd: this.random(32), spe: this.random(32)},
+			});
+			let stat: StatIDExceptHP;
+			for (stat in pokemon.storedStats) pokemon.storedStats[stat] = stats[stat];
+			const moves = [];
+			const learnset = this.dex.species.getLearnsetData(pokemon.species.id).learnset!;
+			for (const id in learnset) {
+				let level = 0;
+				for (const method of learnset[id as IDEntry]) {
+					if (method[1] !== 'L') continue;
+					const learned = Number(method.slice(2));
+					if (learned <= pokemon.level && learned > level) level = learned;
+				}
+				if (level) moves.push({id, level});
 			}
-		}, 
-		desc: "User transforms into a random X Pokémon. It will select a random ability from that species, and pick the last four moves it can learn by level. The IVs, EVs, and Nature remain that of the user.",
-		shortDesc: "User transforms into a random X Pokémon."
+			moves.sort((a, b) => a.level - b.level);
+			pokemon.moveSlots = [];
+			for (const slot of moves.slice(-4)) {
+				const learned = this.dex.moves.get(slot.id);
+				const pp = Math.min(learned.pp, 5);
+				pokemon.moveSlots.push({
+					move: learned.name, id: learned.id, pp, maxpp: pp, target: learned.target, disabled: false, used: false, virtual: true,
+				});
+			}
+		},
+		desc: "The user transforms into a random X Pokemon at its level, keeping its HP, Ability and stat changes. It gains the last four level-up moves of that Pokemon with up to 5 PP each.",
+		shortDesc: "Transforms into a random X Pokemon.",
 	},
 	acidrain: {
 		num: 0, 
@@ -837,11 +1253,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Acid Rain", 
 		pp: 10, 
 		priority: 0, 
-		flags: {metronome: 1},
+		flags: {mirror: 1, metronome: 1},
 		target: "all",
-		weather: 'AcidRain',
-		desc: "For 5 turns, the weather becomes Acid Rain. At the end of each turn except the last, all active Pokemon lose 1/10 of their maximum HP, rounded down, unless they are a Water, or Poison type, or have the Magic Guard, or Overcoat Abilities. Fails if the current weather is Acid Rain.",
-		shortDesc: "For 5 turns, a acid rain falls.",
+		pseudoWeather: 'acidrain',
+		desc: "At the end of each turn, all active Pokemon lose 1/10 of their maximum HP unless they are Water or Poison type. Lasts until removed by Defog.",
+		shortDesc: "Damages non-Water, non-Poison types each turn.",
 	},
 	dragonendurance: {
 		num: 0, 
@@ -852,31 +1268,30 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Dragon Endurance", 
 		pp: 15, 
 		priority: 0, 
-		flags: {snatch: 1, metronome: 1},
-		sideCondition: 'dragonendurance',
+		flags: {metronome: 1},
+		volatileStatus: 'dragonendurance',
 		condition: {
 			duration: 5,
+			noCopy: true,
+			onStart(pokemon) {
+				this.add('-start', pokemon, 'move: Dragon Endurance');
+			},
+			onRestart() {
+				this.effectState.duration = 5;
+			},
 			onAnyModifyDamage(damage, source, target, move) {
-				if (target !== source && this.effectState.target.hasAlly(target) && ['Electric', 'Fire', 'Water', 'Grass'].includes(move.type)) {
-					if (!target.getMoveHitData(move).crit && !move.infiltrates) {
-						this.debug('Dragon Endurance weaken');
-						if (this.activePerHalf > 1) return this.chainModify([2732, 4096]);
-						return this.chainModify(0.5);
-					}
+				if (!['Electric', 'Fire', 'Water', 'Grass'].includes(move.type)) return;
+				if (target.side.allies().find(p => p.volatiles['dragonendurance']) === this.effectState.target) {
+					return this.chainModify(0.5);
 				}
 			},
-			onSideStart(side) {
-				this.add('-sidestart', side, 'Dragon Endurance');
-			},
-			onSideResidualOrder: 26,
-			onSideResidualSubOrder: 1,
-			onSideEnd(side) {
-				this.add('-sideend', side, 'Dragon Endurance');
+			onEnd(pokemon) {
+				this.add('-end', pokemon, 'move: Dragon Endurance');
 			},
 		},
-		target: "allySide",
-		desc: "For 5 turns, the user and its party members take 0.5x (0.66x if more than one Pokémon are active on this side) damage from Electric, Fire, Water, or Grass type attacks. Fails if the effect is already active on the user's side.",
-		shortDesc: "For 5 turns, allies gain Dragon-type resistances.",
+		target: "self",
+		desc: "For 5 turns or until the user leaves the field, the user's side takes half damage from Electric, Fire, Water, and Grass attacks.",
+		shortDesc: "Halves Electric/Fire/Water/Grass damage for 5 turns.",
 	},
 	velvetscales: {
 		num: 0, 
@@ -887,7 +1302,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Velvet Scales", 
 		pp: 20, 
 		priority: 0, 
-		flags: {snatch: 1, metronome: 1},
+		flags: {reflectable: 1, metronome: 1},
 		target: "foeSide",
 		sideCondition: 'velvetscales',
 		condition: {
@@ -895,17 +1310,20 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onSideStart(side) {
 				this.add('-sidestart', side, 'move: Velvet Scales');
 			},
-			onEntryHazard(pokemon) {
-				if (pokemon.hasItem('heavydutyboots') || pokemon.hasAbility('magicguard')) return; //Magic Guard blocks this for some reason
-				if (pokemon.getStat('def', false, true) < pokemon.getStat('spd', false, true)) {
-					this.boost({def: -1}, pokemon, null, null, true);
+			onSwitchIn(pokemon) {
+				if (pokemon.hasItem('heavydutyboots') || pokemon.hasAbility('magicguard')) return;
+				this.add('-activate', pokemon, 'move: Velvet Scales');
+				const def = pokemon.storedStats.def;
+				const spd = pokemon.storedStats.spd;
+				if (def < spd || (def === spd && this.randomChance(1, 2))) {
+					this.boost({def: -1}, pokemon, pokemon.side.foe.active[0], this.dex.getActiveMove('velvetscales'));
 				} else {
-					this.boost({spd: -1}, pokemon, null, null, true)
+					this.boost({spd: -1}, pokemon, pokemon.side.foe.active[0], this.dex.getActiveMove('velvetscales'));
 				}
 			},
 		},
 		desc: "Sets up a hazard on the opposing side of the field, lowering the lowest defense stat of the Pokémon switching in. Fails if the effect is already active on the opposing side. Can be removed from the opposing side if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog.",
-		shortDesc: "Lower's foe's lowest defense on switch-in.",
+		shortDesc: "Lowers foe's lowest defense on switch-in.",
 	},
 	hawthorns: {
 		num: 0, 
@@ -916,7 +1334,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Hawthorns", 
 		pp: 15, 
 		priority: 0, 
-		flags: {snatch: 1, metronome: 1},
+		flags: {mirror: 1, metronome: 1},
 		target: "allySide", 
 		sideCondition: 'hawthorns',
 		condition: {
@@ -927,12 +1345,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onResidualOrder: 5,
 			onResidualSubOrder: 4,
 			onResidual(pokemon) {
-				this.heal(pokemon.baseMaxhp / 10);
+				const heal = Math.floor(pokemon.baseMaxhp / 10);
+				this.heal(pokemon.hasItem('bigroot') ? Math.floor(heal * 1.3) : heal, pokemon);
 			},
 		},
-		
-		desc: "Sets up a hazard on the user's side of the field, healing the user and allies for 1/10 of their max HP every turn. Fails if the effect is already active on the user's side. Can be removed from the user's side if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog.",
-		shortDesc: "Heals user for 1/10 max HP every turn.",
+		desc: "Active Pokemon on the user's side recover 1/10 of their maximum HP each turn. Big Root increases the holder's healing by 30%.",
+		shortDesc: "Heals the user's side by 1/10 max HP each turn.",
 	},
 	scorchedashes: {
 		num: 0, 
@@ -951,17 +1369,20 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onSideStart(side) {
 				this.add('-sidestart', side, 'move: Scorched Ashes');
 			},
-			onEntryHazard(pokemon) {
-				if (pokemon.hasItem('heavydutyboots') || pokemon.hasAbility('magicguard')) return; //Magic Guard blocks this for some reason
-				if (pokemon.getStat('atk', false, true) > pokemon.getStat('spa', false, true)) {
-					this.boost({atk: -1}, pokemon, null, null, true);
+			onSwitchIn(pokemon) {
+				if (pokemon.hasItem('heavydutyboots') || pokemon.hasAbility('magicguard')) return;
+				this.add('-activate', pokemon, 'move: Scorched Ashes');
+				const atk = pokemon.storedStats.atk;
+				const spa = pokemon.storedStats.spa;
+				if (atk > spa || (atk === spa && this.randomChance(1, 2))) {
+					this.boost({atk: -1}, pokemon, pokemon.side.foe.active[0], this.dex.getActiveMove('scorchedashes'));
 				} else {
-					this.boost({spa: -1}, pokemon, null, null, true)
+					this.boost({spa: -1}, pokemon, pokemon.side.foe.active[0], this.dex.getActiveMove('scorchedashes'));
 				}
 			},
 		},
 		desc: "Sets up a hazard on the opposing side of the field, lowering the highest attacking stat of the Pokémon switching in. Fails if the effect is already active on the opposing side. Can be removed from the opposing side if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog.",
-		shortDesc: "Lower's foe's highest attack stat on switch-in.",
+		shortDesc: "Lowers foe's highest attack stat on switch-in.",
 	},
 	benevolence: {
 		num: 0, 
@@ -976,10 +1397,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		target: "allySide", 
 		sideCondition: 'benevolence',
 		condition: {
-			duration: 6,
+			durationCallback() {
+				return this.random(3, 6);
+			},
 			onTryHealPriority: 1,
-			onTryHeal(damage, target, source, effect) {
-					return this.chainModify([6144, 4096]);
+			onTryHeal(damage) {
+				return Math.floor(damage * 1.5);
 			},
 			onSideStart(side) {
 				this.add('-sidestart', side, 'move: Benevolence');
@@ -990,10 +1413,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-sideend', side, 'move: Benevolence');
 			},
 		},
-		desc: "For 6 turns, the user and its party members' healing is boosted 1.5x. Fails if the effect is already active on the user's side.",
-		shortDesc: "For 6 turns, allies' healing is boosted 1.5x.",
+		desc: "For 3-5 turns, the user and its party members' healing is boosted 1.5x. Fails if the effect is already active on the user's side.",
+		shortDesc: "For 3-5 turns, allies' healing is boosted 1.5x.",
 	},
-	cheering: { //grants ally +2 prio (TEST)
+	cheering: {
 		num: 0, 
 		type: "Sound", 
 		accuracy: true, 
@@ -1004,23 +1427,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 4, 
 		flags: {mirror: 1, metronome: 1, sound: 1, bypasssub: 1},
 		target: "adjacentAlly",
-		sideCondition: 'cheering',
+		volatileStatus: 'cheering',
 		condition: {
-			duration: 2,
-			onSideStart(side, source) {
-				this.add('-sidestart', side, 'move: Cheering');
+			duration: 1,
+			onStart(pokemon) {
+				this.add('-activate', pokemon, 'move: Cheering');
 			},
-			onModifyPriority(priority, source, target, move) {
+			onModifyPriority(priority) {
 				return priority + 2;
 			},
-			onSideResidualOrder: 26,
-			onSideResidualSubOrder: 5,
-			onSideEnd(side) {
-				this.add('-sideend', side, 'move: Cheering');
-			},
 		},
-		desc: "For 2 turns, the target has its Priority increased by 2. Fails if this move is already in effect for the user's side.",
-		shortDesc: "For 2 turns, target get +2 Priority.",
+		shortDesc: "Raises an ally's move priority by 2 this turn.",
 	},
 	magicwall: {
 		num: 0, 
@@ -1031,31 +1448,30 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Magic Wall", 
 		pp: 15, 
 		priority: 0, 
-		flags: {snatch: 1, metronome: 1},
-		sideCondition: 'magicwall',
+		flags: {metronome: 1},
+		volatileStatus: 'magicwall',
 		condition: {
 			duration: 5,
+			noCopy: true,
+			onStart(pokemon) {
+				this.add('-start', pokemon, 'move: Magic Wall');
+			},
+			onRestart() {
+				this.effectState.duration = 5;
+			},
 			onAnyModifyDamage(damage, source, target, move) {
-				if (target !== source && this.effectState.target.hasAlly(target) && ['Dragon', 'Fighting', 'Bug', 'Dark'].includes(move.type)) {
-					if (!target.getMoveHitData(move).crit && !move.infiltrates) {
-						this.debug('Magic Wall weaken');
-						if (this.activePerHalf > 1) return this.chainModify([2732, 4096]);
-						return this.chainModify(0.5);
-					}
+				if (!['Dragon', 'Fighting', 'Bug', 'Dark'].includes(move.type)) return;
+				if (target.side.allies().find(p => p.volatiles['magicwall']) === this.effectState.target) {
+					return this.chainModify(0.5);
 				}
 			},
-			onSideStart(side) {
-				this.add('-sidestart', side, 'Magic Wall');
-			},
-			onSideResidualOrder: 26,
-			onSideResidualSubOrder: 1,
-			onSideEnd(side) {
-				this.add('-sideend', side, 'Magic Wall');
+			onEnd(pokemon) {
+				this.add('-end', pokemon, 'move: Magic Wall');
 			},
 		},
-		target: "allySide",
-		desc: "For 5 turns, the user and its party members take 0.5x (0.66x if more than one Pokémon are active on this side) damage from Dragon, Fighting, Bug, or Dark type attacks. Fails if the effect is already active on the user's side.",
-		shortDesc: "For 5 turns, allies gain Fairy-type resistances.",
+		target: "self",
+		desc: "For 5 turns or until the user leaves the field, the user's side takes half damage from Dragon, Fighting, Bug, and Dark attacks.",
+		shortDesc: "Halves Dragon/Fighting/Bug/Dark damage for 5 turns.",
 	},
 	soundbarrier: {
 		num: 0, 
@@ -1066,33 +1482,32 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Sound Barrier", 
 		pp: 15, 
 		priority: 0, 
-		flags: {snatch: 1, metronome: 1},
-		sideCondition: 'soundbarrier',
+		flags: {sound: 1, bypasssub: 1, metronome: 1},
+		volatileStatus: 'soundbarrier',
 		condition: {
 			duration: 5,
+			noCopy: true,
+			onStart(pokemon) {
+				this.add('-start', pokemon, 'move: Sound Barrier');
+			},
+			onRestart() {
+				this.effectState.duration = 5;
+			},
 			onAnyModifyDamage(damage, source, target, move) {
-				if (target !== source && this.effectState.target.hasAlly(target) && ['Flying', 'Water', 'Fairy'].includes(move.type)) {
-					if (!target.getMoveHitData(move).crit && !move.infiltrates) {
-						this.debug('Sound Barrier weaken');
-						if (this.activePerHalf > 1) return this.chainModify([2732, 4096]);
-						return this.chainModify(0.5);
-					}
+				if (!['Flying', 'Water', 'Fairy'].includes(move.type)) return;
+				if (target.side.allies().find(p => p.volatiles['soundbarrier']) === this.effectState.target) {
+					return this.chainModify(0.5);
 				}
 			},
-			onSideStart(side) {
-				this.add('-sidestart', side, 'Sound Barrier');
-			},
-			onSideResidualOrder: 26,
-			onSideResidualSubOrder: 1,
-			onSideEnd(side) {
-				this.add('-sideend', side, 'Sound Barrier');
+			onEnd(pokemon) {
+				this.add('-end', pokemon, 'move: Sound Barrier');
 			},
 		},
-		target: "allySide",
-		desc: "For 5 turns, the user and its party members take 0.5x (0.66x if more than one Pokémon are active on this side) damage from Flying, Fairy, or Water type attacks. Fails if the effect is already active on the user's side.",
-		shortDesc: "For 5 turns, allies gain Sound-type resistances.",
+		target: "self",
+		desc: "For 5 turns or until the user leaves the field, the user's side takes half damage from Flying, Water, and Fairy attacks.",
+		shortDesc: "Halves Flying/Water/Fairy damage for 5 turns.",
 	},
-	flavortest: { // Heals for 1/10th, fucking weirdo
+	flavortest: {
 		num: 0, 
 		type: "Fairy", 
 		accuracy: 100, 
@@ -1105,13 +1520,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onEffectiveness(typeMod, target, type, move) {
 			return typeMod + this.dex.getEffectiveness('Ice', type);
 		},
-		drain: [1, 10],
-		target: "normal", 
-		desc: "The user recovers 1/10 the HP lost by the target, rounded half up. If Big Root is held by the user, the HP recovered is 1.3x normal, rounded half down. This move combines Flying in its type effectiveness against the target. Damage doubles and no accuracy check is done if the target has used Minimize while active.",
-		shortDesc: "User recovers 10% of the damage dealt. Combines Flying in its type effectiveness.",
+		onAfterHit(target, source) {
+			const heal = Math.floor((source.lastDamage + 1) / 10);
+			this.heal(heal, source, target, 'drain');
+		},
+		target: "normal",
+		desc: "The user recovers 1/10 of the damage dealt. Combines Fairy and Ice type effectiveness. Always hits and deals double damage against a target that used Minimize.",
+		shortDesc: "Fairy and Ice effectiveness. Drains 10% of damage.",
 	},
 	divinejudgement: {
-		num: 0, 
+		num: 0,
+		isNonstandard: "Custom",
 		type: "Normal", 
 		accuracy: 100, 
 		basePower: 255, 
@@ -1157,8 +1576,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0, 
 		flags: {contact: 1, protect: 1, mirror: 1, punch: 1, metronome: 1},
 		onModifyType(move, pokemon, target) {
-			const item = pokemon.getItem();
-			switch (item.id) {
+			if (pokemon.ignoringItem()) return;
+			switch (pokemon.item) {
 				case 'smoothrock':
 					move.type = 'Electric';
 					break;
@@ -1183,19 +1602,22 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		shortDesc: "Type varies based on the held item.",
 	},
 	abguillotine: {
-		num: 12,
+		num: 0,
+		isNonstandard: "Custom",
 		accuracy: 100,
+		alwaysHit: true,
 		basePower: 0,
 		category: "Physical",
 		name: "ABGuillotine",
-		pp: 5,
+		pp: 20,
 		priority: 0,
-		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
-		ohko: true,
+		flags: {contact: 1, protect: 1, mirror: 1},
+		damageCallback(pokemon, target) {
+			return target.maxhp;
+		},
 		target: "normal",
 		type: "Steel",
-		desc: "Deals damage to the target equal to the target's maximum HP. Ignores accuracy and evasiveness modifiers. This attack's accuracy is equal to (user's level - target's level + 30)%, and fails if the target is at a higher level. Pokemon with the Sturdy Ability are immune.",
-		shortDesc: "OHKOs the target. Fails if user is a lower level.",
+		shortDesc: "Deals damage equal to the target's maximum HP.",
 	},
 };
 const moves = new Set(Object.values(Learnsets).flatMap(entry => Object.keys(entry.learnset || {})));

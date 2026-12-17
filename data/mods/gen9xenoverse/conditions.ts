@@ -6,23 +6,34 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 			return this.chainModify(1.5);
 		},
 	},
+	partiallytrapped: {
+		inherit: true,
+		durationCallback(target, source) {
+			if (source?.hasItem('gripclaw')) return 5;
+			return this.random(4, 6);
+		},
+		onResidual(pokemon) {
+			const source = this.effectState.source;
+			if (!source.isActive || !source.hp || !source.activeTurns) {
+				pokemon.removeVolatile('partiallytrapped');
+				return;
+			}
+			this.directDamage(pokemon.baseMaxhp / (source.hasItem('bindingband') ? 8 : 16), pokemon, source);
+		},
+	},
 	acidrain: {
 		name: 'Acid Rain',
-		effectType: 'Weather',
-		duration: 5,
-		onFieldStart(field, source, effect) {
-				this.add('-weather', 'Acid Rain');
+		onFieldStart() {
+			this.add('-fieldstart', 'move: Acid Rain');
 		},
-		onFieldResidualOrder: 1,
+		onFieldResidualOrder: 8,
 		onFieldResidual() {
-			this.add('-weather', 'Acid Rain', '[upkeep]');
-			if (this.field.isWeather('acidrain')) this.eachEvent('Weather');
-		},
-		onWeather(target) {
-			this.damage(target.baseMaxhp / 10);
+			for (const pokemon of this.getAllActive()) {
+				if (!pokemon.hasType(['Water', 'Poison'])) this.directDamage(pokemon.baseMaxhp / 10, pokemon);
+			}
 		},
 		onFieldEnd() {
-			this.add('-weather', 'none');
+			this.add('-fieldend', 'move: Acid Rain');
 		},
 	},
 	bidoof: {
