@@ -1206,23 +1206,19 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			swagger: ["9M"],
 			terablast: ["9M"],
 			thunder: ["9M"],
-			thunderbolt: ["9M"],
 			watergun: ["9M"],
 			whirlpool: ["9M"],
 			willowisp: ["9M"],
 			wrap: ["9M"],
 			scald: ["9M"],
 			scaryface: ["9M"],
-			disarmingvoice: ["9M"],
 			chillingwater: ["9M"],
-			drainingkiss: ["9M"],
 			storedpower: ["9M"],
 			nightshade: ["9M"],
 			fling: ["9M"],
 			foulplay: ["9M"],
 			reflect: ["9M"],
 			lightscreen: ["9M"],
-			dazzlinggleam: ["9M"],
 			grassknot: ["9M"],
 			thunderwave: ["9M"],
 			taunt: ["9M"],
@@ -1243,9 +1239,14 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			toxic: ["9M"],
 			weatherball: ["9M"],
 			curse: ["9M"],
-			alluringvoice: ["9M"],
 			psychicnoise: ["9M"],
-			spiritsiphon: ["9M"]
+			spiritsiphon: ["9M"],
+			magicalleaf: ["9M"],
+			powerwhip: ["9M"],
+			vinewhip: ["9M"],
+			ingrain: ["9M"],
+			camouflage: ["9M"],
+			reflecttype: ["9M"]
         }
 	},
 	drifloonkitakami: {
@@ -1287,23 +1288,19 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			swagger: ["9M"],
 			terablast: ["9M"],
 			thunder: ["9M"],
-			thunderbolt: ["9M"],
 			watergun: ["9M"],
 			whirlpool: ["9M"],
 			willowisp: ["9M"],
 			wrap: ["9M"],
 			scald: ["9M"],
 			scaryface: ["9M"],
-			disarmingvoice: ["9M"],
 			chillingwater: ["9M"],
-			drainingkiss: ["9M"],
 			storedpower: ["9M"],
 			nightshade: ["9M"],
 			fling: ["9M"],
 			foulplay: ["9M"],
 			reflect: ["9M"],
 			lightscreen: ["9M"],
-			dazzlinggleam: ["9M"],
 			grassknot: ["9M"],
 			thunderwave: ["9M"],
 			taunt: ["9M"],
@@ -1324,8 +1321,13 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			toxic: ["9M"],
 			weatherball: ["9M"],
 			curse: ["9M"],
-			alluringvoice: ["9M"],
-			psychicnoise: ["9M"]
+			psychicnoise: ["9M"],
+			magicalleaf: ["9M"],
+			powerwhip: ["9M"],
+			vinewhip: ["9M"],
+			ingrain: ["9M"],
+			camouflage: ["9M"],
+			reflecttype: ["9M"]
         }
 	},
 	enchantobra: {
@@ -2426,7 +2428,6 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			teleport: ["9M"],
 			psychicfangs: ["9M"],
 			futuresight: ["9M"],
-			acid: ["9M"],
 			acidarmor: ["9M"],
 			coil: ["9M"],
 			clearsmog: ["9M"],
@@ -2458,17 +2459,12 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			spicyextract: ["9M"],
 			mysticalfire: ["9M"],
 			firefang: ["9M"],
-			firelash: ["9M"],
 			flamethrower: ["9M"],
 			fireblast: ["9M"],
 			willowisp: ["9M"],
-			icefang: ["9M"],
 			frostbreath: ["9M"],
 			haze: ["9M"],
 			mist: ["9M"],
-			mudbomb: ["9M"],
-			mudshot: ["9M"],
-			mudslap: ["9M"],
 			earthpower: ["9M"],
 			spikes: ["9M"],
 			bite: ["9M"],
@@ -2487,6 +2483,11 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			spiritsiphon: ["9M"],
 			extrasensory: ["9M"],
 			soak: ["9M"],
+			earthquake: ["9M"],
+			aquaring: ["9M"],
+			thunderwave: ["9M"],
+			celebrate: ["9M"],
+			helpinghand: ["9M"],
         }
 	},
 	icyall: {
@@ -4520,6 +4521,14 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			protect: ["9M"],
 			substitute: ["9M"],
 			dualwingbeat: ["9M"],
+			acidspray: ["9M"],
+			aircutter: ["9M"],
+			featherdance: ["9M"],
+			fly: ["9M"],
+			gastroacid: ["9M"],
+			mirrormove: ["9M"],
+			pluck: ["9M"],
+			sludge: ["9M"],
         }
 	},
 	premotee: {
@@ -7884,6 +7893,11 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			bodypress: ["9M"],
 			splash: ["9M"],
 			watersport: ["9M"],
+			aurorabeam: ["9M"],
+			icywind: ["9M"],
+			waterfall: ["9M"],
+			mudshot: ["9M"],
+			mudsport: ["9M"],
         }
 	},
 	wallapillar: {
@@ -9484,6 +9498,19 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			stealthrock: ["9M"], 
 			flashcannon: ["9M"], 
 			focusblast: ["9M"], 
+			barrier: ["9M"],
+			confusion: ["9M"],
+			extrasensory: ["9M"],
+			furycutter: ["9M"],
+			gravity: ["9M"],
+			imprison: ["9M"],
+			lunge: ["9M"],
+			magiccoat: ["9M"], 
+			mirrorcoat: ["9M"], 
+			pounce: ["9M"], 
+			psychicterrain: ["9M"], 
+			zenheadbutt: ["9M"], 
+			voltswitch: ["9M"], 
 		}
 	},
 	zorblob: {
@@ -10670,6 +10697,9 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			lastresort: ["9M"],
 			curse: ["9M"],
 			playrough: ["9M"], 
+			reflecttype: ["9M"],
+			snatch: ["9M"],
+			shadowforce: ["9M"], 
 		}
 	},
 	escarphone: {
@@ -11023,7 +11053,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			explosion: ["9M"],
 			firepunch: ["9M"],
 			knockoff: ["9M"],
-			dazzlinggleam: ["9M"],
+			powerwhip: ["9M"],
 			rockthrow: ["9M"],
 			hiddenpower: ["9M"],
 		}
@@ -11098,6 +11128,12 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			flareblitz: ["9M"],
 			irontail: ["9M"],
 			stealthrock: ["9M"],
+			ember: ["9M"],
+			firepunch: ["9M"],
+			heatwave: ["9M"],
+			heavyslam: ["9M"],
+			steelbeam: ["9M"],
+			sunnyday: ["9M"],
 		}
     },
 	arcaspark: {
@@ -11250,6 +11286,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			inferno: ["9M"],
 			firefang: ["9M"],
 			workup: ["9M"],
+			swordsdance: ["9M"],
 		}
 	},
 	catastropede: {
@@ -11343,6 +11380,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			snarl: ["9M"],
 			firefang: ["9M"],
 			workup: ["9M"],
+			swordsdance: ["9M"],
 		}
 	},
 	nweet: {
@@ -12486,6 +12524,8 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			naturepower: ["9M"],
 			hyperbeam: ["9M"],
 			solarbeam: ["9M"], 
+			mimic: ["9M"],
+			rage: ["9M"], 
 		}
 	},
 	slithereina: {
@@ -12631,7 +12671,15 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			megadrain: ["9M"],
 			suckerpunch: ["9M"],
 			spikyshield: ["9M"], 
-			bugbite: ["9M"], 
+			mudslap: ["9M"], 
+			mudbomb: ["9M"], 
+			mudshot: ["9M"], 
+			rockthrow: ["9M"], 
+			dig: ["9M"], 
+			highhorsepower: ["9M"], 
+			powder: ["9M"], 
+			snatch: ["9M"], 
+			switcheroo: ["9M"], 
 		}
 	},
 	ignimask: {
@@ -12915,6 +12963,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			earthquake: ["9M"], 
 			bulldoze: ["9M"], 
 			mudshot: ["9M"], 
+			tripleaxel: ["9M"], 
 		}
 	},
 	galathea: {
@@ -13624,6 +13673,8 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			terablast: ["9M"],
 			burningjealousy: ["9M"],
 			thunderbolt: ["9M"],
+			aurasphere: ["9M"],
+			flamethrower: ["9M"],
 		}
 	},
 	mallowhim: {
@@ -13802,7 +13853,6 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			quickguard: ["9M"],
 			refresh: ["9M"],
 			scald: ["9M"],
-			strangesteam: ["9M"],
 			surf: ["9M"],
 			swift: ["9M"],
 			temperflare: ["9M"],
@@ -13975,6 +14025,11 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			endure: ["9M"],
 			terablast: ["9M"],
 			focuspunch: ["9M"], 
+			focusblast: ["9M"],
+			memento: ["9M"],
+			hyperbeam: ["9M"],
+			gigaimpact: ["9M"],
+			megapunch: ["9M"],
 		}
 	},
 	kinette: {
@@ -14054,6 +14109,9 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			sandstorm: ["9M"],
 			snowscape: ["9M"],
 			sunnyday: ["9M"],
+			superpower: ["9M"],
+			drainpunch: ["9M"],
+			icepunch: ["9M"],
 		}
 	},
 	komodraw: {
@@ -14448,7 +14506,6 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			energyball: ["9M"],
 			headbutt: ["9M"],
 			hornattack: ["9M"],
-			nuzzle: ["9M"],
 			recover: ["9M"],
 			stomp: ["9M"],
 			thunderpunch: ["9M"],
@@ -14607,6 +14664,8 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			trailblaze: ["9M"],
 			weatherball: ["9M"],
 			willowisp: ["9M"],
+			metronome: ["9M"], 
+			swordsdance: ["9M"], 
 		},
 	},
 	wistyxi: {
@@ -15064,6 +15123,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			metronome: ["9M"],
 			mudslap: ["9M"],
 			pounce: ["9M"],
+			psychicnoise: ["9M"],
 			quickattack: ["9M"],
 			raindance: ["9M"],
 			razorwind: ["9M"],
@@ -15288,6 +15348,10 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			whirlpool: ["9M"],
 			workup: ["9M"],
 			xscissor: ["9M"],
+			pounce: ["9M"],
+			signalbeam: ["9M"],
+			skittersmack: ["9M"],
+			waterfall: ["9M"],
 		}
 	},
 	devashtatia: {
@@ -15471,6 +15535,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			whirlpool: ["9M"],
 			zenheadbutt: ["9M"],
 			endure: ["9M"],
+			superpower: ["9M"],
 		}
 	},
 	tempeow: {
@@ -15684,6 +15749,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			wildcharge: ["9M"],
 			xscissor: ["9M"],
 			zapcannon: ["9M"],
+			strengthsap: ["9M"],
 		}
 	},
 	drazen: {
@@ -16053,6 +16119,8 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			toxic: ["9M"],
 			hiddenpower: ["9M"],
 			terablast: ["9M"],
+			throwingknives: ["9M"],
+			meteormash: ["9M"],
 		},
 	},
 	mazetsubo: {
@@ -16134,6 +16202,7 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			teeterdance: ["9M"],
 			thief: ["9M"],
 			thunder: ["9M"],
+			thunderbolt: ["9M"],
 			topsyturvy: ["9M"],
 			torment: ["9M"],
 			toxic: ["9M"],

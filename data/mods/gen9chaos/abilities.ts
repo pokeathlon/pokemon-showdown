@@ -750,6 +750,7 @@ export const Abilities: ModdedAbilityDataTable = {
 				}
 			}
 		},
+		flags: { notrace: 1 },
 		name: "Starfall",
 		shortDesc: "Clears one random hazard on switch-in.",
 		rating: 4,
@@ -1360,17 +1361,17 @@ export const Abilities: ModdedAbilityDataTable = {
 		num: 0,
 		shortDesc: "User's future moves suppress the target's ability and clears their stat changes when they hit.",
 	},
-	cadenza: {
+	cesura: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.flags.sound) {
 				if (!this.boost({ spa: 1 })) {
-					this.add('-immune', target, '[from] ability: Cadenza');
+					this.add('-immune', target, '[from] ability: Cesura');
 				}
 				return null;
 			}
 		},
 		flags: { breakable: 1 },
-		name: "Cadenza",
+		name: "Cesura",
 		rating: 3,
 		num: 0,
 		shortDesc: "This Pokemon is immune to Sound moves; +1 Sp.Atk when hit by one.",
