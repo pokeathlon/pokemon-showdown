@@ -227,8 +227,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	linoone: {
 		inherit: true,
 		cosmeticFormes: ["Linoone-Vortail"],
-		otherFormes: ["Linoone-Mega"],
-		formeOrder: ["Linoone", "Linoone-Mega"],
+		otherFormes: undefined,
+		formeOrder: undefined,
 	},
 	torracat: {
 		inherit: true,
@@ -516,23 +516,6 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	},
 
 	// Additions
-	linoonemega: {
-		num: 264,
-		name: "Linoone-Mega",
-		baseSpecies: "Linoone",
-		forme: "Mega",
-		types: ["Normal"],
-		baseStats: {hp: 50, atk: 195, def: 125, spa: 55, spd: 105, spe: 50},
-		abilities: {0: "Huge Power"},
-		heightm: 0.5,
-		weightkg: 32.5,
-		color: "White",
-		eggGroups: ["Xenoverse"],
-		requiredItem: "Linoonite",
-		tier: "Uber",
-		natDexTier: "Uber",
-		doublesTier: "DUber",
-	},
 	hypnomega: {
 		num: 97,
 		name: "Hypno-Mega",

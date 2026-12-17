@@ -983,17 +983,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		},
 		num: 0,
 	},
-	linoonite: {
-		name: "Linoonite",
-		desc: "If held by a Linoone, this item allows it to Mega Evolve in battle.",
-		spritenum: -1,
-		megaStone: { "Linoone": "Linoone-Mega" },
-		itemUser: ["Linoone"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
-		num: 0,
-	},
 	terrestrialring: {
 		name: "Terrestrial Ring",
 		desc: "Changes Shyleon, Trishout, Shulong, or Sabolt to its Terrestrial forme.",

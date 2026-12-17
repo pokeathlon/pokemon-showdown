@@ -17,7 +17,6 @@ export const cutDex: {[k: string]: number} = {
 	"shulongxenoversal": 3,
 	"zigzagoon": 4,
 	"linoone": 5,
-	"linoonemega": 5,
 	"bidoof": 6,
 	"bidooflegend": 6,
 	"bidooflegendbug": 6,
