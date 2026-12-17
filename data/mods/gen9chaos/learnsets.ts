@@ -8491,7 +8491,8 @@ export const Learnsets: ModdedLearnsetDataTable = {
 			psychic: ["9M"],
 			reflect: ["9M"],
 			lightscreen: ["9M"],
-			rest: ["9M"]
+			rest: ["9M"],
+			freezedry: ["9M"]
         }
 	},
 	snowiibay: {
