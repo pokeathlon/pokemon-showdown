@@ -790,7 +790,7 @@ export class BattleActions {
 				}
 			}
 			if (
-				move.alwaysHit || (move.id === 'toxic' && this.battle.gen >= 8 && this.dex.currentMod !== 'gen9xenoverse' && pokemon.hasType('Poison')) ||
+				move.alwaysHit || (move.id === 'toxic' && this.battle.gen >= 8 && pokemon.hasType('Poison')) ||
 				(move.target === 'self' && move.category === 'Status' && !target.isSemiInvulnerable())
 			) {
 				accuracy = true; // bypasses ohko accuracy modifiers

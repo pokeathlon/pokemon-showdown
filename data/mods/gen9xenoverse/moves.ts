@@ -102,7 +102,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	boomburst: {
 		inherit: true,
-		desc: "Deals double damage to a target using Dive.",
+		desc: "Damage doubles if the target is using Dive.",
+		shortDesc: "Hits adjacent Pokemon. Double damage on Dive.",
 		basePower: 100,
 		type: "Sound",
 	},
@@ -114,9 +115,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	minimize: {
 		inherit: true,
-		desc: "Raises evasion by 2. Stomp and Steamroller deal double damage. Body Slam, Flying Press, Phantom Force, and Flavor Test also deal double damage and cannot miss.",
+		desc: "Raises the user's evasiveness by 2 stages. While the user is active, the damage it takes from Body Slam, Flavor Test, Flying Press, Phantom Force, Steamroller, and Stomp is doubled. Body Slam, Flavor Test, Flying Press, and Phantom Force also do not check accuracy against the user.",
 		pp: 20,
-		volatileStatus: 'minimize',
 		condition: {
 			noCopy: true,
 			onStart(pokemon) {
@@ -141,15 +141,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return accuracy;
 			},
 		},
-		boosts: {
-			evasion: 2,
-		},
 	},
 	rapidspin: {
 		inherit: true,
 		secondary: undefined,
-		shortDesc: "Frees the user from hazards, binding and Leech Seed.",
-		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+		desc: "If this move is successful and the user has not fainted, the effects of Leech Seed and binding moves end for the user, and all hazards are removed from the user's side of the field.",
+		shortDesc: "Frees user from hazards, binding, Leech Seed.",
 		onAfterHit(target, pokemon, move) {
 			if (!move.hasSheerForce) {
 				if (pokemon.hp && pokemon.removeVolatile('leechseed')) {
@@ -175,63 +172,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				for (const condition of sideConditions) {
 					if (pokemon.hp && pokemon.side.removeSideCondition(condition)) {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', '[of] ' + pokemon);
-					}
-				}
-				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
-					pokemon.removeVolatile('partiallytrapped');
-				}
-			}
-		},
-	},
-	tidyup: {
-		inherit: true,
-		onHit(pokemon) {
-			let success = false;
-			for (const active of this.getAllActive()) {
-				if (active.removeVolatile('substitute')) success = true;
-			}
-			const removeAll = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'scorchedashes', 'velvetscales'];
-			const sides = [pokemon.side, ...pokemon.side.foeSidesWithConditions()];
-			for (const side of sides) {
-				for (const sideCondition of removeAll) {
-					if (side.removeSideCondition(sideCondition)) {
-						this.add('-sideend', side, this.dex.conditions.get(sideCondition).name);
-						success = true;
-					}
-				}
-			}
-			if (success) this.add('-activate', pokemon, 'move: Tidy Up');
-			return !!this.boost({atk: 1, spe: 1}, pokemon, pokemon, null, false, true) || success;
-		},
-	},
-	mortalspin: {
-		inherit: true,
-		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
-		onAfterHit(target, pokemon, move) {
-			if (!move.hasSheerForce) {
-				if (pokemon.hp && pokemon.removeVolatile('leechseed')) {
-					this.add('-end', pokemon, 'Leech Seed', '[from] move: Mortal Spin', '[of] ' + pokemon);
-				}
-				const sideConditions = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'scorchedashes', 'velvetscales'];
-				for (const condition of sideConditions) {
-					if (pokemon.hp && pokemon.side.removeSideCondition(condition)) {
-						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Mortal Spin', '[of] ' + pokemon);
-					}
-				}
-				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
-					pokemon.removeVolatile('partiallytrapped');
-				}
-			}
-		},
-		onAfterSubDamage(damage, target, pokemon, move) {
-			if (!move.hasSheerForce) {
-				if (pokemon.hp && pokemon.removeVolatile('leechseed')) {
-					this.add('-end', pokemon, 'Leech Seed', '[from] move: Mortal Spin', '[of] ' + pokemon);
-				}
-				const sideConditions = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge', 'scorchedashes', 'velvetscales'];
-				for (const condition of sideConditions) {
-					if (pokemon.hp && pokemon.side.removeSideCondition(condition)) {
-						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Mortal Spin', '[of] ' + pokemon);
 					}
 				}
 				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
@@ -242,8 +182,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	defog: {
 		inherit: true,
-		shortDesc: "Lowers evasion by 1. Clears hazards, screens and Acid Rain.",
-		flags: {protect: 1, reflectable: 1, mirror: 1, bypasssub: 1, metronome: 1},
+		desc: "Lowers the target's evasiveness by 1 stage. Removes Reflect, Light Screen, Aurora Veil, Safeguard, and Mist from the target's side of the field, all entry hazards from both sides of the field, and Acid Rain. A substitute prevents the evasiveness drop but not the other effects.",
+		shortDesc: "Lowers evasion. Clears screens, hazards, Acid Rain.",
 		onHit(target, source, move) {
 			let success = false;
 			if (!target.volatiles['substitute'] || move.infiltrates) success = !!this.boost({evasion: -1});
@@ -293,10 +233,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, contact: 1},
 	},
-	armthrust: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
-	},
 	aromatherapy: {
 		inherit: true,
 		flags: {snatch: 1, distance: 1, metronome: 1, sound: 1, bypasssub: 1},
@@ -317,19 +253,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-start', pokemon, 'Autotomize');
 			}
 		},
-		desc: "Raises the user's Speed by 2 stages and halves its weight, down to a minimum of 0.1 kg.",
+		desc: "Raises the user's Speed by 2 stages. The user's weight is halved as long as it remains active. This effect is stackable but cannot reduce the user's weight to less than 0.1 kg.",
+		shortDesc: "Raises the user's Speed by 2. Halves its weight.",
 	},
 	babydolleyes: {
 		inherit: true,
 		flags: {protect: 1, reflectable: 1, mirror: 1, allyanim: 1, metronome: 1, snatch: 1},
-	},
-	banefulbunker: {
-		inherit: true,
-		desc: "Protects the user and poisons attackers that make contact. Success rate halves with each consecutive use.",
-	},
-	barrage: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	barrier: {
 		inherit: true,
@@ -343,10 +272,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {mirror: 1, bypasssub: 1, allyanim: 1, noassist: 1, failcopycat: 1, protect: 1},
 	},
-	bind: {
-		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
-	},
 	bitterblade: {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, metronome: 1, slicing: 1},
@@ -354,14 +279,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	block: {
 		inherit: true,
 		flags: {reflectable: 1, mirror: 1, metronome: 1, protect: 1},
-	},
-	bonerush: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
-	},
-	bulletseed: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	burnup: {
 		inherit: true,
@@ -374,16 +291,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-start', pokemon, 'typechange', pokemon.getTypes().join('/'));
 			},
 		},
-		shortDesc: "Replaces primary Fire with Normal or loses secondary Fire.",
+		desc: "If the user's primary type is Fire, it becomes Normal type instead. If its secondary type is Fire, it loses that type. Fails if the user is not a Fire type.",
+		shortDesc: "User loses its Fire type. Must be Fire type.",
 	},
 	clamp: {
 		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+		desc: "Prevents the target from switching for four or five turns (five turns if the user is holding Grip Claw). At the end of each turn, the target loses 1/16 of its maximum HP (1/8 if the user is holding Binding Band), rounded down. The effect ends if the user leaves the field.",
 		pp: 10,
-	},
-	cometpunch: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	cottonspore: {
 		inherit: true,
@@ -399,7 +313,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	darkvoid: {
 		inherit: true,
-		shortDesc: "Puts adjacent foes to sleep.",
+		shortDesc: "Causes the foe(s) to fall asleep.",
 		accuracy: 80,
 		onTry: undefined,
 		flags: {protect: 1, reflectable: 1, mirror: 1, metronome: 1},
@@ -409,39 +323,22 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onPrepareHit(pokemon) {
 			pokemon.removeVolatile('destinybond');
 		},
-		shortDesc: "If the user faints from a foe's attack, that foe also faints. Can be used consecutively.",
+		desc: "Until the user's next move, if an opposing Pokemon's attack knocks the user out, that Pokemon faints as well. This move can be used consecutively.",
 	},
 	detect: {
 		inherit: true,
-		desc: "Protects the user. Success rate halves with each consecutive use.",
+		desc: "The user is protected from most attacks made by other Pokemon during this turn. The chance of success is halved with each consecutive use.",
 		priority: 3,
 	},
 	diamondstorm: {
 		inherit: true,
 		target: "normal",
 		self: {chance: 50, boosts: {def: 1}},
-		shortDesc: "50% chance to raise the user's Defense by 1.",
-	},
-	disable: {
-		inherit: true,
-		condition: {
-			inherit: true,
-			duration: 4,
-			onStart(pokemon, source, effect) {
-				if (!pokemon.lastMove || pokemon.getMoveData(pokemon.lastMove.id)?.pp === 0) return false;
-				this.effectState.move = pokemon.lastMove.id;
-				if (effect.effectType === 'Ability') {
-					this.add('-start', pokemon, 'Disable', pokemon.lastMove.name, '[from] ability: ' + effect.name, `[of] ${source}`);
-				} else {
-					this.add('-start', pokemon, 'Disable', pokemon.lastMove.name);
-				}
-			},
-		},
-		desc: "Disables the target's last move for 4 turns, including this turn.",
+		shortDesc: "50% chance to raise user's Defense by 1.",
 	},
 	dive: {
 		inherit: true,
-		desc: "Dives on turn 1 and attacks on turn 2. Surf, Whirlpool, Boomburst, and Thunder Cage hit for double damage while underwater.",
+		desc: "This attack charges on the first turn and executes on the second. On the first turn, the user avoids all attacks other than Boomburst, Surf, Thunder Cage, and Whirlpool but takes double damage from them, and is also unaffected by weather. If the user is holding a Power Herb, the move completes in one turn.",
 		condition: {
 			...Base.dive.condition,
 			onInvulnerability(target, source, move) {
@@ -452,10 +349,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 	},
-	doubleslap: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
-	},
 	dracometeor: {
 		inherit: true,
 		basePower: 140,
@@ -464,15 +357,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, distance: 1, metronome: 1},
 	},
-	dragonrush: {
-		inherit: true,
-		desc: "20% chance to make the target flinch.",
-	},
 	drainingkiss: {
 		inherit: true,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		drain: [1, 2],
-		desc: "The user recovers 50% of the damage dealt.",
+		desc: "The user recovers 1/2 the HP lost by the target, rounded half up. If Big Root is held by the user, the HP recovered is 1.3× normal, rounded half down.",
+		shortDesc: "User recovers 50% of the damage dealt.",
 	},
 	drainpunch: {
 		inherit: true,
@@ -482,32 +372,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, metronome: 1},
 	},
-	encore: {
-		inherit: true,
-		condition: {
-			inherit: true,
-			onStart(target) {
-				const move = target.lastMove;
-				if (!move || move.isZ || move.isMax || move.flags['failencore'] || !target.getMoveData(move.id)?.pp) return false;
-				this.effectState.move = move.id;
-				this.add('-start', target, 'Encore');
-			},
-		},
-		desc: "Forces the target to repeat its last move for 3 turns, including this turn.",
-	},
 	endure: {
 		inherit: true,
-		desc: "The user survives attacks this turn with at least 1 HP. Success rate halves with each consecutive use.",
+		desc: "The user will survive attacks made by other Pokemon during this turn with at least 1 HP. The chance of success is halved with each consecutive use.",
 		priority: 3,
 	},
 	extrasensory: {
 		inherit: true,
 		pp: 30,
-	},
-	facade: {
-		inherit: true,
-		desc: "Power doubles if the user is burned, paralyzed, or poisoned. Burn still halves damage unless the user has Guts.",
-		shortDesc: "Power doubles if burned, paralyzed, or poisoned. Burn applies unless the user has Guts.",
 	},
 	feint: {
 		inherit: true,
@@ -518,15 +390,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onAfterMoveSecondarySelf(pokemon, target, move) {
 			if (target && !target.hp) this.boost({atk: 2}, pokemon, pokemon, move);
 		},
-		shortDesc: "Raises the user's Attack by 2 if it KOs the target.",
+		shortDesc: "Raises user's Attack by 2 if this KOes the target.",
 	},
 	finalgambit: {
 		inherit: true,
 		flags: {protect: 1, metronome: 1, noparentalbond: 1, contact: 1},
-	},
-	firespin: {
-		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
 	},
 	fling: {
 		inherit: true,
@@ -542,7 +410,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			}
 			source.addVolatile('fling');
 		},
-		desc: "Throws the user's held item at the target. Power and effect depend on the item. Berries have 10 power and are not eaten.",
+		desc: "The user flings its held item at the target. This move's power and effect depend on the item. If the item is a Berry, this move has 10 power and the target does not eat the Berry.",
 	},
 	flyingpress: {
 		inherit: true,
@@ -555,11 +423,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	freezedry: {
 		inherit: true,
 		secondary: undefined,
-		shortDesc: "Super effective against Water.",
-	},
-	furyattack: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+		shortDesc: "Super effective on Water.",
 	},
 	furycutter: {
 		inherit: true,
@@ -586,10 +450,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		shortDesc: "Power doubles with each hit, up to 320.",
 	},
-	furyswipes: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
-	},
 	gigadrain: {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, metronome: 1},
@@ -598,18 +458,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		accuracy: 90,
 	},
-	grassknot: {
+	gravity: {
 		inherit: true,
-		basePowerCallback(pokemon, target) {
-			const weight = target.getWeight();
-			if (weight > 2000) return 120;
-			if (weight > 1000) return 100;
-			if (weight > 500) return 80;
-			if (weight > 250) return 60;
-			if (weight > 100) return 40;
-			return 20;
+		condition: {
+			inherit: true,
+			onModifyAccuracy: undefined,
+			onModifyBoost(boosts) {
+				if (!this.activePokemon?.hasAbility('unaware')) boosts.evasion = Math.max(-6, (boosts.evasion || 0) - 2);
+			},
 		},
-		desc: "Power is 20, increasing by 20 when the target's weight exceeds 10, 25, 50, 100, and 200 kg.",
+		desc: "For 5 turns, all active Pokemon are grounded and their evasiveness is treated as being 2 stages lower.",
+		shortDesc: "Grounds all Pokemon for 5 turns. -2 evasion.",
 	},
 	growth: {
 		inherit: true,
@@ -623,21 +482,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 10,
 	},
-	healblock: {
+	healingwish: {
 		inherit: true,
-		desc: "For 5 turns, prevents the target from recovering HP. Draining attacks still deal damage.",
+		condition: Gen7.healingwish.condition,
 	},
 	healpulse: {
 		inherit: true,
 		flags: {protect: 1, reflectable: 1, distance: 1, heal: 1, allyanim: 1, metronome: 1},
-	},
-	heatcrash: {
-		inherit: true,
-		desc: "Power increases with the user's weight relative to the target, from 40 to 120.",
-	},
-	heavyslam: {
-		inherit: true,
-		desc: "Power increases with the user's weight relative to the target, from 40 to 120.",
 	},
 	highjumpkick: {
 		inherit: true,
@@ -647,34 +498,27 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 	},
-	iciclespear: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
-	},
 	incinerate: {
 		inherit: true,
 		onHit: Gen5.incinerate.onHit,
-		desc: "Destroys the target's held Berry.",
+		desc: "The target loses its held item if it is a Berry. This move cannot cause Pokemon with the Sticky Hold Ability to lose their held item. Items lost to this move cannot be regained with Recycle or the Harvest Ability.",
+		shortDesc: "Destroys the foe(s) Berry.",
 	},
 	infestation: {
 		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+		desc: "Prevents the target from switching for four or five turns (five turns if the user is holding Grip Claw). At the end of each turn, the target loses 1/16 of its maximum HP (1/8 if the user is holding Binding Band), rounded down. The effect ends if the user leaves the field.",
 		pp: 25,
-	},
-	iondeluge: {
-		inherit: true,
-		flags: {metronome: 1, pulse: 1},
 	},
 	kingsshield: {
 		inherit: true,
-		desc: "Protects against attacks and lowers a contact attacker's Attack by 2. Success rate halves with each consecutive use.",
+		desc: "The user is protected from damaging attacks during this turn. If a Pokemon makes contact with the user, its Attack is lowered by 2 stages. The chance of success is halved with each consecutive use.",
 		condition: {...Gen7.kingsshield.condition, inherit: true},
 		shortDesc: "Protects from attacks. Contact lowers Atk by 2.",
 	},
 	knockoff: {
 		inherit: true,
 		onBasePower: undefined,
-		shortDesc: "Removes the target's held item if possible.",
+		shortDesc: "Removes the target's held item.",
 	},
 	laserfocus: {
 		inherit: true,
@@ -687,7 +531,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onRestart: undefined,
 			onModifyCritRatio: undefined,
 		},
-		desc: "The user's next hit is a critical hit. Using this move again before then fails and ends the effect.",
+		desc: "The user's next attack will be a critical hit. If this move is used again before then, it fails and the effect ends.",
+		shortDesc: "The user's next attack is a critical hit.",
 	},
 	leaftornado: {
 		inherit: true,
@@ -699,14 +544,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 15,
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 	},
-	lowkick: {
-		inherit: true,
-		desc: "Power is 20, increasing by 20 when the target's weight exceeds 10, 25, 50, 100, and 200 kg.",
-	},
 	lowsweep: {
 		inherit: true,
 		secondary: undefined,
 		boosts: {spe: -1},
+	},
+	lunardance: {
+		inherit: true,
+		condition: Gen7.lunardance.condition,
 	},
 	lusterpurge: {
 		inherit: true,
@@ -718,7 +563,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	magmastorm: {
 		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+		desc: "Prevents the target from switching for four or five turns (five turns if the user is holding Grip Claw). At the end of each turn, the target loses 1/16 of its maximum HP (1/8 if the user is holding Binding Band), rounded down. The effect ends if the user leaves the field.",
 		basePower: 120,
 	},
 	meanlook: {
@@ -756,15 +601,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if (this.getAllActive().some(pokemon => pokemon.volatiles['mudsport'])) return false;
 		},
 		target: "self",
-		shortDesc: "Electric moves have 1/3 power while the user is active.",
-	},
-	naturepower: {
-		inherit: true,
-		onTryHit(target, pokemon) {
-			this.actions.useMove('triattack', pokemon, {target});
-			return null;
-		},
-		shortDesc: "Uses Tri Attack.",
+		desc: "While the user is active, all Electric-type attacks used by any active Pokemon have their power multiplied by 0.33. Fails if this effect is already active for any Pokemon.",
+		shortDesc: "Weakens Electric-type attacks to 1/3 their power.",
 	},
 	nuzzle: {
 		inherit: true,
@@ -783,13 +621,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		category: "Special",
 	},
-	phantomforce: {
-		inherit: true,
-		desc: "Disappears on turn 1 and hits through protection on turn 2. Cannot miss and deals double damage after Minimize.",
-	},
 	pinmissile: {
 		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+		desc: "Hits two to five times. Has a 1/3 chance each to hit two or three times and a 1/6 chance each to hit four or five times. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times.",
 		accuracy: 85,
 	},
 	playnice: {
@@ -811,7 +645,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	protect: {
 		inherit: true,
-		desc: "Protects the user. Star Burst deals half damage through Protect. Success rate halves with each consecutive use.",
+		desc: "The user is protected from most attacks made by other Pokemon during this turn. Star Burst deals 1/2 damage to the user through this protection. The chance of success is halved with each consecutive use.",
 		condition: {
 			...Base.protect.condition,
 			onSourceModifyDamage(damage, source, target, move) {
@@ -822,10 +656,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	psychoshift: {
 		inherit: true,
 		accuracy: 90,
-	},
-	quickguard: {
-		inherit: true,
-		desc: "Protects the user's side from priority moves this turn. Affects the success rate of subsequent protection moves.",
 	},
 	ragepowder: {
 		inherit: true,
@@ -838,10 +668,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	rest: {
 		inherit: true,
 		pp: 10,
-	},
-	rockblast: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	rocktomb: {
 		inherit: true,
@@ -856,15 +682,16 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 20,
 	},
-	sandtomb: {
+	scald: {
 		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+		thawsTarget: false,
+		shortDesc: "30% chance to burn the target. Thaws the user.",
 	},
 	sheercold: {
 		inherit: true,
 		ohko: true,
-		desc: "Knocks out the target in one hit. Accuracy is 30% plus 1% for each level the user is above the target. Fails if the target is a higher level.",
-		shortDesc: "OHKOs the target. Fails against higher-level targets.",
+		desc: "Deals damage to the target equal to the target's maximum HP. Ignores accuracy and evasiveness modifiers. This move's accuracy is equal to (user's level - target's level + 30)%. Fails if the target is at a higher level. Pokemon with the Sturdy Ability are immune.",
+		shortDesc: "OHKOs the target. Fails if user is a lower level.",
 	},
 	shoreup: {
 		inherit: true,
@@ -895,7 +722,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return this.getAtSlot(this.effectState.slot);
 			},
 		},
-		shortDesc: "Hits the last foe to strike the user physically this turn.",
+		desc: "The user attacks the last opposing Pokemon to hit it with a physical attack this turn. Fails if no opposing Pokemon has hit the user with a physical attack this turn.",
+		shortDesc: "Hits last foe to hit the user with a physical move.",
 	},
 	slackoff: {
 		inherit: true,
@@ -903,7 +731,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	soak: {
 		inherit: true,
-		desc: "Changes the target to a pure Water type. Fails against Multitype.",
+		desc: "Causes the target to become a Water type. Fails if the target is already purely Water type or has the Multitype Ability.",
 		accuracy: true,
 	},
 	softboiled: {
@@ -913,22 +741,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	sparklingaria: {
 		inherit: true,
 		target: "normal",
-	},
-	spikecannon: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
-	},
-	spikyshield: {
-		inherit: true,
-		desc: "Protects the user and damages contact attackers for 1/8 max HP. Success rate halves with each consecutive use.",
-	},
-	steamroller: {
-		inherit: true,
-		desc: "30% chance to make the target flinch. Deals double damage after Minimize.",
-	},
-	stomp: {
-		inherit: true,
-		desc: "30% chance to make the target flinch. Deals double damage after Minimize.",
 	},
 	submission: {
 		inherit: true,
@@ -941,10 +753,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	swordsdance: {
 		inherit: true,
 		pp: 30,
-	},
-	tailslap: {
-		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
 	tailwind: {
 		inherit: true,
@@ -959,14 +767,15 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-start', target, 'move: Taunt');
 			},
 		},
-		desc: "Prevents the target from using status moves for 4 turns, including this turn.",
+		desc: "Prevents the target from using non-damaging moves for 4 turns, including the turn this move is used.",
+		shortDesc: "Target can't use status moves for 4 turns.",
 	},
 	teleport: {
 		inherit: true,
 		priority: 0,
 		selfSwitch: false,
 		onTry: false,
-		shortDesc: "Fails in a Trainer battle.",
+		shortDesc: "Fails when used.",
 	},
 	thief: {
 		inherit: true,
@@ -985,19 +794,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.effectState.duration = 3;
 			},
 		},
-		desc: "Prevents the target from selecting sound moves for the next 2 turns.",
-	},
-	thundercage: {
-		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band. Deals double damage against Dive.",
+		desc: "For the next 2 turns, the target cannot select sound-based moves.",
 	},
 	topsyturvy: {
 		inherit: true,
 		accuracy: 100,
-	},
-	toxic: {
-		inherit: true,
-		desc: "Badly poisons the target. Checks accuracy even when used by a Poison type.",
 	},
 	trickortreat: {
 		inherit: true,
@@ -1018,7 +819,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	watershuriken: {
 		inherit: true,
-		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+		desc: "Hits two to five times. Has a 1/3 chance each to hit two or three times and a 1/6 chance each to hit four or five times. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times.",
 		category: "Physical",
 	},
 	watersport: {
@@ -1030,28 +831,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			if (this.getAllActive().some(pokemon => pokemon.volatiles['watersport'])) return false;
 		},
 		target: "self",
-		shortDesc: "Fire moves have 1/3 power while the user is active.",
-	},
-	whirlpool: {
-		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band. Deals double damage against Dive.",
+		desc: "While the user is active, all Fire-type attacks used by any active Pokemon have their power multiplied by 0.33. Fails if this effect is already active for any Pokemon.",
+		shortDesc: "Weakens Fire-type attacks to 1/3 their power.",
 	},
 	whirlwind: {
 		inherit: true,
 		accuracy: 100,
 		flags: {reflectable: 1, mirror: 1, bypasssub: 1, allyanim: 1, metronome: 1, noassist: 1, failcopycat: 1, wind: 1, protect: 1},
 	},
-	wideguard: {
-		inherit: true,
-		desc: "Protects the user's side from spread moves this turn. Affects the success rate of subsequent protection moves.",
-	},
 	wonderroom: {
 		inherit: true,
 		priority: -7,
-	},
-	wrap: {
-		inherit: true,
-		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
 	},
 
 	// Additions
@@ -1066,7 +856,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		priority: 0, 
 		flags: {protect: 1, mirror: 1, sound: 1, bypasssub: 1, metronome: 1}, 
 		target: "normal",
-		desc: "No additional effect.",
 		shortDesc: "No additional effect.",
 	},
 	papercut: {
@@ -1151,7 +940,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			volatileStatus: 'flinch',
 		},
 		desc: "Has a 30% chance to make the target flinch.",
-		shortDesc: "30% chance to make the target flinch. Hits adjacent foes.",
+		shortDesc: "30% chance to make the foe(s) flinch.",
 	},
 	wilddance: { 
 		num: 0, 
@@ -1203,7 +992,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, reflectable: 1, mirror: 1, metronome: 1},
 		target: "normal", 
 		status: 'par',
-		desc: "Usually goes first. Paralyzes the target.",
+		desc: "Paralyzes the target.",
 		shortDesc: "Usually goes first. Paralyzes the target.",
 	},
 	primalscream: { 
@@ -1223,8 +1012,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				atk: -1,
 			},
 		},
-		desc: "Lowers the foe's Attack by 1 stage. Hits adjacent foes.",
-		shortDesc: "Lowers the foe's Atk by 1. Hits adjacent foes.",
+		desc: "Has a 100% chance to lower the target's Attack by 1 stage.",
+		shortDesc: "100% chance to lower the foe(s) Attack by 1.",
 	},
 	revup: { 
 		num: 0, 
@@ -1261,7 +1050,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		target: "normal", 
 		recoil: [1, 3],
 		desc: "If the target lost HP, the user takes recoil damage equal to 1/3 the HP lost by the target, rounded half up, but not less than 1 HP.",
-		shortDesc: "Has 1/3 recoil.",
+		shortDesc: "Has 33% recoil.",
 	},
 	dragonpledge: { // No Added effects found 
 		num: 0, 
@@ -1332,8 +1121,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		target: "normal", 
 		volatileStatus: 'partiallytrapped',
-		desc: "Traps the target for 4-5 turns, or 5 with Grip Claw. Until released, the target loses 1/16 of its maximum HP per turn, or 1/8 with Binding Band.",
-		shortDesc: "Traps the target for 4-5 turns.",
+		desc: "Prevents the target from switching for four or five turns (five turns if the user is holding Grip Claw). At the end of each turn, the target loses 1/16 of its maximum HP (1/8 if the user is holding Binding Band), rounded down. The effect ends if the user leaves the field.",
+		shortDesc: "Traps and damages the target for 4-5 turns.",
 	},
 	tidaldragoon: { 
 		num: 0, 
@@ -1347,7 +1136,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, mirror: 1, pulse: 1},
 		target: "normal", 
 		multihit: [2, 5],
-		desc: "Hits two to five times. Two and three hits are each twice as likely as four or five hits. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times.",
+		desc: "Hits two to five times. Has a 1/3 chance each to hit two or three times and a 1/6 chance each to hit four or five times. If one of the hits breaks the target's substitute, it will take damage for the remaining hits. If the user has the Skill Link Ability, this move will always hit five times.",
 		shortDesc: "Hits 2-5 times in one turn.",
 	},
 	darkeningbolt: { 
@@ -1367,8 +1156,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				spd: -1,
 			},
 		},
-		desc: "Has a 30% chance to lower the target's Sp. Defense by 1 stage.",
-		shortDesc: "30% chance to lower the target's Sp. Defense by 1.",
+		desc: "Has a 30% chance to lower the target's Special Defense by 1 stage.",
+		shortDesc: "30% chance to lower the target's Sp. Def by 1.",
 	},
 	hiss: { 
 		num: 0, 
@@ -1382,8 +1171,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, reflectable: 1, mirror: 1, sound: 1, bypasssub: 1},
 		target: "allAdjacentFoes",
 		boosts: {spd: -2},
-		desc: "Lowers the target's Sp. Defense by 2 stages.",
-		shortDesc: "Lowers foes' Sp. Defense by 2.",
+		desc: "Lowers the target's Special Defense by 2 stages.",
+		shortDesc: "Lowers the foe(s) Sp. Def by 2.",
 	},
 	discofever: { 
 		num: 0, 
@@ -1412,7 +1201,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, reflectable: 1, mirror: 1, sound: 1, bypasssub: 1, metronome: 1},
 		target: "normal", 
 		status: 'par',
-		desc: "Paralyzes the target.",
 		shortDesc: "Paralyzes the target.",
 	},
 	bluenote: { 
@@ -1447,7 +1235,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 		desc: "Has a 100% chance to lower the target's Speed by 1 stage.",
-		shortDesc: "100% chance lower target's Speed by 1.",
+		shortDesc: "100% chance to lower the target's Speed by 1.",
 	},
 	thunderhammer: { 
 		num: 0, 
@@ -1478,7 +1266,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {protect: 1, mirror: 1, metronome: 1},
 		target: "normal", 
 		drain: [1, 2],
-		desc: "The user recovers 1/2 the HP lost by the target, rounded half up. If Big Root is held by the user, the HP recovered is 1.3x normal, rounded half down.",
+		desc: "The user recovers 1/2 the HP lost by the target, rounded half up. If Big Root is held by the user, the HP recovered is 1.3× normal, rounded half down.",
 		shortDesc: "User recovers 50% of the damage dealt.",
 	},
 	astrallance: { 
@@ -1494,7 +1282,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		target: "normal", 
 		willCrit: true,
 		desc: "This move is always a critical hit unless the target is under the effect of Lucky Chant or has the Battle Armor or Shell Armor Abilities. This move does not check accuracy.",
-		shortDesc: "Always results in a critical hit. This move does not check accuracy.",
+		shortDesc: "Always crits. Does not check accuracy.",
 	},
 	starburst: {
 		num: 0, 
@@ -1534,8 +1322,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			}
 		},
 		target: "normal",
-		desc: "Calculates both physical and special damage and uses the higher result. Ties favor special damage. Sound type for Trishout, Dragon type for Shulong, and Fairy type otherwise. Deals half damage through Protect.",
-		shortDesc: "Uses the higher of physical and special damage. Deals half damage through Protect.",
+		desc: "This move is a physical attack if it would deal more damage that way. Otherwise, it is a special attack. This move is Sound type if the user is a Trishout, Dragon type if the user is a Shulong, and Fairy type otherwise. It deals 1/2 damage to a target that used Protect.",
+		shortDesc: "Physical or special, whichever does more damage.",
 	},
 	firekunai: { 
 		num: 0, 
@@ -1549,8 +1337,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {contact: 1, protect: 1, mirror: 1, defrost: 1, metronome: 1},
 		target: "normal", 
 		willCrit: true,
-		desc: "Will always result in a critical hit. Thaws user.",
-		shortDesc: "Nearly always goes first. Always crits. Thaws user.",
+		desc: "This move is always a critical hit unless the target is under the effect of Lucky Chant or has the Battle Armor or Shell Armor Abilities. If the user is frozen, it thaws out before using this move.",
+		shortDesc: "Usually goes first. Always crits. Thaws user.",
 	},
 	xtransform: {
 		num: 0, 
@@ -1605,7 +1393,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				});
 			}
 		},
-		desc: "The user transforms into a random X Pokemon at its level, keeping its HP, Ability and stat changes. It gains the last four level-up moves of that Pokemon with up to 5 PP each.",
+		desc: "The user transforms into a random X Pokemon of the same level. The user retains its HP, Ability, and stat changes and gains the last four moves that Pokemon would have learned by leveling up, with up to 5 PP each.",
 		shortDesc: "Transforms into a random X Pokemon.",
 	},
 	acidrain: {
@@ -1620,8 +1408,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		flags: {mirror: 1, metronome: 1},
 		target: "all",
 		pseudoWeather: 'acidrain',
-		desc: "At the end of each turn, all active Pokemon lose 1/10 of their maximum HP unless they are Water or Poison type. Lasts until removed by Defog.",
-		shortDesc: "Damages non-Water, non-Poison types each turn.",
+		desc: "At the end of each turn, each active Pokemon loses 1/10 of its maximum HP, rounded down, unless it is a Water- or Poison-type Pokemon. This effect lasts until a Pokemon successfully uses Defog.",
+		shortDesc: "Damages all but Water and Poison types each turn.",
 	},
 	dragonendurance: {
 		num: 0, 
@@ -1654,7 +1442,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 		target: "self",
-		desc: "For 5 turns or until the user leaves the field, the user's side takes half damage from Electric, Fire, Water, and Grass attacks.",
+		desc: "For 5 turns or until the user leaves the field, damage to the user and its allies from Electric-, Fire-, Water-, and Grass-type attacks is halved.",
 		shortDesc: "Halves Electric/Fire/Water/Grass damage for 5 turns.",
 	},
 	velvetscales: {
@@ -1686,8 +1474,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 		},
-		desc: "Sets up a hazard on the opposing side of the field, lowering the lowest defense stat of the Pokémon switching in. Fails if the effect is already active on the opposing side. Can be removed from the opposing side if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog.",
-		shortDesc: "Lowers foe's lowest defense on switch-in.",
+		desc: "Sets up a hazard on the opposing side of the field. Each time an opposing Pokemon switches in, its Defense or Special Defense is lowered by 1 stage, whichever is lower. If the two stats are equal, one is chosen at random. Pokemon with the Magic Guard Ability or holding Heavy-Duty Boots are unaffected. Fails if the effect is already active on the opposing side. This effect can be removed by Defog or by a Pokemon on that side using Rapid Spin.",
+		shortDesc: "Lowers foes' weaker defense by 1 on switch-in.",
 	},
 	hawthorns: {
 		num: 0, 
@@ -1706,15 +1494,15 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onSideStart(side) {
 				this.add('-sidestart', side, 'move: Hawthorns');
 			},
-			onResidualOrder: 5,
+			onResidualOrder: 6,
 			onResidualSubOrder: 4,
 			onResidual(pokemon) {
 				const heal = Math.floor(pokemon.baseMaxhp / 10);
 				this.heal(pokemon.hasItem('bigroot') ? Math.floor(heal * 1.3) : heal, pokemon);
 			},
 		},
-		desc: "Active Pokemon on the user's side recover 1/10 of their maximum HP each turn. Big Root increases the holder's healing by 30%.",
-		shortDesc: "Heals the user's side by 1/10 max HP each turn.",
+		desc: "At the end of each turn, each active Pokemon on the user's side of the field recovers 1/10 of its maximum HP, rounded down. If a Pokemon is holding Big Root, the HP recovered is 1.3× normal, rounded down.",
+		shortDesc: "Allies recover 1/10 of their max HP each turn.",
 	},
 	scorchedashes: {
 		num: 0, 
@@ -1745,8 +1533,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 		},
-		desc: "Sets up a hazard on the opposing side of the field, lowering the highest attacking stat of the Pokémon switching in. Fails if the effect is already active on the opposing side. Can be removed from the opposing side if any opposing Pokemon uses Mortal Spin, Rapid Spin, or Defog successfully, or is hit by Defog.",
-		shortDesc: "Lowers foe's highest attack stat on switch-in.",
+		desc: "Sets up a hazard on the opposing side of the field. Each time an opposing Pokemon switches in, its Attack or Special Attack is lowered by 1 stage, whichever is higher. If the two stats are equal, one is chosen at random. Pokemon with the Magic Guard Ability or holding Heavy-Duty Boots are unaffected. Fails if the effect is already active on the opposing side. This effect can be removed by Defog or by a Pokemon on that side using Rapid Spin.",
+		shortDesc: "Lowers foes' higher attacking stat by 1 on switch-in.",
 	},
 	benevolence: {
 		num: 0, 
@@ -1777,8 +1565,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.add('-sideend', side, 'move: Benevolence');
 			},
 		},
-		desc: "For 3-5 turns, the user and its party members' healing is boosted 1.5x. Fails if the effect is already active on the user's side.",
-		shortDesc: "For 3-5 turns, allies' healing is boosted 1.5x.",
+		desc: "For 3 to 5 turns, the amount of HP restored by the user and its allies is multiplied by 1.5, rounded down. Fails if the effect is already active on the user's side of the field.",
+		shortDesc: "For 3-5 turns, allies recover 1.5× as much HP.",
 	},
 	cheering: {
 		num: 0, 
@@ -1801,7 +1589,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				return priority + 2;
 			},
 		},
-		shortDesc: "Raises an ally's move priority by 2 this turn.",
+		shortDesc: "Raises ally's move priority by 2 this turn.",
 	},
 	magicwall: {
 		num: 0, 
@@ -1834,7 +1622,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 		target: "self",
-		desc: "For 5 turns or until the user leaves the field, the user's side takes half damage from Dragon, Fighting, Bug, and Dark attacks.",
+		desc: "For 5 turns or until the user leaves the field, damage to the user and its allies from Dragon-, Fighting-, Bug-, and Dark-type attacks is halved.",
 		shortDesc: "Halves Dragon/Fighting/Bug/Dark damage for 5 turns.",
 	},
 	soundbarrier: {
@@ -1868,7 +1656,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 		},
 		target: "self",
-		desc: "For 5 turns or until the user leaves the field, the user's side takes half damage from Flying, Water, and Fairy attacks.",
+		desc: "For 5 turns or until the user leaves the field, damage to the user and its allies from Flying-, Water-, and Fairy-type attacks is halved.",
 		shortDesc: "Halves Flying/Water/Fairy damage for 5 turns.",
 	},
 	flavortest: {
@@ -1889,8 +1677,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			this.heal(heal, source, target, 'drain');
 		},
 		target: "normal",
-		desc: "The user recovers 1/10 of the damage dealt. Combines Fairy and Ice type effectiveness. Always hits and deals double damage against a target that used Minimize.",
-		shortDesc: "Fairy and Ice effectiveness. Drains 10% of damage.",
+		desc: "This move combines Ice in its type effectiveness against the target. The user recovers 1/10 of the HP lost by the target. Damage doubles and no accuracy check is done if the target has used Minimize while active.",
+		shortDesc: "Combines Ice effectiveness. Drains 10% of damage.",
 	},
 	divinejudgement: {
 		num: 0,
@@ -1926,7 +1714,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			this.add('-start', source, 'move: Future Sight');
 			return this.NOT_FAIL;
 		},
-		desc: "Deals damage two turns after this move is used. At the end of that turn, the damage is calculated at that time and dealt to the Pokemon at the position the target had when the move was used. If the user is no longer active at the time, damage is calculated based on the user's natural Special Attack stat, types, and level, with no boosts from its held item or Ability. Fails if this move or Doom Desire is already in effect for the target's position.",
+		desc: "Deals damage two turns after this move is used. At the end of that turn, the damage is calculated at that time and dealt to the Pokemon at the position the target had when the move was used. If the user is no longer active at the time, damage is calculated based on the user's natural Special Attack stat, types, and level, with no boosts from its held item or Ability. Fails if this move, Doom Desire, or Future Sight is already in effect for the target's position.",
 		shortDesc: "Hits two turns after being used.",
 	},
 	elepunch: {
@@ -1962,7 +1750,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 		},
 		target: "normal", 
-		desc: "This move's type depends on the user's held item. The interactions are as follows: Electric with Smooth Rock, Fire with Heat Rock, Water with Damp Rock, Ice with Icy Rock, and Rock with King's Rock.",
+		desc: "This move's type depends on the user's held item. It is Electric type with Smooth Rock, Fire type with Heat Rock, Water type with Damp Rock, Ice type with Icy Rock, Rock type with King's Rock, and Normal type otherwise.",
 		shortDesc: "Type varies based on the held item.",
 	},
 	abguillotine: {
@@ -1981,10 +1769,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		target: "normal",
 		type: "Steel",
-		shortDesc: "Deals damage equal to the target's maximum HP.",
+		shortDesc: "Deals damage equal to the target's max HP.",
 	},
 };
-Moves.lowkick.basePowerCallback = Moves.grassknot.basePowerCallback;
 
 const moves = new Set(Object.values(Learnsets).flatMap(entry => Object.keys(entry.learnset || {})));
 for (const key in Base) {

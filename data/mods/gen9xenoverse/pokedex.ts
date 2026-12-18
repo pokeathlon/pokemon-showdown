@@ -265,18 +265,6 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		inherit: true,
 		baseStats: {hp: 60, atk: 90, def: 55, spa: 90, spd: 80, spe: 100},
 	},
-	raichualola: {
-		inherit: true,
-		evoRegion: undefined,
-	},
-	exeggutoralola: {
-		inherit: true,
-		evoRegion: undefined,
-	},
-	marowakalola: {
-		inherit: true,
-		evoRegion: undefined,
-	},
 	vileplume: {
 		inherit: true,
 		baseStats: {hp: 75, atk: 80, def: 85, spa: 100, spd: 90, spe: 50},

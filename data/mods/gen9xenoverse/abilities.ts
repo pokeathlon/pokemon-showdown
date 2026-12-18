@@ -7,7 +7,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onBasePower(basePower, pokemon, target, move) {
 			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
-		shortDesc: "This Pokemon's Normal-type moves become Flying type and have 1.3x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Flying type and have 1.3× power.",
 	},
 	aftermath: {
 		inherit: true,
@@ -23,26 +23,26 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				this.boost({spa: 1}, target);
 			}
 		},
-		shortDesc: "Raises Sp. Atk by 1 when a hit drops this Pokemon to 1/2 HP or less.",
+		desc: "If an attack brings this Pokemon from above 1/2 of its maximum HP to 1/2 or less, its Special Attack is raised by 1 stage immediately after the hit, even during a multi-hit move.",
 	},
 	disguise: {
 		inherit: true,
 		onUpdate: Gen7.disguise.onUpdate,
-		shortDesc: "If Mimikyu, the first damaging hit breaks its disguise instead of dealing damage.",
+		shortDesc: "(Mimikyu only) First hit deals 0 damage, breaks disguise.",
 	},
 	drizzle: {
 		inherit: true,
 		onStart(pokemon) {
 			if (this.field.setWeather('raindance')) this.field.weatherState.duration = 0;
 		},
-		shortDesc: "On switch-in, rain begins until replaced.",
+		desc: "On switch-in, this Pokemon summons Rain until the weather changes.",
 	},
 	drought: {
 		inherit: true,
 		onStart(pokemon) {
 			if (this.field.setWeather('sunnyday')) this.field.weatherState.duration = 0;
 		},
-		shortDesc: "On switch-in, harsh sunlight begins until replaced.",
+		desc: "On switch-in, this Pokemon summons Sun until the weather changes.",
 	},
 	fullmetalbody: {
 		inherit: true,
@@ -53,14 +53,14 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onModifyPriority(priority, pokemon, target, move) {
 			if (move?.type === 'Flying') return priority + 1;
 		},
-		shortDesc: "This Pokemon's Flying-type moves have +1 priority.",
+		shortDesc: "This Pokemon's Flying-type moves have their priority increased by 1.",
 	},
 	galvanize: {
 		inherit: true,
 		onBasePower(basePower, pokemon, target, move) {
 			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
-		shortDesc: "This Pokemon's Normal-type moves become Electric type and have 1.3x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Electric type and have 1.3× power.",
 	},
 	illuminate: {
 		inherit: true,
@@ -71,11 +71,12 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	innerfocus: {
 		inherit: true,
 		onTryBoost: undefined,
-		shortDesc: "This Pokemon cannot flinch.",
+		shortDesc: "This Pokemon cannot be made to flinch.",
 	},
 	multitype: {
 		inherit: true,
-		shortDesc: "Bidoof-Legend's type matches its Plate. Blocks Soak, Forest's Curse, and Trick-or-Treat.",
+		desc: "If this Pokemon is a Bidoof-Legend, its type changes to match its held Plate. This Pokemon is immune to Soak, Forest's Curse, and Trick-or-Treat.",
+		shortDesc: "If this Pokemon is a Bidoof-Legend, its type changes to match its held Plate.",
 		onTryHit(target, source, move) {
 			if (['soak', 'forestscurse', 'trickortreat'].includes(move.id)) return false;
 		},
@@ -83,7 +84,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	moody: {
 		inherit: true,
 		onResidual: Gen7.moody.onResidual,
-		shortDesc: "Each turn, raises a random stat by 2 and lowers another by 1. Includes accuracy and evasion.",
+		shortDesc: "Raises a random stat by 2 and lowers another stat by 1 at the end of each turn.",
 	},
 	oblivious: {
 		inherit: true,
@@ -96,7 +97,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onImmunity: Gen5.overcoat.onImmunity,
 		onTryHit: undefined,
-		shortDesc: "This Pokemon takes no damage from sandstorm or hail.",
+		shortDesc: "This Pokemon is immune to damage from Sandstorm or Hail.",
 	},
 	owntempo: {
 		inherit: true,
@@ -108,14 +109,14 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onBasePower(basePower, pokemon, target, move) {
 			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
-		shortDesc: "This Pokemon's Normal-type moves become Fairy type and have 1.3x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Fairy type and have 1.3× power.",
 	},
 	prankster: {
 		inherit: true,
 		onModifyPriority(priority, pokemon, target, move) {
 			if (move?.category === 'Status') return priority + 2;
 		},
-		shortDesc: "This Pokemon's status moves have +2 priority.",
+		shortDesc: "This Pokemon's non-damaging moves have their priority increased by 2.",
 	},
 	protean: {
 		inherit: true,
@@ -126,105 +127,45 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				this.add('-start', source, 'typechange', move.type, '[from] ability: Protean');
 			}
 		},
-		shortDesc: "Before using a move of a different type, this Pokemon changes to that type.",
+		shortDesc: "This Pokemon's type changes to match the type of the move it is about to use.",
 	},
 	punkrock: {
 		inherit: true,
 		onBasePower(basePower, pokemon, target, move) {
 			if (move.flags.sound) return this.chainModify([4915, 4096]);
 		},
-		onSourceModifyDamage: undefined,
-		onSourceBasePower(basePower, source, target, move) {
-			if (move.flags.sound) return this.chainModify(0.5);
-		},
-		shortDesc: "This Pokemon's sound moves have 1.2x power. Incoming sound moves have 0.5x power.",
-	},
-	quickfeet: {
-		inherit: true,
-		shortDesc: "Speed is 1.5x with a status condition. Ignores the Speed drop from paralysis.",
+		shortDesc: "This Pokemon receives 1/2 damage from sound moves. Its own have 1.2× power.",
 	},
 	rattled: {
 		inherit: true,
 		onAfterBoost: undefined,
-		shortDesc: "Raises Speed by 1 when hit by a Bug, Dark, or Ghost attack.",
+		shortDesc: "This Pokemon's Speed is raised 1 stage if hit by a Bug-, Dark-, or Ghost-type attack.",
 	},
 	refrigerate: {
 		inherit: true,
 		onBasePower(basePower, pokemon, target, move) {
 			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
-		shortDesc: "This Pokemon's Normal-type moves become Ice type and have 1.3x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Ice type and have 1.3× power.",
 	},
 	sandstream: {
 		inherit: true,
 		onStart(pokemon) {
 			if (this.field.setWeather('sandstorm')) this.field.weatherState.duration = 0;
 		},
-		shortDesc: "On switch-in, a sandstorm begins until replaced.",
-	},
-	sandveil: {
-		inherit: true,
-		onModifyAccuracy(accuracy) {
-			if (typeof accuracy === 'number' && this.field.isWeather('sandstorm')) return this.chainModify(1.2);
-		},
-		shortDesc: "This Pokemon's evasiveness is 1.2x in sandstorm. Immune to sandstorm damage.",
+		desc: "On switch-in, this Pokemon summons Sandstorm until the weather changes.",
 	},
 	scrappy: {
 		inherit: true,
 		onTryBoost: undefined,
 		shortDesc: "This Pokemon can hit Ghost types with Normal- and Fighting-type moves.",
 	},
-	shedskin: {
-		inherit: true,
-		onResidual(pokemon) {
-			if (pokemon.hp && pokemon.status && this.randomChance(3, 10)) {
-				this.add('-activate', pokemon, 'ability: Shed Skin');
-				pokemon.cureStatus();
-			}
-		},
-		shortDesc: "At the end of each turn, this Pokemon has a 30% chance to cure its status.",
-	},
-	slushrush: {
-		inherit: true,
-		onImmunity(type) {
-			if (type === 'hail') return false;
-		},
-		shortDesc: "This Pokemon's Speed is doubled in hail. Immune to hail damage.",
-	},
-	snowcloak: {
-		inherit: true,
-		onModifyAccuracy(accuracy) {
-			if (typeof accuracy === 'number' && this.field.isWeather('hail')) return this.chainModify(1.2);
-		},
-		shortDesc: "This Pokemon's evasiveness is 1.2x in hail. Immune to hail damage.",
-	},
 	snowwarning: {
 		inherit: true,
 		onStart(pokemon) {
 			if (this.field.setWeather('hail')) this.field.weatherState.duration = 0;
 		},
-		shortDesc: "On switch-in, hail begins until replaced.",
-	},
-	solarpower: {
-		inherit: true,
-		onWeather(target, source, effect) {
-			if (effect.id === 'sunnyday') this.damage(target.baseMaxhp / 8, target, target);
-		},
-		shortDesc: "In sun, Sp. Atk is 1.5x and this Pokemon loses 1/8 max HP each turn.",
-	},
-	tangledfeet: {
-		inherit: true,
-		onModifyAccuracy(accuracy, target) {
-			if (typeof accuracy === 'number' && target.volatiles['confusion']) return this.chainModify(1.2);
-		},
-		shortDesc: "This Pokemon's evasiveness is 1.2x while confused.",
-	},
-	toughclaws: {
-		inherit: true,
-		onBasePower(basePower, pokemon, target, move) {
-			if (move.flags.contact) return this.chainModify([4, 3]);
-		},
-		shortDesc: "This Pokemon's contact moves have 4/3 power.",
+		shortDesc: "On switch-in, this Pokemon summons Hail until the weather changes.",
 	},
 	watercompaction: {
 		inherit: true,
@@ -233,14 +174,14 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (target !== source && move.type === 'Water' && this.boost({def: 1}, target)) return null;
 		},
 		flags: {breakable: 1},
-		shortDesc: "Absorbs Water-type moves to raise Defense by 1 unless already at +6.",
+		shortDesc: "Water-type moves raise Defense by 1 instead of hitting this Pokemon unless at +6.",
 	},
 	weakarmor: {
 		inherit: true,
 		onDamagingHit(damage, target, source, move) {
 			if (move.category === 'Physical') this.boost({def: -1, spe: 1}, target, target);
 		},
-		shortDesc: "Physical hits lower this Pokemon's Defense by 1 and raise its Speed by 1.",
+		shortDesc: "If hit by a physical attack, this Pokemon's Defense falls by 1 and Speed rises by 1.",
 	},
 
 	dirtypool: {
@@ -259,7 +200,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Dirty Pool",
-		shortDesc: "At level 20 or higher, Chimaooze stays in Monster Form above 1/4 HP while this Ability is active.",
+		shortDesc: "At level 20 or higher, Chimaooze changes to Monster Form with over 1/4 of its max HP.",
 		rating: 4,
 		num: 0,
 	},
@@ -277,7 +218,8 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Holy Guard",
-		shortDesc: "Raises Defense if the opposing Pokemon's Atk exceeds its Sp. Atk, otherwise Sp. Def.",
+		desc: "On switch-in, if the opposing Pokemon's Attack is greater than its Special Attack, this Pokemon's Defense is raised by 1 stage. Otherwise, its Special Defense is raised by 1 stage.",
+		shortDesc: "On switch-in, raises Def or Sp. Def by 1 based on the foe's higher attacking stat.",
 		rating: 4,
 		num: 0,
 	},
@@ -289,7 +231,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Mystic Wind",
-		shortDesc: "Halves the power of incoming Dragon, Bug, Dark, and Fighting attacks.",
+		shortDesc: "Dragon-, Bug-, Dark-, and Fighting-type attacks against this Pokemon have 1/2 power.",
 		rating: 4,
 		num: 0,
 	},
@@ -308,7 +250,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Raptor",
-		shortDesc: "+1 priority for single-target moves against a target at 1/4 HP or less.",
+		shortDesc: "This Pokemon's moves gain +1 priority if they target one Pokemon at 1/4 HP or less.",
 		rating: 4.5,
 		num: 0,
 	},
@@ -323,7 +265,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {breakable: 1},
 		name: "Synthesizer",
-		shortDesc: "This Pokemon heals 1/4 of its max HP when hit by a Sound-type move. Immune to Sound.",
+		shortDesc: "This Pokemon heals 1/4 of its max HP when hit by Sound-type moves. Sound immunity.",
 		rating: 3.5,
 		num: 0,
 	},
@@ -343,7 +285,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Jungle Spirit",
-		shortDesc: "Shyleon enters Astral Form on switch-in. Same-type attacks deal 2x damage.",
+		shortDesc: "On switch-in, Shyleon changes to Astral Form. Its STAB is 2 instead of 1.5.",
 		rating: 4,
 		num: 0,
 	},
@@ -363,7 +305,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Voice Tuning",
-		shortDesc: "Trishout enters Astral Form on switch-in. Same-type attacks deal 2x damage.",
+		shortDesc: "On switch-in, Trishout changes to Astral Form. Its STAB is 2 instead of 1.5.",
 		rating: 4,
 		num: 0,
 	},
@@ -383,7 +325,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Dragon Armor",
-		shortDesc: "Shulong enters Astral Form on switch-in. Same-type attacks deal 2x damage.",
+		shortDesc: "On switch-in, Shulong changes to Astral Form. Its STAB is 2 instead of 1.5.",
 		rating: 4,
 		num: 0,
 	},
@@ -404,7 +346,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Cloud Burst",
-		shortDesc: "Rapidash-X transforms to Storm Form at 1/2 HP or less.",
+		shortDesc: "Rapidash-X changes to Storm Form if it has 1/2 or less of its max HP.",
 		rating: 4,
 		num: 0,
 	},
@@ -427,7 +369,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Equalize",
-		shortDesc: "This Pokemon's Normal-type moves become Sound type and have 1.3x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Sound type and have 1.3× power.",
 		rating: 4,
 		num: 0,
 	},
@@ -449,7 +391,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Scalate",
-		shortDesc: "This Pokemon's Normal-type moves become Dragon type and have 1.3x power.",
+		shortDesc: "This Pokemon's Normal-type moves become Dragon type and have 1.3× power.",
 		rating: 4,
 		num: 0,
 	},
@@ -481,7 +423,8 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {},
 		name: "Titan",
-		shortDesc: "Heat, Damp, Smooth, Icy, or King's Rock adds Fire, Water, Electric, Ice, or Rock typing.",
+		desc: "If this Pokemon is a pure Normal type, it gains a second type based on its held item. It gains the Fire type with Heat Rock, Water type with Damp Rock, Electric type with Smooth Rock, Ice type with Icy Rock, or Rock type with King's Rock.",
+		shortDesc: "If this Pokemon is a pure Normal type, it can gain a second type from its held item.",
 		rating: 4,
 		num: 0,
 	},
@@ -505,7 +448,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {breakable: 1},
 		name: "Solar Prominence",
-		shortDesc: "Incoming attacks have 0.7x power.",
+		shortDesc: "Attacks against this Pokemon have 0.7× power.",
 		rating: 5,
 		num: 0,
 	},
@@ -516,7 +459,8 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {breakable: 1},
 		name: "Cream Shield",
-		shortDesc: "Reduces incoming attack power by up to 70% based on remaining HP.",
+		desc: "The power of attacks against this Pokemon is reduced in proportion to its remaining HP, by up to 70% at full HP.",
+		shortDesc: "Attacks against this Pokemon lose up to 70% of their power based on its current HP.",
 		rating: 3.5,
 		num: 0,
 	},
@@ -527,7 +471,8 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		flags: {breakable: 1},
 		name: "Water Stream",
-		shortDesc: "Slower foes' attacks have reduced power based on Speed, down to 30%.",
+		desc: "If the attacker is slower than this Pokemon, the power of its attacks is multiplied by the attacker's Speed divided by this Pokemon's Speed, with a minimum multiplier of 0.3.",
+		shortDesc: "Attacks from slower Pokemon have their power reduced by up to 70%.",
 		rating: 2.5,
 		num: 0,
 	},

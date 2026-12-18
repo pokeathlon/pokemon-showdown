@@ -16,7 +16,19 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 	},
 	confusion: {
 		inherit: true,
-		onBeforeMove: Gen6.confusion.onBeforeMove,
+		onBeforeMovePriority: 9,
+		onBeforeMove(pokemon) {
+			this.effectState.time--;
+			if (!this.effectState.time) {
+				pokemon.removeVolatile('confusion');
+				return;
+			}
+			this.add('-activate', pokemon, 'confusion');
+			if (this.randomChance(1, 2)) return;
+			const damage = this.actions.getDamage(pokemon, pokemon, 40, true);
+			if (damage) this.directDamage(damage, pokemon, pokemon);
+			return false;
+		},
 	},
 	stall: {
 		inherit: true,
@@ -55,7 +67,8 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		onFieldStart() {
 			this.add('-fieldstart', 'move: Acid Rain');
 		},
-		onFieldResidualOrder: 8,
+		onFieldResidualOrder: 11,
+		onFieldResidualSubOrder: 6,
 		onFieldResidual() {
 			for (const pokemon of this.getAllActive()) {
 				if (!pokemon.hasType(['Water', 'Poison'])) this.directDamage(pokemon.baseMaxhp / 10, pokemon);

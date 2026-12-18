@@ -1,5 +1,7 @@
+import { Battle } from '../../../sim/battle';
 import { BattleActions } from '../../../sim/battle-actions';
 import { Species } from '../../../sim/dex-species';
+import { Pokemon } from '../../../sim/pokemon';
 import { cutDex } from '../gen5xenoverse/pokedex';
 
 export const Scripts: ModdedBattleScriptsData = {
@@ -42,12 +44,78 @@ export const Scripts: ModdedBattleScriptsData = {
 			this.modData('Items', id).onTakeItem = this.data.Items.soundplate.onTakeItem;
 		}
 	},
+	getActionSpeed(action) {
+		if (action.choice === 'move') {
+			const tailwind = !!action.pokemon.side.sideConditions['tailwind'];
+			const cheering = !!action.pokemon.volatiles['cheering'];
+			const unburden = !!action.pokemon.volatiles['unburden'] && !action.pokemon.item;
+			if (action.tailwind === tailwind && action.cheering === cheering && action.unburden === unburden) return;
+			action.tailwind = tailwind;
+			action.cheering = cheering;
+			action.unburden = unburden;
+		}
+		Battle.prototype.getActionSpeed.call(this, action);
+	},
+	pokemon: {
+		isGrounded(negateImmunity) {
+			if (negateImmunity && this.hasItem('ringtarget')) return true;
+			return Pokemon.prototype.isGrounded.call(this, negateImmunity);
+		},
+		setStatus(status, source, sourceEffect, ignoreImmunities) {
+			const id = this.battle.dex.toID(status);
+			if (!ignoreImmunities && this.hasItem('ringtarget') && ['psn', 'tox', 'brn', 'frz'].includes(id)) {
+				if (!this.battle.runEvent('Immunity', this, null, null, id === 'tox' ? 'psn' : id)) return false;
+				ignoreImmunities = true;
+			}
+			return Pokemon.prototype.setStatus.call(this, status, source, sourceEffect, ignoreImmunities);
+		},
+	},
 	actions: {
+		hitStepAccuracy(targets, pokemon, move) {
+			if (move.ohko || move.accuracy === true) {
+				return BattleActions.prototype.hitStepAccuracy.call(this, targets, pokemon, move);
+			}
+			const results = [];
+			for (const target of targets) {
+				this.battle.activeTarget = target;
+				let accuracy = this.battle.runEvent('ModifyAccuracy', target, pokemon, move, move.accuracy);
+				if (accuracy !== true) {
+					const acc = move.ignoreAccuracy ? 0 :
+						this.battle.runEvent('ModifyBoost', pokemon, null, null, {...pokemon.boosts}).accuracy;
+					const eva = move.ignoreEvasion || target.volatiles['foresight'] || target.volatiles['miracleeye'] ?
+						0 : this.battle.runEvent('ModifyBoost', target, null, null, {...target.boosts}).evasion;
+					accuracy = acc >= 0 ? accuracy * (3 + acc) / 3 : accuracy * 3 / (3 - acc);
+					accuracy = this.battle.trunc(eva >= 0 ? accuracy * 3 / (3 + eva) : accuracy * (3 - eva) / 3);
+				}
+				accuracy = move.alwaysHit ? true : this.battle.runEvent('Accuracy', target, pokemon, move, accuracy);
+				if (accuracy !== true && !this.battle.randomChance(accuracy, 100)) {
+					if (!move.spreadHit) this.battle.attrLastMove('[miss]');
+					this.battle.add('-miss', pokemon, target);
+					if (pokemon.hasItem('blunderpolicy') && pokemon.useItem()) this.battle.boost({spe: 2}, pokemon);
+					results.push(false);
+				} else {
+					results.push(true);
+				}
+			}
+			return results;
+		},
+		applyRecoilDamage(damageDealt, move, pokemon) {
+			if (!move.struggleRecoil && this.battle.effect?.id === 'substitute') return null;
+			return BattleActions.prototype.applyRecoilDamage.call(this, damageDealt, move, pokemon);
+		},
 		hitStepMoveHitLoop(targets, pokemon, move) {
 			if (Array.isArray(move.multihit) && move.multihit[0] === 2 && move.multihit[1] === 5) {
 				move.multihit = this.battle.sample([2, 2, 3, 3, 4, 5]);
 			}
 			return BattleActions.prototype.hitStepMoveHitLoop.call(this, targets, pokemon, move);
+		},
+		modifyDamage(baseDamage, pokemon, target, move, suppressMessages = false) {
+			if (pokemon !== target || move.type !== '???') {
+				return BattleActions.prototype.modifyDamage.call(this, baseDamage, pokemon, target, move, suppressMessages);
+			}
+			let damage = baseDamage + 2;
+			if (pokemon.status === 'brn' && !pokemon.hasAbility('guts')) damage = this.battle.modify(damage, 0.5);
+			return Math.max(1, this.battle.runEvent('ModifyDamage', pokemon, target, move, damage));
 		},
 		getDamage(source, target, move, suppressMessages = false) {
 			if (typeof move === 'string') move = this.dex.getActiveMove(move);
