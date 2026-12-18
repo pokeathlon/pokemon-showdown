@@ -1,3 +1,4 @@
+import { Abilities as Gen5 } from '../gen5/abilities';
 import { Abilities as Gen7 } from '../gen7/abilities';
 
 export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTable = {
@@ -7,6 +8,22 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
 		shortDesc: "This Pokemon's Normal-type moves become Flying type and have 1.3x power.",
+	},
+	aftermath: {
+		inherit: true,
+		flags: {breakable: 1},
+	},
+	berserk: {
+		inherit: true,
+		onDamage: undefined,
+		onTryEatItem: undefined,
+		onAfterMoveSecondary: undefined,
+		onDamagingHit(damage, target) {
+			if (target.hp && target.hp <= target.maxhp / 2 && target.hp + damage > target.maxhp / 2) {
+				this.boost({spa: 1}, target);
+			}
+		},
+		shortDesc: "Raises Sp. Atk by 1 when a hit drops this Pokemon to 1/2 HP or less.",
 	},
 	disguise: {
 		inherit: true,
@@ -27,6 +44,10 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		shortDesc: "On switch-in, harsh sunlight begins until replaced.",
 	},
+	fullmetalbody: {
+		inherit: true,
+		flags: {breakable: 1},
+	},
 	galewings: {
 		inherit: true,
 		onModifyPriority(priority, pokemon, target, move) {
@@ -40,6 +61,12 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (move.typeChangerBoosted === this.effect) return this.chainModify([5325, 4096]);
 		},
 		shortDesc: "This Pokemon's Normal-type moves become Electric type and have 1.3x power.",
+	},
+	illuminate: {
+		inherit: true,
+		onTryBoost: undefined,
+		onModifyMove: undefined,
+		shortDesc: "No competitive use.",
 	},
 	innerfocus: {
 		inherit: true,
@@ -60,8 +87,16 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	},
 	oblivious: {
 		inherit: true,
+		onUpdate: Gen5.oblivious.onUpdate,
+		onTryHit: Gen5.oblivious.onTryHit,
 		onTryBoost: undefined,
-		shortDesc: "This Pokemon cannot be infatuated or Taunted.",
+		shortDesc: "This Pokemon cannot be infatuated or affected by Captivate.",
+	},
+	overcoat: {
+		inherit: true,
+		onImmunity: Gen5.overcoat.onImmunity,
+		onTryHit: undefined,
+		shortDesc: "This Pokemon takes no damage from sandstorm or hail.",
 	},
 	owntempo: {
 		inherit: true,
@@ -127,10 +162,41 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		shortDesc: "On switch-in, a sandstorm begins until replaced.",
 	},
+	sandveil: {
+		inherit: true,
+		onModifyAccuracy(accuracy) {
+			if (typeof accuracy === 'number' && this.field.isWeather('sandstorm')) return this.chainModify(1.2);
+		},
+		shortDesc: "This Pokemon's evasiveness is 1.2x in sandstorm. Immune to sandstorm damage.",
+	},
 	scrappy: {
 		inherit: true,
 		onTryBoost: undefined,
 		shortDesc: "This Pokemon can hit Ghost types with Normal- and Fighting-type moves.",
+	},
+	shedskin: {
+		inherit: true,
+		onResidual(pokemon) {
+			if (pokemon.hp && pokemon.status && this.randomChance(3, 10)) {
+				this.add('-activate', pokemon, 'ability: Shed Skin');
+				pokemon.cureStatus();
+			}
+		},
+		shortDesc: "At the end of each turn, this Pokemon has a 30% chance to cure its status.",
+	},
+	slushrush: {
+		inherit: true,
+		onImmunity(type) {
+			if (type === 'hail') return false;
+		},
+		shortDesc: "This Pokemon's Speed is doubled in hail. Immune to hail damage.",
+	},
+	snowcloak: {
+		inherit: true,
+		onModifyAccuracy(accuracy) {
+			if (typeof accuracy === 'number' && this.field.isWeather('hail')) return this.chainModify(1.2);
+		},
+		shortDesc: "This Pokemon's evasiveness is 1.2x in hail. Immune to hail damage.",
 	},
 	snowwarning: {
 		inherit: true,
@@ -138,6 +204,20 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (this.field.setWeather('hail')) this.field.weatherState.duration = 0;
 		},
 		shortDesc: "On switch-in, hail begins until replaced.",
+	},
+	solarpower: {
+		inherit: true,
+		onWeather(target, source, effect) {
+			if (effect.id === 'sunnyday') this.damage(target.baseMaxhp / 8, target, target);
+		},
+		shortDesc: "In sun, Sp. Atk is 1.5x and this Pokemon loses 1/8 max HP each turn.",
+	},
+	tangledfeet: {
+		inherit: true,
+		onModifyAccuracy(accuracy, target) {
+			if (typeof accuracy === 'number' && target.volatiles['confusion']) return this.chainModify(1.2);
+		},
+		shortDesc: "This Pokemon's evasiveness is 1.2x while confused.",
 	},
 	toughclaws: {
 		inherit: true,
@@ -172,9 +252,14 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				pokemon.formeChange('Chimaooze');
 			}
 		},
+		onEnd(pokemon) {
+			if (pokemon.species.id === 'chimaoozemonster' && !pokemon.transformed && pokemon.hp && !pokemon.beingCalledBack) {
+				pokemon.formeChange('Chimaooze');
+			}
+		},
 		flags: {},
 		name: "Dirty Pool",
-		shortDesc: "At level 20 or higher, Chimaooze enters Monster Form above 1/4 HP.",
+		shortDesc: "At level 20 or higher, Chimaooze stays in Monster Form above 1/4 HP while this Ability is active.",
 		rating: 4,
 		num: 0,
 	},
@@ -312,9 +397,14 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				pokemon.formeChange('Rapidash-X');
 			}
 		},
+		onEnd(pokemon) {
+			if (pokemon.species.id === 'rapidashxstorm' && !pokemon.transformed && pokemon.hp && !pokemon.beingCalledBack) {
+				pokemon.formeChange('Rapidash-X');
+			}
+		},
 		flags: {},
 		name: "Cloud Burst",
-		shortDesc: "Rapidash-X enters Storm Form at 1/2 HP or less.",
+		shortDesc: "Rapidash-X transforms to Storm Form at 1/2 HP or less.",
 		rating: 4,
 		num: 0,
 	},
@@ -379,9 +469,15 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				return ['Normal', 'Rock'];
 			}
 		},
-		onStart(pokemon) {
-			const type = pokemon.getTypes(true)[1];
+		onUpdate(pokemon) {
+			const type = pokemon.types.length === 1 && pokemon.types[0] === 'Normal' ? pokemon.getTypes(true)[1] : undefined;
+			if (type === this.effectState.type) return;
+			if (this.effectState.type) this.add('-end', pokemon, 'typeadd', '[silent]');
+			this.effectState.type = type;
 			if (type) this.add('-start', pokemon, 'typeadd', type, '[from] ability: Titan');
+		},
+		onEnd(pokemon) {
+			if (this.effectState.type) this.add('-end', pokemon, 'typeadd', '[silent]');
 		},
 		flags: {},
 		name: "Titan",
