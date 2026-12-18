@@ -386,6 +386,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onTry: undefined,
 		flags: {protect: 1, reflectable: 1, mirror: 1, metronome: 1},
 	},
+	destinybond: {
+		inherit: true,
+		onPrepareHit(pokemon) {
+			pokemon.removeVolatile('destinybond');
+		},
+		shortDesc: "If the user faints from a foe's attack, that foe also faints. Can be used consecutively.",
+	},
 	detect: {
 		inherit: true,
 		desc: "Protects the user. Success rate halves with each consecutive use.",
@@ -434,6 +441,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	extrasensory: {
 		inherit: true,
 		pp: 30,
+	},
+	facade: {
+		inherit: true,
+		desc: "Power doubles if the user is burned, paralyzed, or poisoned. Burn still halves damage unless the user has Guts.",
+		shortDesc: "Power doubles if burned, paralyzed, or poisoned. Burn applies unless the user has Guts.",
 	},
 	fellstinger: {
 		inherit: true,
@@ -540,6 +552,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	kingsshield: {
 		inherit: true,
 		desc: "Protects against attacks and lowers a contact attacker's Attack by 1. Success rate halves with each consecutive use.",
+	},
+	knockoff: {
+		inherit: true,
+		onBasePower: undefined,
+		shortDesc: "Removes the target's held item if possible.",
 	},
 	leaftornado: {
 		inherit: true,
@@ -701,6 +718,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	sandtomb: {
 		inherit: true,
 		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+	},
+	sheercold: {
+		inherit: true,
+		ohko: true,
+		desc: "Knocks out the target in one hit. Accuracy is 30% plus 1% for each level the user is above the target. Fails if the target is a higher level.",
+		shortDesc: "OHKOs the target. Fails against higher-level targets.",
 	},
 	shoreup: {
 		inherit: true,
@@ -1311,12 +1334,23 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 5, 
 		priority: 0, 
 		flags: {mirror: 1},
-		onModifyMove(move, pokemon, target) {
-			if (!target) return;
-			let physical = pokemon.getStat('atk') / target.getStat('def');
-			const special = pokemon.getStat('spa') / target.getStat('spd');
-			if (pokemon.status === 'brn' && !pokemon.hasAbility('guts')) physical /= 2;
-			if (physical > special) move.category = 'Physical';
+		damageCallback(pokemon, target) {
+			const move = this.activeMove!;
+			const hit = target.getMoveHitData(move);
+			const berry = target.getItem().isBerry;
+			const attack = {...move, damageCallback: undefined};
+			attack.category = 'Special';
+			const special = this.actions.getDamage(pokemon, target, attack, true) || 0;
+			const crit = hit.crit;
+			attack.category = 'Physical';
+			let physical = this.actions.getDamage(pokemon, target, attack, true) || 0;
+			if (berry && !target.item) physical = this.modify(physical, 0.5);
+			move.category = physical > special ? 'Physical' : 'Special';
+			if (move.category === 'Special') hit.crit = crit;
+			if (hit.typeMod > 0) this.add('-supereffective', target);
+			if (hit.typeMod < 0) this.add('-resisted', target);
+			if (hit.crit) this.add('-crit', target);
+			return Math.max(special, physical);
 		},
 		onModifyType(move, pokemon) {
 			if (pokemon.species.baseSpecies === 'Trishout') {
@@ -1328,8 +1362,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			}
 		},
 		target: "normal",
-		desc: "Uses the stronger attacking category against the target. Sound type for Trishout, Dragon type for Shulong, and Fairy type otherwise. Deals half damage through Protect.",
-		shortDesc: "Varies by user. Hits through Protect for half damage.",
+		desc: "Calculates both physical and special damage and uses the higher result. Ties favor special damage. Sound type for Trishout, Dragon type for Shulong, and Fairy type otherwise. Deals half damage through Protect.",
+		shortDesc: "Uses the higher of physical and special damage. Deals half damage through Protect.",
 	},
 	firekunai: { 
 		num: 0, 

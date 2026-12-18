@@ -901,6 +901,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		banlist: [
 			'Uber', 'AG', 'move:batonpass', 'move:lastrespects', 'move:shedtail',
 			'ability:arenatrap', 'ability:moody', 'ability:shadowtag',
+			'ability:junglespirit', 'ability:voicetuning', 'ability:dragonarmor',
 			'item:razorfang', 'item:kingsrock', 'item:focusband', 'item:quickclaw', 'item:lightclay',
 		],
 	},

@@ -3,6 +3,11 @@ import { Conditions as Gen6 } from '../gen6/conditions';
 export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDataTable = {
 	brn: {
 		inherit: true,
+		onModifyDamage(damage, source, target, move) {
+			if (move.id === 'facade' && move.category === 'Physical' && !source.hasAbility('guts')) {
+				return this.modify(damage, 0.5);
+			}
+		},
 		onResidual: Gen6.brn.onResidual,
 	},
 	par: {
