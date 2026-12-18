@@ -1,3 +1,6 @@
+import { Items as Gen5 } from '../gen5/items';
+import { Items as Gen6 } from '../gen6/items';
+
 export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	abilityshield: {
 		inherit: true,
@@ -367,6 +370,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	belueberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.belueberry.naturalGift,
 	},
 	berryjuice: {
 		inherit: true,
@@ -379,6 +383,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	blukberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.blukberry.naturalGift,
 	},
 	buggem: {
 		inherit: true,
@@ -404,6 +409,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	cornnberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.cornnberry.naturalGift,
 	},
 	coverfossil: {
 		inherit: true,
@@ -438,6 +444,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	durinberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.durinberry.naturalGift,
 	},
 	electricgem: {
 		inherit: true,
@@ -495,10 +502,15 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	jawfossil: {
 		inherit: true,
 		isNonstandard: null,
+		fling: undefined,
 	},
 	laxincense: {
 		inherit: true,
 		isNonstandard: null,
+		onModifyAccuracy(accuracy) {
+			if (typeof accuracy === 'number') return this.chainModify([10, 11]);
+		},
+		desc: "The holder's evasiveness is multiplied by 1.1.",
 	},
 	luckypunch: {
 		inherit: true,
@@ -511,6 +523,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	magostberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.magostberry.naturalGift,
 	},
 	metalpowder: {
 		inherit: true,
@@ -519,10 +532,12 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	nanabberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.nanabberry.naturalGift,
 	},
 	nomelberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.nomelberry.naturalGift,
 	},
 	oddincense: {
 		inherit: true,
@@ -535,10 +550,12 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	pamtreberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.pamtreberry.naturalGift,
 	},
 	pinapberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.pinapberry.naturalGift,
 	},
 	plumefossil: {
 		inherit: true,
@@ -561,10 +578,12 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	rabutaberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.rabutaberry.naturalGift,
 	},
 	razzberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.razzberry.naturalGift,
 	},
 	redorb: {
 		inherit: true,
@@ -590,10 +609,12 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	sachet: {
 		inherit: true,
 		isNonstandard: null,
+		fling: undefined,
 	},
 	sailfossil: {
 		inherit: true,
 		isNonstandard: null,
+		fling: undefined,
 	},
 	seaincense: {
 		inherit: true,
@@ -610,6 +631,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	spelonberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.spelonberry.naturalGift,
 	},
 	steelgem: {
 		inherit: true,
@@ -632,6 +654,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	watmelberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.watmelberry.naturalGift,
 	},
 	waveincense: {
 		inherit: true,
@@ -640,195 +663,579 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	wepearberry: {
 		inherit: true,
 		isNonstandard: null,
+		naturalGift: Gen5.wepearberry.naturalGift,
 	},
 	whippeddream: {
 		inherit: true,
 		isNonstandard: null,
+		fling: undefined,
+	},
+
+	aguavberry: {
+		inherit: true,
+		naturalGift: Gen5.aguavberry.naturalGift,
+	},
+	apicotberry: {
+		inherit: true,
+		naturalGift: Gen5.apicotberry.naturalGift,
+	},
+	aspearberry: {
+		inherit: true,
+		naturalGift: Gen5.aspearberry.naturalGift,
+	},
+	assaultvest: {
+		inherit: true,
+		fling: undefined,
+	},
+	auspiciousarmor: {
+		inherit: true,
+		fling: undefined,
+	},
+	babiriberry: {
+		inherit: true,
+		naturalGift: Gen5.babiriberry.naturalGift,
+	},
+	bignugget: {
+		inherit: true,
+		fling: {basePower: 30},
+	},
+	blunderpolicy: {
+		inherit: true,
+		fling: undefined,
+	},
+	bottlecap: {
+		inherit: true,
+		fling: undefined,
+	},
+	brightpowder: {
+		inherit: true,
+		onModifyAccuracy(accuracy) {
+			if (typeof accuracy === 'number') return this.chainModify([10, 11]);
+		},
+		desc: "The holder's evasiveness is multiplied by 1.1.",
+	},
+	chartiberry: {
+		inherit: true,
+		naturalGift: Gen5.chartiberry.naturalGift,
+	},
+	cheriberry: {
+		inherit: true,
+		naturalGift: Gen5.cheriberry.naturalGift,
+	},
+	chestoberry: {
+		inherit: true,
+		naturalGift: Gen5.chestoberry.naturalGift,
+	},
+	chilanberry: {
+		inherit: true,
+		naturalGift: Gen5.chilanberry.naturalGift,
+	},
+	chopleberry: {
+		inherit: true,
+		naturalGift: Gen5.chopleberry.naturalGift,
+	},
+	cobaberry: {
+		inherit: true,
+		naturalGift: Gen5.cobaberry.naturalGift,
+	},
+	colburberry: {
+		inherit: true,
+		naturalGift: Gen5.colburberry.naturalGift,
+	},
+	custapberry: {
+		inherit: true,
+		naturalGift: Gen5.custapberry.naturalGift,
+	},
+	ejectpack: {
+		inherit: true,
+		fling: undefined,
+	},
+	enigmaberry: {
+		inherit: true,
+		naturalGift: Gen5.enigmaberry.naturalGift,
+	},
+	figyberry: {
+		inherit: true,
+		naturalGift: Gen5.figyberry.naturalGift,
+	},
+	ganlonberry: {
+		inherit: true,
+		naturalGift: Gen5.ganlonberry.naturalGift,
+	},
+	goldbottlecap: {
+		inherit: true,
+		fling: undefined,
+	},
+	grepaberry: {
+		inherit: true,
+		naturalGift: Gen5.grepaberry.naturalGift,
+	},
+	griseousorb: {
+		inherit: true,
+		fling: undefined,
+	},
+	habanberry: {
+		inherit: true,
+		naturalGift: Gen5.habanberry.naturalGift,
+	},
+	heavydutyboots: {
+		inherit: true,
+		fling: undefined,
+	},
+	hondewberry: {
+		inherit: true,
+		naturalGift: Gen5.hondewberry.naturalGift,
+	},
+	iapapaberry: {
+		inherit: true,
+		naturalGift: Gen5.iapapaberry.naturalGift,
+	},
+	icestone: {
+		inherit: true,
+		fling: undefined,
+	},
+	jabocaberry: {
+		inherit: true,
+		naturalGift: Gen5.jabocaberry.naturalGift,
+	},
+	kasibberry: {
+		inherit: true,
+		naturalGift: Gen5.kasibberry.naturalGift,
+	},
+	kebiaberry: {
+		inherit: true,
+		naturalGift: Gen5.kebiaberry.naturalGift,
+	},
+	keeberry: {
+		inherit: true,
+		naturalGift: {basePower: 1, type: "Normal"},
+	},
+	kelpsyberry: {
+		inherit: true,
+		naturalGift: Gen5.kelpsyberry.naturalGift,
+	},
+	kingsrock: {
+		inherit: true,
+		onModifyMove(move) {
+			if (move.category === 'Status' || [
+				'absorb', 'acid', 'acidspray', 'ancientpower', 'astonish', 'aurorabeam', 'belch', 'bite',
+				'bitterblade', 'blazekick', 'blizzard', 'bodyslam', 'boneclub', 'bubble', 'bubblebeam',
+				'bugbuzz', 'chatter', 'circlethrow', 'confusion', 'constrict', 'counter', 'covet', 'crunch',
+				'crushclaw', 'diamondstorm', 'dizzypunch', 'dragontail', 'dreameater', 'dynamicpunch',
+				'elepunch', 'ember', 'energyball', 'extrasensory', 'facade', 'fakeout', 'feint', 'finalgambit',
+				'fireblast', 'firepunch', 'fissure', 'flamethrower', 'flamewheel', 'focusblast', 'focuspunch',
+				'futuresight', 'gigadrain', 'glaciate', 'guillotine', 'headbutt', 'heartstamp', 'heatwave',
+				'horndrill', 'hornleech', 'hyperfang', 'hypervoice', 'icebeam', 'icepunch', 'iciclecrash',
+				'icywind', 'incinerate', 'inferno', 'irontail', 'knockoff', 'leaftornado', 'leechlife', 'lick',
+				'lusterpurge', 'megadrain', 'metalburst', 'metalclaw', 'mirrorcoat', 'mistball', 'mudslap',
+				'naturalgift', 'needlearm', 'octazooka', 'poisonfang', 'poisonsting', 'powdersnow', 'present',
+				'psybeam', 'psychic', 'pursuit', 'razorshell', 'relicsong', 'rockslide', 'rocksmash', 'rocktomb',
+				'sacredfire', 'secretpower', 'shadowball', 'sheercold', 'sludge', 'sludgebomb', 'sludgewave',
+				'smellingsalts', 'smog', 'spark', 'steamroller', 'stomp', 'strugglebug', 'superfang',
+				'superpower', 'thief', 'thunder', 'thunderbolt', 'thunderpunch', 'thundershock', 'triattack',
+				'twineedle', 'waterspout', 'zapcannon',
+			].includes(move.id)) return;
+			if (!move.secondaries) move.secondaries = [];
+			move.secondaries.push({chance: 10, volatileStatus: 'flinch'});
+		},
+		desc: "Eligible attacks have an extra 10% chance to make the target flinch.",
+	},
+	lansatberry: {
+		inherit: true,
+		naturalGift: Gen5.lansatberry.naturalGift,
+	},
+	leppaberry: {
+		inherit: true,
+		naturalGift: Gen5.leppaberry.naturalGift,
+	},
+	liechiberry: {
+		inherit: true,
+		naturalGift: Gen5.liechiberry.naturalGift,
+	},
+	lumberry: {
+		inherit: true,
+		naturalGift: Gen5.lumberry.naturalGift,
+	},
+	luminousmoss: {
+		inherit: true,
+		fling: undefined,
+	},
+	magoberry: {
+		inherit: true,
+		naturalGift: Gen5.magoberry.naturalGift,
+	},
+	maliciousarmor: {
+		inherit: true,
+		fling: undefined,
+	},
+	marangaberry: {
+		inherit: true,
+		naturalGift: {basePower: 1, type: "Normal"},
+	},
+	mentalherb: {
+		inherit: true,
+		fling: {
+			basePower: 10,
+			effect(pokemon) {
+				if (pokemon.removeVolatile('attract')) this.add('-end', pokemon, 'move: Attract', '[from] item: Mental Herb');
+			},
+		},
+	},
+	micleberry: {
+		inherit: true,
+		naturalGift: Gen5.micleberry.naturalGift,
+	},
+	occaberry: {
+		inherit: true,
+		naturalGift: Gen5.occaberry.naturalGift,
+	},
+	oranberry: {
+		inherit: true,
+		naturalGift: Gen5.oranberry.naturalGift,
+	},
+	passhoberry: {
+		inherit: true,
+		naturalGift: Gen5.passhoberry.naturalGift,
+	},
+	payapaberry: {
+		inherit: true,
+		naturalGift: Gen5.payapaberry.naturalGift,
+	},
+	pechaberry: {
+		inherit: true,
+		naturalGift: Gen5.pechaberry.naturalGift,
+	},
+	persimberry: {
+		inherit: true,
+		naturalGift: Gen5.persimberry.naturalGift,
+	},
+	petayaberry: {
+		inherit: true,
+		naturalGift: Gen5.petayaberry.naturalGift,
+	},
+	pomegberry: {
+		inherit: true,
+		naturalGift: Gen5.pomegberry.naturalGift,
+	},
+	protectivepads: {
+		inherit: true,
+		fling: undefined,
+	},
+	qualotberry: {
+		inherit: true,
+		naturalGift: Gen5.qualotberry.naturalGift,
+	},
+	rawstberry: {
+		inherit: true,
+		naturalGift: Gen5.rawstberry.naturalGift,
+	},
+	razorfang: {
+		inherit: true,
+		desc: "Eligible attacks have an extra 10% chance to make the target flinch.",
+	},
+	rindoberry: {
+		inherit: true,
+		naturalGift: Gen5.rindoberry.naturalGift,
+	},
+	roomservice: {
+		inherit: true,
+		fling: undefined,
+	},
+	roseliberry: {
+		inherit: true,
+		naturalGift: {basePower: 1, type: "Normal"},
+	},
+	rowapberry: {
+		inherit: true,
+		naturalGift: Gen5.rowapberry.naturalGift,
+	},
+	salacberry: {
+		inherit: true,
+		naturalGift: Gen5.salacberry.naturalGift,
+	},
+	shucaberry: {
+		inherit: true,
+		naturalGift: Gen5.shucaberry.naturalGift,
+	},
+	sitrusberry: {
+		inherit: true,
+		naturalGift: Gen5.sitrusberry.naturalGift,
+	},
+	snowball: {
+		inherit: true,
+		fling: undefined,
+	},
+	souldew: {
+		...Gen6.souldew,
+		desc: "If held by Latias or Latios, its Sp. Atk and Sp. Def are multiplied by 1.5.",
+	},
+	starfberry: {
+		inherit: true,
+		naturalGift: Gen5.starfberry.naturalGift,
+	},
+	tamatoberry: {
+		inherit: true,
+		naturalGift: Gen5.tamatoberry.naturalGift,
+	},
+	tangaberry: {
+		inherit: true,
+		naturalGift: Gen5.tangaberry.naturalGift,
+	},
+	utilityumbrella: {
+		inherit: true,
+		fling: undefined,
+	},
+	wacanberry: {
+		inherit: true,
+		naturalGift: Gen5.wacanberry.naturalGift,
+	},
+	weaknesspolicy: {
+		inherit: true,
+		fling: undefined,
+	},
+	wikiberry: {
+		inherit: true,
+		naturalGift: Gen5.wikiberry.naturalGift,
+	},
+	yacheberry: {
+		inherit: true,
+		naturalGift: Gen5.yacheberry.naturalGift,
+	},
+	zoomlens: {
+		inherit: true,
+		onSourceModifyAccuracy: undefined,
+		desc: "No competitive use.",
 	},
 
 	abomasite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	absolite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	aerodactylite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	aggronite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	alakazite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	altarianite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	ampharosite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	audinite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	banettite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	beedrillite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	blastoisinite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	blazikenite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	cameruptite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	charizarditex: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	charizarditey: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	diancite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	galladite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	garchompite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	gardevoirite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	gengarite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	glalitite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	gyaradosite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	heracronite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	houndoominite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	kangaskhanite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	latiasite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	latiosite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	lopunnite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	lucarionite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	manectite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	mawilite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	medichamite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	metagrossite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	mewtwonitex: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	pidgeotite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	pinsirite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	sablenite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	salamencite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	sceptilite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	scizorite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	sharpedonite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	slowbronite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	steelixite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	swampertite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	tyranitarite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 	venusaurite: {
 		inherit: true,
 		isNonstandard: null,
+		onTakeItem: false,
 	},
 
 	throatspray: {
@@ -837,6 +1244,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onAfterMoveSecondarySelf(target, source, move) {
 			if (move.type === 'Sound' || move.flags.sound) target.useItem();
 		},
+		fling: undefined,
 	},
 	lightball: {
 		inherit: true,
@@ -895,9 +1303,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Luxray": "Luxray-Mega" },
 		itemUser: ["Luxray"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	mienshaoite: {
@@ -906,9 +1312,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Mienshao": "Mienshao-Mega" },
 		itemUser: ["Mienshao"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	rampardite: {
@@ -917,9 +1321,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Rampardos": "Rampardos-Mega" },
 		itemUser: ["Rampardos"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	arcanite: {
@@ -931,10 +1333,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onStart(pokemon) {
 			if (pokemon.baseSpecies.name === 'Arcanine-Hisui') pokemon.canMegaEvo = null;
 		},
-		onTakeItem(item, source) {
-			if (source.baseSpecies.name === 'Arcanine-Hisui') return true;
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	weavilite: {
@@ -943,9 +1342,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Weavile": "Weavile-Mega" },
 		itemUser: ["Weavile"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	shiftryite: {
@@ -954,9 +1351,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Shiftry": "Shiftry-Mega-X" },
 		itemUser: ["Shiftry"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	suicunite: {
@@ -965,9 +1360,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Suicune": "Suicune-Mega" },
 		itemUser: ["Suicune"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	raikouite: {
@@ -976,9 +1369,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Raikou": "Raikou-Mega" },
 		itemUser: ["Raikou"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	enteite: {
@@ -987,9 +1378,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Entei": "Entei-Mega" },
 		itemUser: ["Entei"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	hypnoite: {
@@ -998,9 +1387,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Hypno": "Hypno-Mega" },
 		itemUser: ["Hypno"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	bellossomite: {
@@ -1009,9 +1396,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		megaStone: { "Bellossom": "Bellossom-Mega" },
 		itemUser: ["Bellossom"],
-		onTakeItem(item, source) {
-			return !item.megaStone?.[source.baseSpecies.baseSpecies];
-		},
+		onTakeItem: false,
 		num: 0,
 	},
 	terrestrialring: {
@@ -1071,6 +1456,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		spritenum: -1,
 		isBerry: true,
 		num: 0,
+		naturalGift: {basePower: 1, type: "Normal"},
 	},
 	everstone: {
 		name: "Everstone",
@@ -1346,3 +1732,5 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		num: 0,
 	},
 };
+
+Items.razorfang.onModifyMove = Items.kingsrock.onModifyMove;

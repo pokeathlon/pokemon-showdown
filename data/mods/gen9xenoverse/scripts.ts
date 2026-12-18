@@ -51,7 +51,8 @@ export const Scripts: ModdedBattleScriptsData = {
 		},
 		getDamage(source, target, move, suppressMessages = false) {
 			if (typeof move === 'string') move = this.dex.getActiveMove(move);
-			if (typeof move === 'number' || move.ohko || move.damageCallback || move.damage || move.willCrit !== undefined) {
+			if (typeof move === 'number' || move.ohko || move.damageCallback || move.damage ||
+				(move.willCrit !== undefined && !source.volatiles['laserfocus'])) {
 				return BattleActions.prototype.getDamage.call(this, source, target, move, suppressMessages);
 			}
 			if (!target.runImmunity(move, !suppressMessages)) return false;
@@ -66,10 +67,13 @@ export const Scripts: ModdedBattleScriptsData = {
 			critRatio = this.battle.clampIntRange(critRatio, 0, 5);
 			const critMult = [0, 16, 8, 4, 3, 2];
 			const moveHit = target.getMoveHitData(move);
-			moveHit.crit = !!critRatio && (!!source.volatiles['laserfocus'] ||
-				(source.hasAbility('merciless') && ['psn', 'tox'].includes(target.status)) ||
-				this.battle.randomChance(1, critMult[critRatio]));
-			if (moveHit.crit) moveHit.crit = this.battle.runEvent('CriticalHit', target, null, move);
+			if (source.removeVolatile('laserfocus')) {
+				moveHit.crit = true;
+			} else {
+				moveHit.crit = !!critRatio && ((source.hasAbility('merciless') && ['psn', 'tox'].includes(target.status)) ||
+					this.battle.randomChance(1, critMult[critRatio]));
+				if (moveHit.crit) moveHit.crit = this.battle.runEvent('CriticalHit', target, null, move);
+			}
 
 			basePower = this.battle.runEvent('BasePower', source, target, move, basePower, true);
 			if (!basePower) return 0;

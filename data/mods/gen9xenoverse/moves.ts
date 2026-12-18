@@ -1,5 +1,6 @@
 import { Moves as Base } from '../../moves';
 import { Moves as Gen5 } from '../gen5/moves';
+import { Moves as Gen7 } from '../gen7/moves';
 import { Learnsets } from './learnsets';
 
 export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
@@ -9,6 +10,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		secondary: undefined,
 		shortDesc: "No additional effect.",
 		type: "Sound",
+		flags: {protect: 1, sound: 1, distance: 1, bypasssub: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failmimic: 1, failinstruct: 1},
 	},
 	hypervoice: {
 		inherit: true,
@@ -96,6 +98,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	nobleroar: {
 		inherit: true,
 		type: "Sound",
+		flags: {protect: 1, reflectable: 1, sound: 1, bypasssub: 1, metronome: 1},
 	},
 	boomburst: {
 		inherit: true,
@@ -272,6 +275,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	absorb: {
 		inherit: true,
 		basePower: 40,
+		flags: {protect: 1, mirror: 1, metronome: 1},
 	},
 	acidarmor: {
 		inherit: true,
@@ -305,6 +309,16 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: {protect: 1, mirror: 1, distance: 1, metronome: 1, bullet: 1},
 	},
+	autotomize: {
+		inherit: true,
+		onHit(pokemon) {
+			if (pokemon.weighthg > 1) {
+				pokemon.weighthg = Math.max(1, pokemon.weighthg / 2);
+				this.add('-start', pokemon, 'Autotomize');
+			}
+		},
+		desc: "Raises the user's Speed by 2 stages and halves its weight, down to a minimum of 0.1 kg.",
+	},
 	babydolleyes: {
 		inherit: true,
 		flags: {protect: 1, reflectable: 1, mirror: 1, allyanim: 1, metronome: 1, snatch: 1},
@@ -321,6 +335,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 30,
 	},
+	belch: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, failmefirst: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failmimic: 1, failinstruct: 1},
+	},
 	bestow: {
 		inherit: true,
 		flags: {mirror: 1, bypasssub: 1, allyanim: 1, noassist: 1, failcopycat: 1, protect: 1},
@@ -331,7 +349,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	bitterblade: {
 		inherit: true,
-		flags: {protect: 1, mirror: 1, heal: 1, metronome: 1, slicing: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1, slicing: 1},
 	},
 	block: {
 		inherit: true,
@@ -404,6 +422,23 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		self: {chance: 50, boosts: {def: 1}},
 		shortDesc: "50% chance to raise the user's Defense by 1.",
 	},
+	disable: {
+		inherit: true,
+		condition: {
+			inherit: true,
+			duration: 4,
+			onStart(pokemon, source, effect) {
+				if (!pokemon.lastMove || pokemon.getMoveData(pokemon.lastMove.id)?.pp === 0) return false;
+				this.effectState.move = pokemon.lastMove.id;
+				if (effect.effectType === 'Ability') {
+					this.add('-start', pokemon, 'Disable', pokemon.lastMove.name, '[from] ability: ' + effect.name, `[of] ${source}`);
+				} else {
+					this.add('-start', pokemon, 'Disable', pokemon.lastMove.name);
+				}
+			},
+		},
+		desc: "Disables the target's last move for 4 turns, including this turn.",
+	},
 	dive: {
 		inherit: true,
 		desc: "Dives on turn 1 and attacks on turn 2. Surf, Whirlpool, Boomburst, and Thunder Cage hit for double damage while underwater.",
@@ -433,6 +468,33 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		desc: "20% chance to make the target flinch.",
 	},
+	drainingkiss: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+		drain: [1, 2],
+		desc: "The user recovers 50% of the damage dealt.",
+	},
+	drainpunch: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, punch: 1, metronome: 1},
+	},
+	dreameater: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, metronome: 1},
+	},
+	encore: {
+		inherit: true,
+		condition: {
+			inherit: true,
+			onStart(target) {
+				const move = target.lastMove;
+				if (!move || move.isZ || move.isMax || move.flags['failencore'] || !target.getMoveData(move.id)?.pp) return false;
+				this.effectState.move = move.id;
+				this.add('-start', target, 'Encore');
+			},
+		},
+		desc: "Forces the target to repeat its last move for 3 turns, including this turn.",
+	},
 	endure: {
 		inherit: true,
 		desc: "The user survives attacks this turn with at least 1 HP. Success rate halves with each consecutive use.",
@@ -446,6 +508,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		desc: "Power doubles if the user is burned, paralyzed, or poisoned. Burn still halves damage unless the user has Guts.",
 		shortDesc: "Power doubles if burned, paralyzed, or poisoned. Burn applies unless the user has Guts.",
+	},
+	feint: {
+		inherit: true,
+		flags: {noassist: 1, failcopycat: 1},
 	},
 	fellstinger: {
 		inherit: true,
@@ -461,6 +527,22 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	firespin: {
 		inherit: true,
 		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band.",
+	},
+	fling: {
+		inherit: true,
+		onPrepareHit(target, source, move) {
+			if (source.ignoringItem(true)) return false;
+			const item = source.getItem();
+			if (!item.fling || !this.singleEvent('TakeItem', item, source.itemState, source, source, move, item)) return false;
+			move.basePower = item.fling.basePower;
+			if (item.fling.effect) move.onHit = item.fling.effect;
+			if (item.fling.status || item.fling.volatileStatus) {
+				if (!move.secondaries) move.secondaries = [];
+				move.secondaries.push({status: item.fling.status, volatileStatus: item.fling.volatileStatus});
+			}
+			source.addVolatile('fling');
+		},
+		desc: "Throws the user's held item at the target. Power and effect depend on the item. Berries have 10 power and are not eaten.",
 	},
 	flyingpress: {
 		inherit: true,
@@ -508,9 +590,26 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
 	},
+	gigadrain: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, metronome: 1},
+	},
 	glare: {
 		inherit: true,
 		accuracy: 90,
+	},
+	grassknot: {
+		inherit: true,
+		basePowerCallback(pokemon, target) {
+			const weight = target.getWeight();
+			if (weight > 2000) return 120;
+			if (weight > 1000) return 100;
+			if (weight > 500) return 80;
+			if (weight > 250) return 60;
+			if (weight > 100) return 40;
+			return 20;
+		},
+		desc: "Power is 20, increasing by 20 when the target's weight exceeds 10, 25, 50, 100, and 200 kg.",
 	},
 	growth: {
 		inherit: true,
@@ -524,6 +623,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 10,
 	},
+	healblock: {
+		inherit: true,
+		desc: "For 5 turns, prevents the target from recovering HP. Draining attacks still deal damage.",
+	},
 	healpulse: {
 		inherit: true,
 		flags: {protect: 1, reflectable: 1, distance: 1, heal: 1, allyanim: 1, metronome: 1},
@@ -536,9 +639,22 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		desc: "Power increases with the user's weight relative to the target, from 40 to 120.",
 	},
+	highjumpkick: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+	},
+	hornleech: {
+		inherit: true,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+	},
 	iciclespear: {
 		inherit: true,
 		desc: "Hits 2-5 times. Two and three hits are each twice as likely as four and five hits. Skill Link guarantees five hits.",
+	},
+	incinerate: {
+		inherit: true,
+		onHit: Gen5.incinerate.onHit,
+		desc: "Destroys the target's held Berry.",
 	},
 	infestation: {
 		inherit: true,
@@ -551,12 +667,27 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	kingsshield: {
 		inherit: true,
-		desc: "Protects against attacks and lowers a contact attacker's Attack by 1. Success rate halves with each consecutive use.",
+		desc: "Protects against attacks and lowers a contact attacker's Attack by 2. Success rate halves with each consecutive use.",
+		condition: {...Gen7.kingsshield.condition, inherit: true},
+		shortDesc: "Protects from attacks. Contact lowers Atk by 2.",
 	},
 	knockoff: {
 		inherit: true,
 		onBasePower: undefined,
 		shortDesc: "Removes the target's held item if possible.",
+	},
+	laserfocus: {
+		inherit: true,
+		onPrepareHit(pokemon) {
+			if (pokemon.removeVolatile('laserfocus')) return false;
+		},
+		condition: {
+			inherit: true,
+			duration: undefined,
+			onRestart: undefined,
+			onModifyCritRatio: undefined,
+		},
+		desc: "The user's next hit is a critical hit. Using this move again before then fails and ends the effect.",
 	},
 	leaftornado: {
 		inherit: true,
@@ -566,6 +697,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	leechlife: {
 		inherit: true,
 		pp: 15,
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
+	},
+	lowkick: {
+		inherit: true,
+		desc: "Power is 20, increasing by 20 when the target's weight exceeds 10, 25, 50, 100, and 200 kg.",
 	},
 	lowsweep: {
 		inherit: true,
@@ -592,6 +728,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	megadrain: {
 		inherit: true,
 		basePower: 60,
+		flags: {protect: 1, mirror: 1, metronome: 1},
 	},
 	meteormash: {
 		inherit: true,
@@ -637,6 +774,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	outrage: {
 		inherit: true,
 		pp: 15,
+	},
+	paraboliccharge: {
+		inherit: true,
+		flags: {protect: 1, mirror: 1, metronome: 1},
 	},
 	petalblizzard: {
 		inherit: true,
@@ -809,6 +950,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 30,
 	},
+	taunt: {
+		inherit: true,
+		condition: {
+			inherit: true,
+			duration: 4,
+			onStart(target) {
+				this.add('-start', target, 'move: Taunt');
+			},
+		},
+		desc: "Prevents the target from using status moves for 4 turns, including this turn.",
+	},
 	teleport: {
 		inherit: true,
 		priority: 0,
@@ -820,6 +972,21 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 10,
 	},
+	throatchop: {
+		inherit: true,
+		secondary: undefined,
+		volatileStatus: 'throatchop',
+		condition: {
+			inherit: true,
+			duration: 3,
+			onBeforeMove: undefined,
+			onModifyMove: undefined,
+			onRestart() {
+				this.effectState.duration = 3;
+			},
+		},
+		desc: "Prevents the target from selecting sound moves for the next 2 turns.",
+	},
 	thundercage: {
 		inherit: true,
 		desc: "Traps for 4-5 turns, or 5 with Grip Claw. Deals 1/16 max HP each turn, or 1/8 with Binding Band. Deals double damage against Dive.",
@@ -828,13 +995,18 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		accuracy: 100,
 	},
+	toxic: {
+		inherit: true,
+		desc: "Badly poisons the target. Checks accuracy even when used by a Poison type.",
+	},
 	trickortreat: {
 		inherit: true,
-		flags: {protect: 1, mirror: 1, allyanim: 1, metronome: 1, snatch: 1},
+		flags: {protect: 1, allyanim: 1, metronome: 1, snatch: 1},
 	},
 	venomdrench: {
 		inherit: true,
 		target: "normal",
+		flags: {protect: 1, reflectable: 1, metronome: 1},
 	},
 	vinewhip: {
 		inherit: true,
@@ -1303,7 +1475,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Void Star", 
 		pp: 10, 
 		priority: 0, 
-		flags: {protect: 1, mirror: 1, metronome: 1, heal: 1},
+		flags: {protect: 1, mirror: 1, metronome: 1},
 		target: "normal", 
 		drain: [1, 2],
 		desc: "The user recovers 1/2 the HP lost by the target, rounded half up. If Big Root is held by the user, the HP recovered is 1.3x normal, rounded half down.",
@@ -1708,7 +1880,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		name: "Flavor Test", 
 		pp: 10, 
 		priority: 0, 
-		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1, heal: 1},
+		flags: {contact: 1, protect: 1, mirror: 1, metronome: 1},
 		onEffectiveness(typeMod, target, type, move) {
 			return typeMod + this.dex.getEffectiveness('Ice', type);
 		},
@@ -1812,6 +1984,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		shortDesc: "Deals damage equal to the target's maximum HP.",
 	},
 };
+Moves.lowkick.basePowerCallback = Moves.grassknot.basePowerCallback;
+
 const moves = new Set(Object.values(Learnsets).flatMap(entry => Object.keys(entry.learnset || {})));
 for (const key in Base) {
 	const id = key as keyof typeof Base;
