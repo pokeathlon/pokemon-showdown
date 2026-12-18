@@ -120,6 +120,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	popplio: {
 		inherit: true,
 		abilities: {0: "Torrent", H: "Synthesizer"},
+		heightm: 0.5,
 	},
 	brionne: {
 		inherit: true,
@@ -136,6 +137,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	duraludon: {
 		inherit: true,
 		abilities: {0: "Light Metal", 1: "Heavy Metal", H: "Mold Breaker"},
+		evos: [],
 	},
 	salandit: {
 		inherit: true,
@@ -170,10 +172,14 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	sprigatito: {
 		inherit: true,
 		baseStats: {hp: 61, atk: 80, def: 63, spa: 60, spd: 63, spe: 83},
+		heightm: 0.9,
+		weightkg: 12.2,
 	},
 	floragato: {
 		inherit: true,
 		baseStats: {hp: 60, atk: 62, def: 80, spa: 63, spd: 80, spe: 60},
+		heightm: 1.2,
+		weightkg: 15.8,
 	},
 	landorustherian: {
 		inherit: true,
@@ -294,6 +300,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	koffing: {
 		inherit: true,
 		abilities: {0: "Levitate"},
+		evos: ["Weezing"],
 	},
 	weezing: {
 		inherit: true,
@@ -447,6 +454,43 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	mimejr: {
 		inherit: true,
 		types: ["Psychic"],
+		evos: ["Mr. Mime"],
+	},
+	scyther: {
+		inherit: true,
+		evos: ["Scizor"],
+	},
+	girafarig: {
+		inherit: true,
+		evos: [],
+	},
+	ursaring: {
+		inherit: true,
+		evos: [],
+	},
+	dewott: {
+		inherit: true,
+		evos: ["Samurott"],
+	},
+	rufflet: {
+		inherit: true,
+		evos: ["Braviary"],
+	},
+	bergmite: {
+		inherit: true,
+		evos: ["Avalugg"],
+	},
+	dartrix: {
+		inherit: true,
+		evos: ["Decidueye"],
+	},
+	ninetales: {
+		inherit: true,
+		weightkg: 20,
+	},
+	zoroarkhisui: {
+		inherit: true,
+		weightkg: 81.1,
 	},
 	eevee: {
 		inherit: true,
@@ -480,6 +524,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	},
 	diancie: {
 		inherit: true,
+		heightm: 1.1,
+		weightkg: 27.8,
 		requiredItem: "Diancite",
 	},
 	latias: {
@@ -500,10 +546,12 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	},
 	pidgeot: {
 		inherit: true,
+		baseStats: {hp: 83, atk: 80, def: 75, spa: 70, spd: 70, spe: 91},
 		requiredItem: "Pidgeotite",
 	},
 	pinsir: {
 		inherit: true,
+		baseStats: {hp: 65, atk: 125, def: 100, spa: 70, spd: 85, spe: 55},
 		requiredItem: "Pinsirite",
 	},
 	sableye: {
@@ -524,8 +572,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		types: ["Psychic", "Sound"],
 		baseStats: {hp: 80, atk: 100, def: 123, spa: 122, spd: 120, spe: 80},
 		abilities: {0: "Insomnia"},
-		heightm: 0.24,
-		weightkg: 15.55,
+		heightm: 2.4,
+		weightkg: 155.5,
 		color: "Yellow",
 		eggGroups: ["Xenoverse"],
 		requiredItem: "Hypnoite",
@@ -534,7 +582,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		doublesTier: "(DOU)",
 	},
 	bellossommega: {
-		num: 245,
+		num: 182,
 		name: "Bellossom-Mega",
 		baseSpecies: "Bellossom",
 		forme: "Mega",
@@ -626,8 +674,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		types: ["Electric"],
 		baseStats: {hp: 80, atk: 175, def: 85, spa: 75, spd: 85, spe: 123},
 		abilities: {0: "Levitate"},
-		heightm: 0.4,
-		weightkg: 5.85,
+		heightm: 1.4,
+		weightkg: 42,
 		color: "Blue",
 		eggGroups: ["Xenoverse"],
 		requiredItem: "Luxrayite",
@@ -636,7 +684,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		doublesTier: "DOU",
 	},
 	rampardosmega: {
-		num: 245,
+		num: 409,
 		name: "Rampardos-Mega",
 		baseSpecies: "Rampardos",
 		forme: "Mega",
@@ -644,7 +692,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		baseStats: {hp: 118, atk: 205, def: 100, spa: 55, spd: 70, spe: 48},
 		abilities: {0: "Solid Rock"},
 		heightm: 2.1,
-		weightkg: 24.06,
+		weightkg: 240.6,
 		color: "Blue",
 		eggGroups: ["Xenoverse"],
 		requiredItem: "Rampardite",
@@ -677,8 +725,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		types: ["Fighting", "Water"],
 		baseStats: {hp: 65, atk: 155, def: 90, spa: 95, spd: 90, spe: 115},
 		abilities: {0: "Water Stream"},
-		heightm: 0.4,
-		weightkg: 5.85,
+		heightm: 1.4,
+		weightkg: 35.5,
 		color: "Purple",
 		eggGroups: ["Xenoverse"],
 		requiredItem: "Mienshaoite",
@@ -694,8 +742,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		types: ["Fire", "Fairy"],
 		baseStats: {hp: 100, atk: 110, def: 80, spa: 130, spd: 80, spe: 155},
 		abilities: {0: "Solar Prominence"},
-		heightm: 0.4,
-		weightkg: 5.85,
+		heightm: 2.3,
+		weightkg: 145,
 		color: "Red",
 		eggGroups: ["Xenoverse"],
 		requiredItem: "Arcanite",
@@ -862,7 +910,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 		gender: "N",
 		baseStats: {hp: 143, atk: 140, def: 90, spa: 140, spd: 94, spe: 93},
 		abilities: {0: "Voice Tuning"},
-		heightm: 31.0,
+		heightm: 3.1,
 		weightkg: 79.0,
 		color: "Red",
 		eggGroups: ["Xenoverse"],

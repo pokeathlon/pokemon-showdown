@@ -27,6 +27,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			onChangeSet(set) {
 				const species = this.dex.species.get(set.species);
 				const item = this.dex.items.get(set.item);
+				if (species.name === 'Bidoof-Legend' && item.onPlate && item.forcedForme) set.species = item.forcedForme;
 				if ((item.id === 'terrestrialring' || item.id === 'xenoversalring') && item.itemUser?.includes(species.name) &&
 					set.ability !== species.abilities.H) {
 					set.species = species.name + (item.id === 'terrestrialring' ? '-Terrestrial' : '-Xenoversal');
