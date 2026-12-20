@@ -10,6 +10,7 @@ export const Scripts: ModdedBattleScriptsData = {
 	init() {
 		for (const id in this.data.Pokedex) {
 			const species = this.modData('Pokedex', id);
+			if (species.isCosmeticForme) continue;
 			const item = this.data.Items[this.toID(species.requiredItem)];
 			if (cutDex[id] || species.eggGroups?.includes('Xenoverse') || (item?.megaStone && !item.isNonstandard)) {
 				species.isNonstandard = null;

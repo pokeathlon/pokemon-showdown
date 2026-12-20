@@ -351,10 +351,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		isNonstandard: "Custom",
 	},
 
-	armorfossil: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	belueberry: {
 		inherit: true,
 		isNonstandard: null,
@@ -382,15 +378,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	cherishball: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	chilldrive: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	clawfossil: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -398,10 +386,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 		naturalGift: Gen5.cornnberry.naturalGift,
-	},
-	coverfossil: {
-		inherit: true,
-		isNonstandard: null,
 	},
 	darkgem: {
 		inherit: true,
@@ -413,10 +397,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		isNonstandard: null,
 	},
 	deepseatooth: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	domefossil: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -478,19 +458,10 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		isNonstandard: null,
 		desc: "Holder's first successful Ground-type attack will have 1.5× power. Single use.",
 	},
-	helixfossil: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	icegem: {
 		inherit: true,
 		isNonstandard: null,
 		desc: "Holder's first successful Ice-type attack will have 1.5× power. Single use.",
-	},
-	jawfossil: {
-		inherit: true,
-		isNonstandard: null,
-		fling: undefined,
 	},
 	laxincense: {
 		inherit: true,
@@ -527,10 +498,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	oldamber: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	pamtreberry: {
 		inherit: true,
 		isNonstandard: null,
@@ -540,10 +507,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 		naturalGift: Gen5.pinapberry.naturalGift,
-	},
-	plumefossil: {
-		inherit: true,
-		isNonstandard: null,
 	},
 	poisongem: {
 		inherit: true,
@@ -582,33 +545,15 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	rootfossil: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	roseincense: {
 		inherit: true,
 		isNonstandard: null,
-	},
-	sachet: {
-		inherit: true,
-		isNonstandard: null,
-		fling: undefined,
-	},
-	sailfossil: {
-		inherit: true,
-		isNonstandard: null,
-		fling: undefined,
 	},
 	seaincense: {
 		inherit: true,
 		isNonstandard: null,
 	},
 	shockdrive: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	skullfossil: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -649,11 +594,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		isNonstandard: null,
 		naturalGift: Gen5.wepearberry.naturalGift,
 	},
-	whippeddream: {
-		inherit: true,
-		isNonstandard: null,
-		fling: undefined,
-	},
 
 	aguavberry: {
 		inherit: true,
@@ -667,29 +607,9 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		naturalGift: Gen5.aspearberry.naturalGift,
 	},
-	assaultvest: {
-		inherit: true,
-		fling: undefined,
-	},
-	auspiciousarmor: {
-		inherit: true,
-		fling: undefined,
-	},
 	babiriberry: {
 		inherit: true,
 		naturalGift: Gen5.babiriberry.naturalGift,
-	},
-	bignugget: {
-		inherit: true,
-		fling: {basePower: 30},
-	},
-	blunderpolicy: {
-		inherit: true,
-		fling: undefined,
-	},
-	bottlecap: {
-		inherit: true,
-		fling: undefined,
 	},
 	chartiberry: {
 		inherit: true,
@@ -723,10 +643,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		naturalGift: Gen5.custapberry.naturalGift,
 	},
-	ejectpack: {
-		inherit: true,
-		fling: undefined,
-	},
 	enigmaberry: {
 		inherit: true,
 		naturalGift: Gen5.enigmaberry.naturalGift,
@@ -739,25 +655,13 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		naturalGift: Gen5.ganlonberry.naturalGift,
 	},
-	goldbottlecap: {
-		inherit: true,
-		fling: undefined,
-	},
 	grepaberry: {
 		inherit: true,
 		naturalGift: Gen5.grepaberry.naturalGift,
 	},
-	griseousorb: {
-		inherit: true,
-		fling: undefined,
-	},
 	habanberry: {
 		inherit: true,
 		naturalGift: Gen5.habanberry.naturalGift,
-	},
-	heavydutyboots: {
-		inherit: true,
-		fling: undefined,
 	},
 	hondewberry: {
 		inherit: true,
@@ -766,10 +670,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	iapapaberry: {
 		inherit: true,
 		naturalGift: Gen5.iapapaberry.naturalGift,
-	},
-	icestone: {
-		inherit: true,
-		fling: undefined,
 	},
 	jabocaberry: {
 		inherit: true,
@@ -833,17 +733,9 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		naturalGift: Gen5.lumberry.naturalGift,
 	},
-	luminousmoss: {
-		inherit: true,
-		fling: undefined,
-	},
 	magoberry: {
 		inherit: true,
 		naturalGift: Gen5.magoberry.naturalGift,
-	},
-	maliciousarmor: {
-		inherit: true,
-		fling: undefined,
 	},
 	marangaberry: {
 		inherit: true,
@@ -894,10 +786,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		naturalGift: Gen5.pomegberry.naturalGift,
 	},
-	protectivepads: {
-		inherit: true,
-		fling: undefined,
-	},
 	qualotberry: {
 		inherit: true,
 		naturalGift: Gen5.qualotberry.naturalGift,
@@ -913,10 +801,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	rindoberry: {
 		inherit: true,
 		naturalGift: Gen5.rindoberry.naturalGift,
-	},
-	roomservice: {
-		inherit: true,
-		fling: undefined,
 	},
 	roseliberry: {
 		inherit: true,
@@ -938,10 +822,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		naturalGift: Gen5.sitrusberry.naturalGift,
 	},
-	snowball: {
-		inherit: true,
-		fling: undefined,
-	},
 	souldew: {
 		...Gen6.souldew,
 		desc: "If held by a Latias or a Latios, its Sp. Atk and Sp. Def are 1.5×.",
@@ -958,17 +838,9 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		naturalGift: Gen5.tangaberry.naturalGift,
 	},
-	utilityumbrella: {
-		inherit: true,
-		fling: undefined,
-	},
 	wacanberry: {
 		inherit: true,
 		naturalGift: Gen5.wacanberry.naturalGift,
-	},
-	weaknesspolicy: {
-		inherit: true,
-		fling: undefined,
 	},
 	wikiberry: {
 		inherit: true,
@@ -1221,7 +1093,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onAfterMoveSecondarySelf(target, source, move) {
 			if (move.type === 'Sound' || move.flags.sound) target.useItem();
 		},
-		fling: undefined,
 	},
 	lightball: {
 		inherit: true,

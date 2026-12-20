@@ -2693,6 +2693,11 @@ export const Aliases: import('../sim/dex').AliasesTable = {
 	torracatozelash: "Torracat",
 	salanditsalabel: "Salandit",
 	xatuqueccha: "Xatu",
+	tokaklered: "Tokakle",
+	tokakleyellow: "Tokakle",
+	tokakleblue: "Tokakle",
+	tokaklepurple: "Tokakle",
+	tokakleorange: "Tokakle",
 
 	bidoofbug: "Bidoof-Bug",
 	bidoofdark: "Bidoof-Dark",

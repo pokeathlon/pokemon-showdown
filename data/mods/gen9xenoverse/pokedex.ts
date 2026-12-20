@@ -233,8 +233,6 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	linoone: {
 		inherit: true,
 		cosmeticFormes: ["Linoone-Vortail"],
-		otherFormes: undefined,
-		formeOrder: undefined,
 	},
 	torracat: {
 		inherit: true,
