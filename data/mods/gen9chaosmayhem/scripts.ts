@@ -27,6 +27,7 @@ const modEggGroups: { [k: string]: string } = {
 	"Infinity": "gen9infinity",
 	"Mariomon": "gen9mariomon",
 	"Soulstones": "gen9soulstones",
+	"Rejuvenation": "gen9rejuvenation",
 };
 
 export const Scripts: ModdedBattleScriptsData = {

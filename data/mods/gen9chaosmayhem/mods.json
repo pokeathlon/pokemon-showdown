@@ -8,5 +8,8 @@
 		"gen9infinitefusion": {},
 		"gen9soulstones": {
 			"Conditions": ["gem"]
+		},
+		"gen9rejuvenation": {
+			"Conditions": ["hail", "raindance", "sunnyday"]
 		}
 }

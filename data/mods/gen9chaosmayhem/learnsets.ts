@@ -15,13 +15,18 @@ for (const mod in mods) {
 		if (!Learnsets[id]) Learnsets[id] = {inherit: true, learnset: {}};
 		if (!Learnsets[id].learnset) continue;
 
+		const events = ModLearnsets[id].eventData;
+		const previous = Learnsets[id].eventData || Base[id]?.eventData || [];
+		if (events) Learnsets[id].eventData = [...previous, ...events];
+
 		for (const movekey in ModLearnsets[id].learnset) {
 			const moveid = movekey as IDEntry;
 
 			if (!Learnsets[id].learnset[moveid]) Learnsets[id].learnset[moveid] = [];
-			Learnsets[id].learnset[moveid].push(
-				...ModLearnsets[id].learnset[moveid].filter((method) => !Learnsets[id].learnset![moveid].includes(method))
-			);
+			for (let method of ModLearnsets[id].learnset[moveid]) {
+				if (events && method.startsWith('9S')) method = `9S${previous.length + Number(method.slice(2))}`;
+				if (!Learnsets[id].learnset[moveid].includes(method)) Learnsets[id].learnset[moveid].push(method);
+			}
 		}
 	}
 }

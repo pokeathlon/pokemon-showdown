@@ -15,6 +15,7 @@ const modNaming: { [k: string]: string } = {
 	"gen9infinity": "Inf",
 	"gen9infinitefusion": "IF",
 	"gen9soulstones": "SS2",
+	"gen9rejuvenation": "Rejuv",
 };
 
 const Manual = Utils.deepClone(Moves);

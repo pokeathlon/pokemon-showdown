@@ -10,7 +10,8 @@ const Manual: AnyObject = Utils.deepClone(Pokedex);
 const BaseAbilities = Object.values(Abilities).map(ability => ability.name);
 const mods = require('./mods.json');
 for (const mod in mods) {
-	const ModPokedex: AnyObject = require('../' + mod + '/pokedex').Pokedex;
+	const data = require('../' + mod + '/pokedex');
+	const ModPokedex: AnyObject = data.ModPokedex || data.Pokedex;
 
 	for (const key in ModPokedex) {
 		const id = key as IDEntry;
