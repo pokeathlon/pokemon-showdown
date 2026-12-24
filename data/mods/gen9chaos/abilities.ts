@@ -750,6 +750,7 @@ export const Abilities: ModdedAbilityDataTable = {
 				}
 			}
 		},
+		flags: { notrace: 1 },
 		name: "Starfall",
 		shortDesc: "Clears one random hazard on switch-in.",
 		rating: 4,
@@ -1360,17 +1361,17 @@ export const Abilities: ModdedAbilityDataTable = {
 		num: 0,
 		shortDesc: "User's future moves suppress the target's ability and clears their stat changes when they hit.",
 	},
-	cadenza: {
+	cesura: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.flags.sound) {
 				if (!this.boost({ spa: 1 })) {
-					this.add('-immune', target, '[from] ability: Cadenza');
+					this.add('-immune', target, '[from] ability: Cesura');
 				}
 				return null;
 			}
 		},
 		flags: { breakable: 1 },
-		name: "Cadenza",
+		name: "Cesura",
 		rating: 3,
 		num: 0,
 		shortDesc: "This Pokemon is immune to Sound moves; +1 Sp.Atk when hit by one.",
@@ -1406,6 +1407,57 @@ export const Abilities: ModdedAbilityDataTable = {
 		rating: 3.5,
 		num: 0,
 		shortDesc: "If Mazetsubo: transforms into Mazetsubo-Despair on KO, gaining spread on single-targetting moves.",
+	},
+	inflatedmuscles: {
+		onResidualOrder: 28,
+		onResidualSubOrder: 2,
+		onResidual(pokemon) {
+			if (pokemon.activeTurns) {
+				this.boost({ atk: 2 });
+			}
+		},
+		onChangeBoost(boost, target) {
+			if (boost.atk && boost.atk + target.boosts.atk > 6) {
+				boost.atk = -12;
+			}
+		},
+		flags: {},
+		name: "Inflated Muscles",
+		rating: 3.5,
+		num: 0,
+		shortDesc: "+2 Atk. at end of turn, if Atk. would increase past +6, sets to -6.",
+	},
+	mixmixmix: {
+		onDamagePriority: -101,
+		onDamage(damage, target, source, effect) {
+			if (!damage || (target === source && effect?.effectType === 'Move' && effect.category === 'Status')) return;
+			this.effectState.damage = (this.effectState.damage ?? 0) + damage;
+		},
+		onDamagingHitOrder: 1,
+		onDamagingHit(damage, target) {
+			if (!damage || !target.hp || target.volatiles['stockpile']?.layers === 3) return;
+			this.add('-ability', target, 'Mix-Mix-Mix');
+			this.effectState.stockpiling = true;
+			target.addVolatile('stockpile', target); // this causes stockpile to give def and spdef, cancelled in onChangeBoost
+			this.effectState.stockpiling = false;
+		},
+		onChangeBoost(boost, target, source, effect) {
+			if (this.effectState.stockpiling && effect.id === 'stockpile') {
+				delete boost.def;
+				delete boost.spd;
+			}
+		},
+		onResidualOrder: 30,
+		onResidual(pokemon) {
+			if (!this.effectState.damage) return;
+			this.heal(this.effectState.damage * (1 + (pokemon.volatiles['stockpile']?.layers || 0)) / 10, pokemon);
+			this.effectState.damage = 0;
+		},
+		flags: {},
+		name: "Mix-Mix-Mix",
+		rating: 3.5,
+		num: 0,
+		shortDesc: "+1 Stockpile counter when hit. Heals 10% of damage taken this turn, + 10% per Stockpile count.",
 	},
 };
 

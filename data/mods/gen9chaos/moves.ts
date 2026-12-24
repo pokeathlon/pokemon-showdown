@@ -1497,7 +1497,7 @@ export const Moves: ModdedMoveDataTable = {
 		shortDesc: "Hits two turns after being used. If holding berry, x1.5 BP, consumes berry.",
 		pp: 10,
 		priority: 0,
-		flags: { metronome: 1, futuremove: 1 },
+		flags: { metronome: 1, futuremove: 1, bullet: 1 },
 		onTry(source, target) {
 			if (!target.side.addSlotCondition(target, 'futuremove')) return false;
 			const item = source.getItem();
@@ -1511,7 +1511,7 @@ export const Moves: ModdedMoveDataTable = {
 					basePower: item.isBerry ? 180 : 120,
 					category: "Special",
 					priority: 0,
-					flags: { metronome: 1, futuremove: 1 },
+					flags: { metronome: 1, futuremove: 1, bullet: 1 },
 					effectType: 'Move',
 					type: 'Grass',
 				},
@@ -2021,14 +2021,11 @@ export const Moves: ModdedMoveDataTable = {
 			return move.basePower;
 		},
 		onTryHit(target, source, move) {
-			if (source.status && source.status !== 'slp') move.status = source.status;
-		},
-		self: {
-			onHit(pokemon) {
-				if (pokemon.status !== 'slp') {
-					pokemon.cureStatus();
+			if (source.status && source.status !== 'slp') {
+				if (target.trySetStatus(source.status)) {
+					source.cureStatus();
 				}
-			},
+			}
 		},
 		category: "Special",
 		name: "Vengeful Pulse",
@@ -2215,7 +2212,7 @@ export const Moves: ModdedMoveDataTable = {
 		name: "Solar Flare",
 		pp: 10,
 		priority: 0,
-		flags: { protect: 1, mirror: 1, metronome: 1 },
+		flags: { protect: 1, mirror: 1, metronome: 1, defrost: 1},
 		multihit: 2,
 		target: "normal",
 		type: "Psychic",
@@ -2322,17 +2319,18 @@ export const Moves: ModdedMoveDataTable = {
 	skypierce: {
 		num: 0,
 		accuracy: 100,
-		basePower: 80,
+		basePower: 85,
 		category: "Physical",
 		name: "Sky Pierce",
 		pp: 10,
 		priority: 0,
 		flags: { protect: 1, mirror: 1, metronome: 1, slicing: 1, contact: 1 },
-		critRatio: 2,
+		ignoreEvasion: true,
+		ignoreDefensive: true,
 		target: "normal",
 		type: "Flying",
 		contestType: "Cool",
-		shortDesc: "High critical hit ratio.",
+		shortDesc: "Ignores the target's stat stage changes.",
 	},
 	deadsilence: {
 		num: 0,
@@ -2444,9 +2442,11 @@ export const Moves: ModdedMoveDataTable = {
 			this.field.removePseudoWeather('wonderroom');
 		},
 		onBasePower(basePower, source, target, move) {
-			if (this.field.getPseudoWeather('trickroom') || this.field.getPseudoWeather('wonderroom') || this.field.getPseudoWeather('magicroom')) {
-				return this.chainModify(2);
-			}
+			let mod = 1;
+			if (this.field.getPseudoWeather('trickroom')) mod *= 2;
+			if (this.field.getPseudoWeather('wonderroom')) mod *= 2;
+			if (this.field.getPseudoWeather('magicroom')) mod *= 2;
+			return this.chainModify(mod);
 		},
 		target: "normal",
 		type: "Fire",
@@ -2517,8 +2517,17 @@ export const Moves: ModdedMoveDataTable = {
 		pp: 10,
 		priority: 0,
 		flags: { snatch: 1, heal: 1, metronome: 1 },
+		onTry(source, target, move) {
+			if (source.species.name === 'Tenkibo') {
+				return;
+			}
+			this.add('-fail', source, 'move: Starlight Calling');
+			this.hint("Only a Pokemon whose form is Tenkibo can use this move.");
+			return null;
+		},
 		onAfterMove(source, target, move) {
 			if (source.species.id === 'tenkibo') {
+				source.cureStatus();
 				source.formeChange('Tenkibo-Magical-Hero', this.effect, false, '0', '[msg]');
 			}
 		},
@@ -2527,7 +2536,7 @@ export const Moves: ModdedMoveDataTable = {
 		target: "self",
 		type: "Fairy",
 		contestType: "Clever",
-		shortDesc: "Heals 33%, transform into Tenkibo-Magical-Hero. If Tenkibo-Magical-Hero, 100BP Special move.",
+		shortDesc: "Heals 33% and cures status, Tenkibo transforms. If Magical-Hero, 100BP Special move.",
 	},
 	starlightblast: {
 		num: 0,
@@ -2942,8 +2951,8 @@ export const Moves: ModdedMoveDataTable = {
 	rhythmicrattle: {
 		num: 0,
 		accuracy: true,
-		basePower: 0,
-		category: "Status",
+		basePower: 20,
+		category: "Special",
 		name: "Rhythmic Rattle",
 		pp: 10,
 		priority: 0,
@@ -2971,7 +2980,7 @@ export const Moves: ModdedMoveDataTable = {
 				this.heal(Math.ceil(source.maxhp * 0.5), source);
 			}
 		},
-		target: "self",
+		target: "normal",
 		type: "Fairy",
 		zMove: { boost: { atk: 1, def: 1, spa: 1, spd: 1, spe: 1 } },
 		contestType: "Beautiful",
@@ -3077,6 +3086,36 @@ export const Moves: ModdedMoveDataTable = {
 		type: "Dark",
 		contestType: "Beautiful",
 		shortDesc: "Usually goes first.",
+	},
+	limn: {
+		num: 0,
+		accuracy: true,
+		basePower: 0,
+		category: "Status",
+		name: "Limn",
+		pp: 1,
+		priority: 0,
+		flags: {
+			bypasssub: 1, allyanim: 1, failencore: 1, nosleeptalk: 1, noassist: 1,
+			failcopycat: 1, failmimic: 1, failinstruct: 1, nosketch: 1,
+		},
+		onHit(target, source) {
+			const ability = this.dex.abilities.get(target.ability);
+			if (source.transformed || !ability || ability.flags.notrace || ["wonderguard", "starfall", "multishot", "outeruniverse", "atomizate", "glitch"].includes(ability.id)) return false;
+			if (!source.setAbility(ability, source)) return false;
+			
+			const limnIndex = source.moves.indexOf('limn');
+			if (limnIndex < 0) return false;
+			source.moveSlots.splice(limnIndex, 1);
+			source.baseMoveSlots.splice(limnIndex, 1);
+			
+			this.add('-activate', source, 'move: Limn', ability.name);
+			source.baseAbility = ability.id;
+		},
+		target: "normal",
+		type: "Normal",
+		contestType: "Beautiful",
+		shortDesc: "Permanently copy the ability of the target.",
 	},
 };
 

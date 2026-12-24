@@ -16,6 +16,20 @@ const ladderQueueInterval = setInterval(() => {
 
 const botInfo = new WeakMap<Rooms.RoomBattle, { [slot: string]: AnyObject }>();
 
+function writeLog(entry: AnyObject) {
+	const path = `pokeathlon/${Chat.toTimestamp(new Date()).split(' ')[0]}.jsonl`;
+	if (!Monitor.logPath(path).existsSync()) {
+		try {
+			Monitor.logPath(path).parentDir().mkdirpSync();
+		} catch {}
+		const oldest = `${Chat.toTimestamp(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)).split(' ')[0]}.jsonl`;
+		for (const file of Monitor.logPath('pokeathlon').readdirIfExistsSync()) {
+			if (file < oldest) Monitor.logPath(`pokeathlon/${file}`).unlinkIfExistsSync();
+		}
+	}
+	void Monitor.logPath(path).append(JSON.stringify({ time: Date.now(), ...entry }) + "\n");
+}
+
 const botKey = (owner: ID) => crypto.createHmac('sha256', Config.challengeonlysecret).update(`key,${owner}`).digest('hex').slice(0, 32);
 
 export const crqHandlers: { [k: string]: Chat.CRQHandler } = {
@@ -235,6 +249,9 @@ export const handlers: Chat.Handlers = {
 		if (!info || !battle.logData) return;
 		for (const [slot, entry] of Object.entries(info)) battle.logData[`${slot}bot`] = entry;
 	},
+	onDisconnect(user) {
+		if (user.named) writeLog({ type: 'disconnect', userid: user.id, ips: user.ips });
+	},
 	onRename(user, oldID, newID) {
 		if (!user.s1 || newID.startsWith('guest')) return;
 		for (const punishment of Punishments.userids.get(user.s1) || []) {
@@ -242,6 +259,15 @@ export const handlers: Chat.Handlers = {
 		}
 	},
 };
+
+export const loginfilter: Chat.LoginFilter = (user, oldUser, usertype) => {
+	writeLog({ type: 'login', userid: user.id, name: user.name, usertype, ips: user.ips });
+};
+
+export const chatfilter: Chat.ChatFilter = (message, user, room, connection, targetUser) => {
+	writeLog({ type: 'chat', userid: user.id, name: user.name, room: room?.roomid, pm: targetUser?.id, ips: user.ips, message });
+};
+chatfilter.priority = 100;
 
 export const namefilter: Chat.NameFilter = name => (toID(name).startsWith('pokeathlete') ? '' : name);
 

@@ -917,6 +917,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		natDexTier: "OU",
 		isNonstandard: null,
 	},
+	mushimmer: {
+		inherit: true,
+		tier: "LC",
+		natDexTier: "LC",
+		isNonstandard: null,
+	},
 	funglow: {
 		inherit: true,
 		tier: "OU",
@@ -1065,6 +1071,12 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		inherit: true,
 		tier: "OU",
 		natDexTier: "OU",
+		isNonstandard: null,
+	},
+	sciorudo: {
+		inherit: true,
+		tier: "LC",
+		natDexTier: "LC",
 		isNonstandard: null,
 	},
 	sciorocco: {
@@ -1230,6 +1242,48 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		isNonstandard: null,
 	},
 	lumyan: {
+		inherit: true,
+		tier: "Uber",
+		natDexTier: "OU",
+		isNonstandard: null,
+	},
+	rabbilrauze: {
+		inherit: true,
+		tier: "OU",
+		natDexTier: "OU",
+		isNonstandard: null,
+	},
+	speckalopod: {
+		inherit: true,
+		tier: "AG",
+		natDexTier: "AG",
+		isNonstandard: null,
+	},
+	tiamink: {
+		inherit: true,
+		tier: "OU",
+		natDexTier: "OU",
+		isNonstandard: null,
+	},
+	belaudron: {
+		inherit: true,
+		tier: "OU",
+		natDexTier: "OU",
+		isNonstandard: null,
+	},
+	axolato: {
+		inherit: true,
+		tier: "OU",
+		natDexTier: "OU",
+		isNonstandard: null,
+	},
+	pretzelong: {
+		inherit: true,
+		tier: "OU",
+		natDexTier: "OU",
+		isNonstandard: null,
+	},
+	nodomest: {
 		inherit: true,
 		tier: "OU",
 		natDexTier: "OU",
